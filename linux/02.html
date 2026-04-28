@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unix File Commands — Complete Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #0a0e17;
+    --bg2: #0f1520;
+    --bg3: #151d2e;
+    --panel: #1a2236;
+    --border: #243050;
+    --green: #00ff9d;
+    --cyan: #00d4ff;
+    --orange: #ff8c42;
+    --pink: #ff4d9e;
+    --yellow: #ffd166;
+    --text: #c8d8f0;
+    --muted: #6b7fa3;
+    --white: #e8f0ff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: linear-gradient(135deg, #0a0e17 0%, #0d1826 50%, #0a1020 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .header-icon { font-size: 2rem; }
+  .header-text h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--green);
+    letter-spacing: -0.5px;
+  }
+  .header-text p { color: var(--muted); font-size: 12px; }
+
+  /* ─── LAYOUT ─── */
+  .layout { display: flex; min-height: calc(100vh - 80px); }
+
+  /* ─── SIDEBAR ─── */
+  nav {
+    width: 260px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    padding: 1rem 0;
+    position: sticky;
+    top: 80px;
+    height: calc(100vh - 80px);
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  nav::-webkit-scrollbar { width: 4px; }
+  nav::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .nav-section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 0.75rem 1.25rem 0.25rem;
+  }
+
+  nav a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 1.25rem;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 12px;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+  }
+  nav a:hover { background: var(--bg3); color: var(--green); border-left-color: var(--green); }
+  nav a .nav-icon { font-size: 14px; width: 20px; text-align: center; }
+
+  /* ─── MAIN CONTENT ─── */
+  main { flex: 1; padding: 2rem; max-width: 960px; overflow-x: hidden; }
+
+  /* ─── SECTION ─── */
+  .section {
+    margin-bottom: 3rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(90deg, var(--bg3), var(--panel));
+  }
+  .section-icon { font-size: 1.4rem; }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--white);
+  }
+  .section-body { padding: 1.5rem; }
+
+  /* ─── COMMAND BLOCK ─── */
+  .cmd-block {
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .cmd-label {
+    background: var(--bg3);
+    padding: 0.4rem 1rem;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .copy-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 2px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    transition: all 0.15s;
+  }
+  .copy-btn:hover { background: var(--bg2); color: var(--green); border-color: var(--green); }
+
+  .terminal {
+    background: #060a10;
+    padding: 1rem 1.25rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-x: auto;
+  }
+
+  .prompt::before { content: '$ '; color: var(--green); }
+  .prompt { color: var(--cyan); display: block; }
+  .output { color: #7a9cc0; display: block; padding-left: 0.5rem; }
+  .comment { color: var(--muted); font-style: italic; }
+  .cmd-name { color: var(--green); }
+  .cmd-arg { color: var(--cyan); }
+  .cmd-flag { color: var(--orange); }
+  .cmd-path { color: var(--yellow); }
+  .highlight-green { color: var(--green); }
+  .highlight-pink { color: var(--pink); }
+  .highlight-orange { color: var(--orange); }
+
+  /* ─── EXPLANATION BOX ─── */
+  .explain {
+    background: rgba(0,255,157,0.04);
+    border-left: 3px solid var(--green);
+    border-radius: 0 6px 6px 0;
+    padding: 0.8rem 1rem;
+    margin-top: 0.75rem;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.7;
+  }
+  .explain.orange { background: rgba(255,140,66,0.06); border-left-color: var(--orange); }
+  .explain.cyan { background: rgba(0,212,255,0.05); border-left-color: var(--cyan); }
+  .explain.pink { background: rgba(255,77,158,0.06); border-left-color: var(--pink); }
+  .explain.yellow { background: rgba(255,209,102,0.06); border-left-color: var(--yellow); }
+
+  /* ─── TABLE ─── */
+  .cmd-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 0.75rem;
+  }
+  .cmd-table th {
+    background: var(--bg3);
+    padding: 0.6rem 1rem;
+    text-align: left;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  .cmd-table td {
+    padding: 0.55rem 1rem;
+    border-bottom: 1px solid rgba(36,48,80,0.5);
+    vertical-align: top;
+  }
+  .cmd-table tr:last-child td { border-bottom: none; }
+  .cmd-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .cmd-table .mono { font-family: 'JetBrains Mono', monospace; color: var(--cyan); font-size: 12px; }
+  .cmd-table .desc { color: var(--text); }
+
+  /* ─── BADGE ─── */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .badge-green { background: rgba(0,255,157,0.15); color: var(--green); border: 1px solid rgba(0,255,157,0.3); }
+  .badge-orange { background: rgba(255,140,66,0.15); color: var(--orange); border: 1px solid rgba(255,140,66,0.3); }
+  .badge-pink { background: rgba(255,77,158,0.15); color: var(--pink); border: 1px solid rgba(255,77,158,0.3); }
+  .badge-cyan { background: rgba(0,212,255,0.15); color: var(--cyan); border: 1px solid rgba(0,212,255,0.3); }
+
+  /* ─── GRID ─── */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 0.75rem; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-top: 0.75rem; }
+  @media (max-width: 680px) { .grid2, .grid3 { grid-template-columns: 1fr; } nav { display: none; } }
+
+  .info-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+  }
+  .info-card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cyan);
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .info-card p { font-size: 12px; color: var(--text); line-height: 1.6; }
+
+  /* ─── DIAGRAM ─── */
+  .diagram {
+    background: #060a10;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    white-space: pre;
+    overflow-x: auto;
+    color: var(--text);
+    line-height: 1.8;
+    margin-top: 0.75rem;
+  }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 1.25rem 0;
+  }
+
+  h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--yellow);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 1rem 0 0.5rem;
+  }
+
+  p { margin-bottom: 0.6rem; line-height: 1.7; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-icon">🐧</div>
+  <div class="header-text">
+    <h1>Unix File Commands</h1>
+    <p>Complete in-depth practical guide with examples</p>
+  </div>
+</header>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<nav>
+  <div class="nav-section-label">Directories</div>
+  <a href="#mkdir"><span class="nav-icon">📁</span> mkdir / cd</a>
+  <a href="#mv-cp"><span class="nav-icon">📦</span> mv / cp</a>
+  <a href="#ls"><span class="nav-icon">📋</span> ls — Listing</a>
+  <a href="#rmdir"><span class="nav-icon">🗑️</span> rm / rmdir</a>
+
+  <div class="nav-section-label">Files</div>
+  <a href="#create-file"><span class="nav-icon">📄</span> Create File</a>
+  <a href="#filetypes"><span class="nav-icon">🔖</span> File Types</a>
+  <a href="#chmod"><span class="nav-icon">🔐</span> chmod</a>
+  <a href="#touch"><span class="nav-icon">⏱️</span> touch</a>
+  <a href="#timestamps"><span class="nav-icon">🕐</span> Timestamps</a>
+
+  <div class="nav-section-label">Finding</div>
+  <a href="#find"><span class="nav-icon">🔍</span> find / locate</a>
+
+  <div class="nav-section-label">Links</div>
+  <a href="#links"><span class="nav-icon">🔗</span> Soft & Hard Links</a>
+  <a href="#inode"><span class="nav-icon">🧠</span> Inodes</a>
+  <a href="#dfdu"><span class="nav-icon">💾</span> Filesystem Size</a>
+
+  <div class="nav-section-label">I/O</div>
+  <a href="#redirect"><span class="nav-icon">➡️</span> &gt; and &gt;&gt;</a>
+  <a href="#pipe"><span class="nav-icon">🔀</span> pipe & tee</a>
+</nav>
+
+<!-- MAIN -->
+<main>
+
+<!-- ═══════════════════════════════════════
+     1. MKDIR & CD
+     ═══════════════════════════════════════ -->
+<div class="section" id="mkdir">
+  <div class="section-header">
+    <span class="section-icon">📁</span>
+    <span class="section-title">1. Create & Change Directory — mkdir, cd</span>
+  </div>
+  <div class="section-body">
+
+    <div class="cmd-block">
+      <div class="cmd-label">mkdir — Make Directory
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <div class="terminal">
+<span class="prompt"><span class="cmd-name">mkdir</span> <span class="cmd-path">myproject</span>            <span class="comment"># single directory</span></span>
+<span class="prompt"><span class="cmd-name">mkdir</span> <span class="cmd-path">dir1 dir2 dir3</span>        <span class="comment"># multiple directories at once</span></span>
+<span class="prompt"><span class="cmd-name">mkdir</span> <span class="cmd-flag">-p</span> <span class="cmd-path">a/b/c/d</span>           <span class="comment"># create nested tree (-p = parents)</span></span>
+<span class="prompt"><span class="cmd-name">mkdir</span> <span class="cmd-flag">-m</span> <span class="cmd-arg">755</span> <span class="cmd-path">securedir</span>     <span class="comment"># create with permissions</span></span>
+<span class="prompt"><span class="cmd-name">mkdir</span> <span class="cmd-flag">-v</span> <span class="cmd-path">verbose_dir</span>        <span class="comment"># verbose: print action</span></span>
+<span class="output">mkdir: created directory 'verbose_dir'</span>
+      </div>
+    </div>
+    <div class="explain">
+      <strong>-p flag is critical</strong> — without it, <code>mkdir a/b/c</code> fails if <code>a/</code> doesn't exist. With <code>-p</code>, it silently creates every missing parent. Useful in scripts.
+    </div>
+
+    <div class="cmd-block" style="margin-top:1rem">
+      <div class="cmd-label">cd — Change Directory
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <div class="terminal">
+<span class="prompt"><span class="cmd-name">cd</span> <span class="cmd-path">/home/user/projects</span>   <span class="comment"># absolute path</span></span>
+<span class="prompt"><span class="cmd-name">cd</span> <span class="cmd-path">myproject</span>             <span class="comment"># relative path</span></span>
+<span class="prompt"><span class="cmd-name">cd</span> <span class="cmd-path">..</span>                     <span class="comment"># go one level up</span></span>
+<span class="prompt"><span class="cmd-name">cd</span> <span class="cmd-path">../..</span>                  <span class="comment"># go two levels up</span></span>
+<span class="prompt"><span class="cmd-name">cd</span> <span class="cmd-path">~</span>                      <span class="comment"># go to home directory</span></span>
+<span class="prompt"><span class="cmd-name">cd</span> <span class="cmd-path">-</span>                      <span class="comment"># toggle: go back to previous dir</span></span>
+<span class="prompt"><span class="cmd-name">pwd</span>                        <span class="comment"># print working directory</span></span>
+<span class="output">/home/user/projects</span>
+      </div>
+    </div>
+
+    <div class="diagram"><span class="highlight-green">Filesystem Tree:</span>
+<span class="highlight-orange">/</span> (root)
+├── <span class="highlight-cyan">home/</span>
+│   └── <span class="highlight-cyan">user/</span>        ← <span class="highlight-green">~</span>  (tilde = home)
+│       └── <span class="highlight-cyan">projects/</span>
+│           ├── <span class="highlight-cyan">a/</span>
+│           │   └── <span class="highlight-cyan">b/</span>
+│           │       └── <span class="highlight-cyan">c/</span>  ← created by mkdir -p a/b/c
+├── <span class="highlight-cyan">etc/</span>
+└── <span class="highlight-cyan">var/</span></div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     2. MV & CP
+     ═══════════════════════════════════════ -->
+<div class="section" id="mv-cp">
+  <div class="section-header">
+    <span class="section-icon">📦</span>
+    <span class="section-title">2. Move & Copy — mv, cp</span>
+  </div>
+  <div class="section-body">
+
+    <div class="cmd-block">
+      <div class="cmd-label">mv — Move or Rename
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <div class="terminal">
+<span class="prompt"><span class="cmd-name">mv</span> <span class="cmd-path">oldname.txt</span> <span class="cmd-path">newname.txt</span>         <span class="comment"># rename file</span></span>
+<span class="prompt"><span class="cmd-name">mv</span> <span class="cmd-path">file.txt</span> <span class="cmd-path">/tmp/</span>               <span class="comment"># move to directory</span></span>
+<span class="prompt"><span class="cmd-name">mv</span> <span class="cmd-path">dir1</span> <span class="cmd-path">dir2</span>                    <span class="comment"># rename/move directory</span></span>
+<span class="prompt"><span class="cmd-name">mv</span> <span class="cmd-flag">-i</span> <span class="cmd-path">file.txt</span> <span class="cmd-path">/tmp/</span>            <span class="comment"># -i: ask before overwrite</span></span>
+<span class="prompt"><span class="cmd-name">mv</span> <span class="cmd-flag">-n</span> <span class="cmd-path">file.txt</span> <span class="cmd-path">/tmp/</span>            <span class="comment"># -n: never overwrite</span></span>
+<span class="prompt"><span class="cmd-name">mv</span> <span class="cmd-flag">-v</span> <span class="cmd-path">*.log</span> <span class="cmd-path">/var/logs/</span>          <span class="comment"># move all .log files verbosely</span></span>
+<span class="output">'app.log' -> '/var/logs/app.log'
+'err.log' -> '/var/logs/err.log'</span>
+      </div>
+    </div>
+
+    <div class="cmd-block" style="margin-top:1rem">
+      <div class="cmd-label">cp — Copy Files and Directories
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <div class="terminal">
+<span class="prompt"><span class="cmd-name">cp</span> <span class="cmd-path">file.txt</span> <span class="cmd-path">backup.txt</span>           <span class="comment"># copy file</span></span>
+<span class="prompt"><span class="cmd-name">cp</span> <span class="cmd-path">file.txt</span> <span class="cmd-path">/tmp/</span>               <span class="comment"># copy to directory</span></span>
+<span class="prompt"><span class="cmd-name">cp</span> <span class="cmd-flag">-r</span> <span class="cmd-path">mydir</span> <span class="cmd-path">mydir_backup</span>       <span class="comment"># -r: copy directory recursively</span></span>
+<span class="prompt"><span class="cmd-name">cp</span> <span class="cmd-flag">-p</span> <span class="cmd-path">file.txt</span> <span class="cmd-path">dest/</span>            <span class="comment"># -p: preserve permissions & timestamps</span></span>
+<span class="prompt"><span class="cmd-name">cp</span> <span class="cmd-flag">-a</span> <span class="cmd-path">srcdir</span> <span class="cmd-path">destdir</span>            <span class="comment"># -a: archive (= -dpr), best for backups</span></span>
+<span class="prompt"><span class="cmd-name">cp</span> <span class="cmd-flag">-u</span> <span class="cmd-path">*.txt</span> <span class="cmd-path">backup/</span>             <span class="comment"># -u: copy only if newer (update)</span></span>
+<span class="prompt"><span class="cmd-name">cp</span> <span class="cmd-flag">-i</span> <span class="cmd-path">file.txt</span> <span class="cmd-path">file2.txt</span>        <span class="comment"># -i: interactive, ask before overwrite</span></span>
+      </div>
+    </div>
+
+    <div class="explain orange">
+      <strong>Key difference:</strong> <code>mv</code> removes the source (atomic rename within same filesystem). <code>cp</code> always leaves the original. Use <code>cp -a</code> for full backups — it preserves symlinks, timestamps, and permissions.
+    </div>
+
+    <table class="cmd-table" style="margin-top:1rem">
+      <tr><th>Flag</th><th>mv</th><th>cp</th><th>Meaning</th></tr>
+      <tr><td class="mono">-i</td><td>✅</td><td>✅</td><td class="desc">Interactive — confirm before overwrite</td></tr>
+      <tr><td class="mono">-v</td><td>✅</td><td>✅</td><td class="desc">Verbose — show what's happening</td></tr>
+      <tr><td class="mono">-r</td><td>❌</td><td>✅</td><td class="desc">Recursive — copy directories</td></tr>
+      <tr><td class="mono">-p</td><td>❌</td><td>✅</td><td class="desc">Preserve permissions & timestamps</td></tr>
+      <tr><td class="mono">-a</td><td>❌</td><td>✅</td><td class="desc">Archive (best for full backups)</td></tr>
+      <tr><td class="mono">-u</td><td>✅</td><td>✅</td><td class="desc">Only if source is newer</td></tr>
+    </table>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     3. LS
+     ═══════════════════════════════════════ -->
+<div class="section" id="ls">
+  <div class="section-header">
+    <span class="section-icon">📋</span>
+    <span class="section-title">3. Listing Directory — ls</span>
+  </div>
+  <div class="section-body">
+
+    <div class="cmd-block">
+      <div class="cmd-label">ls — List files
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <div class="terminal">
+<span class="prompt"><span class="cmd-name">ls</span>                    <span class="comment"># basic listing</span></span>
+<span class="prompt"><span class="cmd-name">ls</span> <span class="cmd-flag">-l</span>                 <span class="comment"># long format (permissions, size, date)</span></span>
+<span class="output">total 48
+drwxr-xr-x  2 user group 4096 Apr 20 10:30 <span class="highlight-cyan">mydir</span>
+-rw-r--r--  1 user group  512 Apr 20 09:15 notes.txt
+lrwxrwxrwx  1 user group    8 Apr 20 11:00 <span class="highlight-green">link</span> -> notes.txt
+-rwxr-xr-x  1 user group 8192 Apr 19 14:22 <span class="highlight-orange">script.sh</span></span>
+<span class="prompt"><span class="cmd-name">ls</span> <span class="cmd-flag">-la</span>                <span class="comment"># long format + hidden files (. files)</span></span>
+<span class="prompt"><span class="cmd-name">ls</span> <span class="cmd-flag">-lh</span>                <span class="comment"># human-readable sizes (KB, MB, GB)</span></span>
+<span class="prompt"><span class="cmd-name">ls</span> <span class="cmd-flag">-lt</span>                <span class="comment"># sort by modification time (newest first)</span></span>
+<span class="prompt"><span class="cmd-name">ls</span> <span class="cmd-flag">-lS</span>                <span class="comment"># sort by size (largest first)</span></span>
+<span class="prompt"><span class="cmd-name">ls</span> <span class="cmd-flag">-R</span>                 <span class="comment"># recursive: show all subdirectories</span></span>
+<span class="prompt"><span class="cmd-name">ls</span> <span class="cmd-flag">-i</span>                 <span class="comment"># show inode numbers</span></span>
+<span class="output">262145 notes.txt    262146 script.sh</span>
+      </div>
+    </div>
+
+    <h3>Reading the long listing</h3>
+    <div class="diagram"><span class="highlight-orange">drwxr-xr-x</span>  <span class="highlight-cyan">2</span>  <span class="highlight-green">user</span>  <span class="highlight-pink">group</span>  <span class="highlight-orange">4096</span>  <span class="highlight-yellow">Apr 20 10:30</span>  <span class="highlight-cyan">mydir</span>
+│          │  │     │       │      │              └── name
+│          │  │     │       │      └── last modified
+│          │  │     │       └── size (bytes)
+│          │  │     └── group owner
+│          │  └── owner (user)
+│          └── hard link count
+└── permissions (10 chars):
+    d = type  rwx = owner  r-x = group  r-x = others</div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     4. RM / RMDIR
+     ═══════════════════════════════════════ -->
+<div class="section" id="rmdir">
+  <div class="section-header">
+    <span class="section-icon">🗑️</span>
+    <span class="section-title">4. Remove Files & Directories — rm, rmdir</span>
+  </div>
+  <div class="section-body">
+
+    <div class="cmd-block">
+      <div class="cmd-label">rm & rmdir
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <div class="terminal">
+<span class="prompt"><span class="cmd-name">rm</span> <span class="cmd-path">file.txt</span>              <span class="comment"># delete a file</span></span>
+<span class="prompt"><span class="cmd-name">rm</span> <span class="cmd-flag">-i</span> <span class="cmd-path">file.txt</span>           <span class="comment"># ask before delete</span></span>
+<span class="prompt"><span class="cmd-name">rm</span> <span class="cmd-flag">-f</span> <span class="cmd-path">file.txt</span>           <span class="comment"># force (no error if not found)</span></span>
+<span class="prompt"><span class="cmd-name">rm</span> <span class="cmd-flag">-r</span> <span class="cmd-path">mydir</span>              <span class="comment"># remove directory recursively</span></span>
+<span class="prompt"><span class="cmd-name">rm</span> <span class="cmd-flag">-rf</span> <span class="cmd-path">mydir</span>             <span class="comment"># ⚠️  force recursive delete — NO UNDO</span></span>
+<span class="prompt"><span class="cmd-name">rmdir</span> <span class="cmd-path">emptydir</span>            <span class="comment"># remove only if EMPTY directory</span></span>
+<span class="prompt"><span class="cmd-name">rmdir</span> <span class="cmd-flag">-p</span> <span class="cmd-path">a/b/c</span>            <span class="comment"># remove empty dir chain</span></span>
+      </div>
+    </div>
+
+    <div class="explain pink">
+      ⚠️ <strong>DANGER:</strong> <code>rm -rf</code> is permanent and cannot be undone. Unix has no recycle bin. Always double-check paths. <code>rmdir</code> is safer — it refuses to delete non-empty directories.
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     5. CREATE FILE
+     ═══════════════════════════════════════ -->
+<div class="section" id="create-file">
+  <div class="section-header">
+    <span class="section-icon">📄</span>
+    <span class="section-title">5. Creating Files</span>
+  </div>
+  <div class="section-body">
+
+    <div class="cmd-block">
+      <div class="cmd-label">Multiple ways to create files
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <div class="terminal">
+<span class="comment"># 1. touch — create empty file (or update timestamp)</span>
+<span class="prompt"><span class="cmd-name">touch</span> <span class="cmd-path">newfile.txt</span></span>
+
+<span class="comment"># 2. Redirect — create with content</span>
+<span class="prompt"><span class="highlight-green">echo</span> <span class="cmd-arg">"Hello World"</span> > <span class="cmd-path">hello.txt</span></span>
+
+<span class="comment"># 3. cat with redirect — multi-line, end with Ctrl+D</span>
+<span class="prompt"><span class="cmd-name">cat</span> > <span class="cmd-path">myfile.txt</span></span>
+<span class="output">Line 1
+Line 2
+^D</span>
+
+<span class="comment"># 4. heredoc — multi-line in scripts</span>
+<span class="prompt"><span class="cmd-name">cat</span> > <span class="cmd-path">config.txt</span> &lt;&lt; <span class="cmd-arg">EOF</span></span>
+<span class="output">name=unix
+version=1.0
+EOF</span>
+
+<span class="comment"># 5. vi/nano/gedit — open in editor</span>
+<span class="prompt"><span class="cmd-name">vi</span> <span class="cmd-path">document.txt</span></span>
+<span class="prompt"><span class="cmd-name">nano</span> <span class="cmd-path">document.txt</span></span>
+
+<span class="comment"># 6. /dev/null redirect — truly empty file</span>
+<span class="prompt"><span class="cmd-name">cp</span> <span class="cmd-path">/dev/null</span> <span class="cmd-path">empty.txt</span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     6. FILE TYPES
+     ═══════════════════════════════════════ -->
+<div class="section" id="filetypes">
+  <div class="section-header">
+    <span class="section-icon">🔖</span>
+    <span class="section-title">6. Types of Files in Unix</span>
+  </div>
+  <div class="section-body">
+
+    <p>In Unix, <strong>everything is a file</strong>. The first character in <code>ls -l</code> output reveals the file type:</p>
+
+    <table class="cmd-table">
+      <tr><th>Symbol</th><th>Type</th><th>Example / Description</th></tr>
+      <tr><td class="mono highlight-green">-</td><td>Regular file</td><td class="desc">Text, binary, scripts, images</td></tr>
+      <tr><td class="mono highlight-cyan">d</td><td>Directory</td><td class="desc">A folder containing other files</td></tr>
+      <tr><td class="mono highlight-green">l</td><td>Symbolic link</td><td class="desc">Pointer to another file (shortcut)</td></tr>
+      <tr><td class="mono highlight-orange">b</td><td>Block device</td><td class="desc">/dev/sda — hard disk, USB drives</td></tr>
+      <tr><td class="mono highlight-orange">c</td><td>Character device</td><td class="desc">/dev/tty — terminal, keyboard, serial</td></tr>
+      <tr><td class="mono highlight-pink">p</td><td>Named pipe (FIFO)</td><td class="desc">mkfifo — inter-process communication</td></tr>
+      <tr><td class="mono highlight-pink">s</td><td>Socket</td><td class="desc">Network communication endpoint</td></tr>
+    </table>
+
+    <div class="cmd-block" style="margin-top:1rem">
+      <div class="cmd-label">Identifying file types
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <div class="terminal">
+<span class="prompt"><span class="cmd-name">file</span> <span class="cmd-path">notes.txt</span></span>
+<span class="output">notes.txt: ASCII text</span>
+<span class="prompt"><span class="cmd-name">file</span> <span class="cmd-path">script.sh</span></span>
+<span class="output">script.sh: Bourne-Again shell script, ASCII text executable</span>
+<span class="prompt"><span class="cmd-name">file</span> <span class="cmd-path">/dev/sda</span></span>
+<span class="output">/dev/sda: block special (8/0)</span>
+<span class="prompt"><span class="cmd-name">ls</span> <span class="cmd-flag">-l</span> <span class="cmd-path">/dev/tty</span></span>
+<span class="output">crw-rw-rw- 1 root tty 5, 0 Apr 20 08:00 /dev/tty</span>
+<span class="comment">                ↑ 'c' = character device</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     7. CHMOD
+     ═══════════════════════════════════════ -->
+<div class="section" id="chmod">
+  <div class="section-header">
+    <span class="section-icon">🔐</span>
+    <span class="section-title">7. File Security — chmod, chown, chgrp</span>
+  </div>
+  <div class="section-body">
+
+    <h3>Permission structure</h3>
+    <div class="diagram"><span class="highlight-orange">rwxrwxrwx</span>
+│││└──┴──┴── others (world): r-x = read+execute
+│││
+││└────────── group: rwx = all permissions
+││
+│└─────────── owner: rwx = all permissions
+│
+└──────────── (type: -, d, l, etc.)
+
+<span class="highlight-green">r = 4   w = 2   x = 1</span>
+rwx = 4+2+1 = <span class="highlight-cyan">7</span>
+rw- = 4+2+0 = <span class="highlight-cyan">6</span>
+r-x = 4+0+1 = <span class="highlight-cyan">5</span>
+r-- = 4+0+0 = <span class="highlight-cyan">4</span></div>
+
+    <div class="cmd-block">
+      <div class="cmd-label">chmod — Change permissions
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <div class="terminal">
+<span class="comment"># Octal (numeric) mode</span>
+<span class="prompt"><span class="cmd-name">chmod</span> <span class="cmd-arg">755</span> <span class="cmd-path">script.sh</span>     <span class="comment"># rwxr-xr-x (standard executable)</span></span>
+<span class="prompt"><span class="cmd-name">chmod</span> <span class="cmd-arg">644</span> <span class="cmd-path">file.txt</span>      <span class="comment"># rw-r--r-- (standard file)</span></span>
+<span class="prompt"><span class="cmd-name">chmod</span> <span class="cmd-arg">700</span> <span class="cmd-path">private.sh</span>    <span class="comment"># rwx------ (owner only)</span></span>
+<span class="prompt"><span class="cmd-name">chmod</span> <span class="cmd-arg">777</span> <span class="cmd-path">shared.txt</span>    <span class="comment"># ⚠️  rwxrwxrwx (everyone full access)</span></span>
+
+<span class="comment"># Symbolic mode</span>
+<span class="prompt"><span class="cmd-name">chmod</span> <span class="cmd-flag">+x</span> <span class="cmd-path">script.sh</span>     <span class="comment"># add execute for all</span></span>
+<span class="prompt"><span class="cmd-name">chmod</span> <span class="cmd-flag">u+x</span> <span class="cmd-path">script.sh</span>    <span class="comment"># add execute for owner only</span></span>
+<span class="prompt"><span class="cmd-name">chmod</span> <span class="cmd-flag">g-w</span> <span class="cmd-path">file.txt</span>     <span class="comment"># remove write from group</span></span>
+<span class="prompt"><span class="cmd-name">chmod</span> <span class="cmd-flag">o=r</span> <span class="cmd-path">file.txt</span>     <span class="comment"># set others to read-only exactly</span></span>
+<span class="prompt"><span class="cmd-name">chmod</span> <span class="cmd-flag">-R</span> <span class="cmd-arg">755</span> <span class="cmd-path">mydir/</span>    <span class="comment"># recursive: apply to all inside</span></span>
+
+<span class="comment"># Change owner & group</span>
+<span class="prompt"><span class="cmd-name">chown</span> <span class="cmd-arg">alice</span> <span class="cmd-path">file.txt</span>          <span class="comment"># change owner to alice</span></span>
+<span class="prompt"><span class="cmd-name">chown</span> <span class="cmd-arg">alice:devs</span> <span class="cmd-path">file.txt</span>    <span class="comment"># change owner and group</span></span>
+<span class="prompt"><span class="cmd-name">chgrp</span> <span class="cmd-arg">devs</span> <span class="cmd-path">file.txt</span>           <span class="comment"># change group only</span></span>
+      </div>
+    </div>
+
+    <div class="grid3" style="margin-top:1rem">
+      <div class="info-card">
+        <div class="info-card-title">Common Permissions</div>
+        <p><span style="color:var(--cyan)">755</span> — scripts, dirs<br>
+        <span style="color:var(--cyan)">644</span> — regular files<br>
+        <span style="color:var(--cyan)">600</span> — private keys<br>
+        <span style="color:var(--cyan)">700</span> — private scripts</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-title">Who (u/g/o/a)</div>
+        <p><span style="color:var(--green)">u</span> = user (owner)<br>
+        <span style="color:var(--green)">g</span> = group<br>
+        <span style="color:var(--green)">o</span> = others<br>
+        <span style="color:var(--green)">a</span> = all three</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-title">Operator (+ / - / =)</div>
+        <p><span style="color:var(--orange)">+</span> add permission<br>
+        <span style="color:var(--orange)">-</span> remove permission<br>
+        <span style="color:var(--orange)">=</span> set exactly<br>
+        <span style="color:var(--orange)">-R</span> recursive</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     8. TOUCH
+     ═══════════════════════════════════════ -->
+<div class="section" id="touch">
+  <div class="section-header">
+    <span class="section-icon">⏱️</span>
+    <span class="section-title">8. touch — Create Empty File & Change Timestamp</span>
+  </div>
+  <div class="section-body">
+
+    <div class="cmd-block">
+      <div class="cmd-label">touch command
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <div class="terminal">
+<span class="comment"># Basic: create empty file (if not exists)</span>
+<span class="prompt"><span class="cmd-name">touch</span> <span class="cmd-path">newfile.txt</span></span>
+
+<span class="comment"># If file exists: update atime + mtime to NOW</span>
+<span class="prompt"><span class="cmd-name">touch</span> <span class="cmd-path">existingfile.txt</span></span>
+
+<span class="comment"># -d option: set specific date/time (human readable)</span>
+<span class="prompt"><span class="cmd-name">touch</span> <span class="cmd-flag">-d</span> <span class="cmd-arg">"2024-01-15 10:30:00"</span> <span class="cmd-path">file.txt</span></span>
+<span class="prompt"><span class="cmd-name">touch</span> <span class="cmd-flag">-d</span> <span class="cmd-arg">"yesterday"</span> <span class="cmd-path">file.txt</span></span>
+<span class="prompt"><span class="cmd-name">touch</span> <span class="cmd-flag">-d</span> <span class="cmd-arg">"2 days ago"</span> <span class="cmd-path">file.txt</span></span>
+<span class="prompt"><span class="cmd-name">touch</span> <span class="cmd-flag">-d</span> <span class="cmd-arg">"next Monday"</span> <span class="cmd-path">file.txt</span></span>
+
+<span class="comment"># -t option: set specific timestamp (YYYYMMDDhhmm.ss)</span>
+<span class="prompt"><span class="cmd-name">touch</span> <span class="cmd-flag">-t</span> <span class="cmd-arg">202401151030.00</span> <span class="cmd-path">file.txt</span></span>
+<span class="comment">#           ↑↑↑↑ ↑↑ ↑↑ ↑↑↑↑ ↑↑</span>
+<span class="comment">#           YYYY MM DD HHmm .ss</span>
+
+<span class="comment"># -a: update only access time</span>
+<span class="prompt"><span class="cmd-name">touch</span> <span class="cmd-flag">-a</span> <span class="cmd-path">file.txt</span></span>
+
+<span class="comment"># -m: update only modification time</span>
+<span class="prompt"><span class="cmd-name">touch</span> <span class="cmd-flag">-m</span> <span class="cmd-path">file.txt</span></span>
+
+<span class="comment"># -r: use another file's timestamp as reference</span>
+<span class="prompt"><span class="cmd-name">touch</span> <span class="cmd-flag">-r</span> <span class="cmd-path">reference.txt</span> <span class="cmd-path">target.txt</span></span>
+
+<span class="comment"># -c: do NOT create if file doesn't exist</span>
+<span class="prompt"><span class="cmd-name">touch</span> <span class="cmd-flag">-c</span> <span class="cmd-path">maybe.txt</span></span>
+      </div>
+    </div>
+
+    <div class="explain cyan">
+      <strong>-d vs -t:</strong> <code>-d</code> accepts natural language and ISO formats ("yesterday", "2024-01-15 10:30"). <code>-t</code> requires strict format <code>[[CC]YY]MMDDhhmm[.ss]</code> — more precise for scripting.
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     9. TIMESTAMPS
+     ═══════════════════════════════════════ -->
+<div class="section" id="timestamps">
+  <div class="section-header">
+    <span class="section-icon">🕐</span>
+    <span class="section-title">9. Access, Modification & Change Time</span>
+  </div>
+  <div class="section-body">
+
+    <div class="grid3">
+      <div class="info-card">
+        <div class="info-card-title" style="color:var(--green)">atime — Access Time</div>
+        <p>Last time the file was <strong>read</strong> (accessed). Updated by: <code>cat</code>, <code>less</code>, <code>cp</code>, <code>grep</code>, etc. Can be disabled with <code>noatime</code> mount option for performance.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-title" style="color:var(--orange)">mtime — Modification Time</div>
+        <p>Last time the file <strong>content</strong> was changed. This is what <code>ls -l</code> shows by default. Updated by: <code>echo &gt;</code>, <code>vi</code>, any write operation.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-title" style="color:var(--pink)">ctime — Change Time</div>
+        <p>Last time the file's <strong>metadata</strong> changed (permissions, owner, link count). NOT the creation time! Updated by: <code>chmod</code>, <code>chown</code>, <code>mv</code>, any write also updates this.</p>
+      </div>
+    </div>
+
+    <div class="cmd-block" style="margin-top:1rem">
+      <div class="cmd-label">Viewing timestamps — stat command
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <div class="terminal">
+<span class="prompt"><span class="cmd-name">stat</span> <span class="cmd-path">notes.txt</span></span>
+<span class="output">  File: notes.txt
+  Size: 1024        Blocks: 8        IO Block: 4096  regular file
+Device: 802h/2050d  Inode: 262145    Links: 1
+Access: (0644/-rw-r--r--)  Uid: ( 1000/   user)   Gid: ( 1000/  group)
+<span class="highlight-green">Access: 2024-04-20 10:15:30.123456789 +0530</span>   ← atime
+<span class="highlight-orange">Modify: 2024-04-19 08:00:00.000000000 +0530</span>   ← mtime
+<span class="highlight-pink">Change: 2024-04-19 09:30:00.000000000 +0530</span>   ← ctime</span>
+
+<span class="comment"># ls variants for each time</span>
+<span class="prompt"><span class="cmd-name">ls</span> <span class="cmd-flag">-l</span>   <span class="cmd-path">file</span>           <span class="comment"># shows mtime (default)</span></span>
+<span class="prompt"><span class="cmd-name">ls</span> <span class="cmd-flag">-lu</span>  <span class="cmd-path">file</span>           <span class="comment"># shows atime</span></span>
+<span class="prompt"><span class="cmd-name">ls</span> <span class="cmd-flag">-lc</span>  <span class="cmd-path">file</span>           <span class="comment"># shows ctime</span></span>
+      </div>
+    </div>
+
+    <div class="diagram"><span class="highlight-yellow">Which time changes when?</span>
+
+Action              atime   mtime   ctime
+─────────────────────────────────────────
+cat file.txt          ✅      ──      ──
+echo "x" > file       ✅      ✅      ✅
+chmod 755 file        ──      ──      ✅
+chown user file       ──      ──      ✅
+mv file newname       ──      ──      ✅
+ln file hardlink      ──      ──      ✅
+touch file            ✅      ✅      ✅</div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     10. FIND
+     ═══════════════════════════════════════ -->
+<div class="section" id="find">
+  <div class="section-header">
+    <span class="section-icon">🔍</span>
+    <span class="section-title">10. Finding Files & Directories — find, locate, which</span>
+  </div>
+  <div class="section-body">
+
+    <div class="cmd-block">
+      <div class="cmd-label">find — powerful file search
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <div class="terminal">
+<span class="comment"># Syntax: find [path] [options] [expression]</span>
+
+<span class="comment"># Find by name</span>
+<span class="prompt"><span class="cmd-name">find</span> <span class="cmd-path">.</span> <span class="cmd-flag">-name</span> <span class="cmd-arg">"*.txt"</span>           <span class="comment"># case-sensitive name</span></span>
+<span class="prompt"><span class="cmd-name">find</span> <span class="cmd-path">/home</span> <span class="cmd-flag">-iname</span> <span class="cmd-arg">"*.TXT"</span>     <span class="comment"># case-insensitive</span></span>
+
+<span class="comment"># Find by type</span>
+<span class="prompt"><span class="cmd-name">find</span> <span class="cmd-path">.</span> <span class="cmd-flag">-type</span> <span class="cmd-arg">f</span>                  <span class="comment"># only regular files</span></span>
+<span class="prompt"><span class="cmd-name">find</span> <span class="cmd-path">.</span> <span class="cmd-flag">-type</span> <span class="cmd-arg">d</span>                  <span class="comment"># only directories</span></span>
+<span class="prompt"><span class="cmd-name">find</span> <span class="cmd-path">.</span> <span class="cmd-flag">-type</span> <span class="cmd-arg">l</span>                  <span class="comment"># only symbolic links</span></span>
+
+<span class="comment"># Find by size</span>
+<span class="prompt"><span class="cmd-name">find</span> <span class="cmd-path">/</span> <span class="cmd-flag">-size</span> <span class="cmd-arg">+100M</span>              <span class="comment"># larger than 100MB</span></span>
+<span class="prompt"><span class="cmd-name">find</span> <span class="cmd-path">.</span> <span class="cmd-flag">-size</span> <span class="cmd-arg">-1k</span>                <span class="comment"># smaller than 1KB</span></span>
+<span class="prompt"><span class="cmd-name">find</span> <span class="cmd-path">.</span> <span class="cmd-flag">-empty</span>                    <span class="comment"># empty files/dirs</span></span>
+
+<span class="comment"># Find by time (days)</span>
+<span class="prompt"><span class="cmd-name">find</span> <span class="cmd-path">.</span> <span class="cmd-flag">-mtime</span> <span class="cmd-arg">-7</span>               <span class="comment"># modified in last 7 days</span></span>
+<span class="prompt"><span class="cmd-name">find</span> <span class="cmd-path">.</span> <span class="cmd-flag">-atime</span> <span class="cmd-arg">+30</span>               <span class="comment"># accessed more than 30 days ago</span></span>
+<span class="prompt"><span class="cmd-name">find</span> <span class="cmd-path">.</span> <span class="cmd-flag">-newer</span> <span class="cmd-path">reference.txt</span>     <span class="comment"># newer than a file</span></span>
+
+<span class="comment"># Find by permissions</span>
+<span class="prompt"><span class="cmd-name">find</span> <span class="cmd-path">.</span> <span class="cmd-flag">-perm</span> <span class="cmd-arg">755</span>                <span class="comment"># exactly 755</span></span>
+<span class="prompt"><span class="cmd-name">find</span> <span class="cmd-path">.</span> <span class="cmd-flag">-perm</span> <span class="cmd-arg">-u+x</span>               <span class="comment"># owner-executable</span></span>
+
+<span class="comment"># Execute action on found files</span>
+<span class="prompt"><span class="cmd-name">find</span> <span class="cmd-path">.</span> <span class="cmd-flag">-name</span> <span class="cmd-arg">"*.log"</span> <span class="cmd-flag">-delete</span>   <span class="comment"># delete found files</span></span>
+<span class="prompt"><span class="cmd-name">find</span> <span class="cmd-path">.</span> <span class="cmd-flag">-name</span> <span class="cmd-arg">"*.sh"</span> <span class="cmd-flag">-exec</span> <span class="cmd-name">chmod</span> +x <span class="cmd-arg">{} \;</span></span>
+<span class="prompt"><span class="cmd-name">find</span> <span class="cmd-path">.</span> <span class="cmd-flag">-type</span> <span class="cmd-arg">f</span> <span class="cmd-flag">-name</span> <span class="cmd-arg">"*.txt"</span> <span class="cmd-flag">-exec</span> <span class="cmd-name">grep</span> <span class="cmd-arg">"error" {} \;</span></span>
+
+<span class="comment"># Combine conditions</span>
+<span class="prompt"><span class="cmd-name">find</span> <span class="cmd-path">.</span> <span class="cmd-flag">-type</span> <span class="cmd-arg">f</span> <span class="cmd-flag">-name</span> <span class="cmd-arg">"*.txt"</span> <span class="cmd-flag">-size</span> <span class="cmd-arg">+1k</span>  <span class="comment"># AND</span></span>
+<span class="prompt"><span class="cmd-name">find</span> <span class="cmd-path">.</span> <span class="cmd-flag">-name</span> <span class="cmd-arg">"*.c"</span> <span class="cmd-flag">-o</span> <span class="cmd-flag">-name</span> <span class="cmd-arg">"*.h"</span>       <span class="comment"># OR</span></span>
+      </div>
+    </div>
+
+    <div class="cmd-block" style="margin-top:1rem">
+      <div class="cmd-label">locate & which
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <div class="terminal">
+<span class="comment"># locate: fast search using a database (updatedb)</span>
+<span class="prompt"><span class="cmd-name">locate</span> <span class="cmd-arg">passwd</span>                 <span class="comment"># find all files named passwd</span></span>
+<span class="prompt"><span class="cmd-name">updatedb</span>                       <span class="comment"># refresh locate database (root)</span></span>
+
+<span class="comment"># which: find executable in PATH</span>
+<span class="prompt"><span class="cmd-name">which</span> <span class="cmd-arg">python3</span></span>
+<span class="output">/usr/bin/python3</span>
+<span class="prompt"><span class="cmd-name">whereis</span> <span class="cmd-arg">ls</span>                    <span class="comment"># binary + source + man page</span></span>
+<span class="output">ls: /bin/ls /usr/share/man/man1/ls.1.gz</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     11. LINKS
+     ═══════════════════════════════════════ -->
+<div class="section" id="links">
+  <div class="section-header">
+    <span class="section-icon">🔗</span>
+    <span class="section-title">11. Soft Links & Hard Links — ln</span>
+  </div>
+  <div class="section-body">
+
+    <div class="grid2">
+      <div class="info-card">
+        <div class="info-card-title" style="color:var(--green)">Hard Link</div>
+        <p>Another <strong>directory entry</strong> pointing to the <em>same inode</em>. Both names are equal — deleting one doesn't remove the file. Can only link files (not dirs), and only within same filesystem.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-title" style="color:var(--cyan)">Soft Link (Symlink)</div>
+        <p>A special file that contains a <strong>path</strong> to another file. Can cross filesystems, can link directories. If target is deleted, link becomes <em>dangling/broken</em>.</p>
+      </div>
+    </div>
+
+    <div class="cmd-block" style="margin-top:1rem">
+      <div class="cmd-label">ln — create links
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <div class="terminal">
+<span class="comment"># Hard link</span>
+<span class="prompt"><span class="cmd-name">ln</span> <span class="cmd-path">original.txt</span> <span class="cmd-path">hardlink.txt</span></span>
+<span class="prompt"><span class="cmd-name">ls</span> <span class="cmd-flag">-li</span>                       <span class="comment"># -i shows inode numbers</span></span>
+<span class="output">262145 -rw-r--r-- <span class="highlight-orange">2</span> user group 512 Apr 20 original.txt
+262145 -rw-r--r-- <span class="highlight-orange">2</span> user group 512 Apr 20 hardlink.txt
+<span class="highlight-cyan">↑ Same inode! Link count = 2</span></span>
+
+<span class="comment"># Soft (symbolic) link</span>
+<span class="prompt"><span class="cmd-name">ln</span> <span class="cmd-flag">-s</span> <span class="cmd-path">original.txt</span> <span class="cmd-path">softlink.txt</span></span>
+<span class="prompt"><span class="cmd-name">ls</span> <span class="cmd-flag">-li</span></span>
+<span class="output">262145 -rw-r--r-- 1 user group  512 original.txt
+<span class="highlight-green">262200 lrwxrwxrwx 1 user group   12 softlink.txt -> original.txt</span>
+<span class="highlight-cyan">↑ Different inode! 'l' type, shows -> target</span></span>
+
+<span class="comment"># Symlink to directory</span>
+<span class="prompt"><span class="cmd-name">ln</span> <span class="cmd-flag">-s</span> <span class="cmd-path">/var/www/html</span> <span class="cmd-path">~/webroot</span></span>
+
+<span class="comment"># Check where a symlink points</span>
+<span class="prompt"><span class="cmd-name">readlink</span> <span class="cmd-path">softlink.txt</span></span>
+<span class="output">original.txt</span>
+<span class="prompt"><span class="cmd-name">readlink</span> <span class="cmd-flag">-f</span> <span class="cmd-path">softlink.txt</span>     <span class="comment"># resolve full absolute path</span></span>
+      </div>
+    </div>
+
+    <div class="diagram"><span class="highlight-yellow">Hard Link — same inode:</span>
+
+ original.txt ──┐
+                ├──► [inode 262145] ──► actual data on disk
+ hardlink.txt ──┘
+ (link count = 2, data survives until count = 0)
+
+<span class="highlight-yellow">Soft Link — different inode:</span>
+
+ softlink.txt [inode 262200] ──► stores path "original.txt"
+                                        │
+                                        ▼
+                              original.txt [inode 262145] ──► data
+ (if original deleted → softlink becomes BROKEN)</div>
+
+    <table class="cmd-table" style="margin-top:1rem">
+      <tr><th>Feature</th><th>Hard Link</th><th>Soft Link</th></tr>
+      <tr><td>Same inode?</td><td class="highlight-green">✅ Yes</td><td class="highlight-pink">❌ No</td></tr>
+      <tr><td>Cross filesystem?</td><td class="highlight-pink">❌ No</td><td class="highlight-green">✅ Yes</td></tr>
+      <tr><td>Link to directory?</td><td class="highlight-pink">❌ No</td><td class="highlight-green">✅ Yes</td></tr>
+      <tr><td>Survives target deletion?</td><td class="highlight-green">✅ Yes</td><td class="highlight-pink">❌ Becomes broken</td></tr>
+      <tr><td>Shows with ls -l</td><td>Same as regular file</td><td>l type, shows -></td></tr>
+    </table>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     12. INODE
+     ═══════════════════════════════════════ -->
+<div class="section" id="inode">
+  <div class="section-header">
+    <span class="section-icon">🧠</span>
+    <span class="section-title">12. Inodes — The Identity of Every File</span>
+  </div>
+  <div class="section-body">
+
+    <p>An <strong>inode</strong> (index node) is a data structure on disk that stores all metadata about a file — everything <em>except</em> the filename and actual data content.</p>
+
+    <div class="diagram"><span class="highlight-yellow">What an inode stores:</span>
+
+┌─────────────────────────────────────────┐
+│              INODE #262145              │
+├─────────────────────────────────────────┤
+│ File type          : regular file (-)   │
+│ Permissions        : rw-r--r-- (644)    │
+│ Owner UID          : 1000 (user)        │
+│ Group GID          : 1000 (group)       │
+│ File size          : 1024 bytes         │
+│ Hard link count    : 2                  │
+│ atime              : 2024-04-20 10:15   │
+│ mtime              : 2024-04-19 08:00   │
+│ ctime              : 2024-04-19 09:30   │
+│ Data block pointer : → [block 4821]     │
+│                      → [block 4822]     │
+│                      → [block ...]      │
+└─────────────────────────────────────────┘
+         <span class="highlight-pink">❌ Does NOT store the filename!</span>
+         Filename is stored in the DIRECTORY entry</div>
+
+    <div class="cmd-block">
+      <div class="cmd-label">Working with inodes
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <div class="terminal">
+<span class="comment"># View inode number</span>
+<span class="prompt"><span class="cmd-name">ls</span> <span class="cmd-flag">-i</span> <span class="cmd-path">file.txt</span></span>
+<span class="output">262145 file.txt</span>
+
+<span class="comment"># View full inode info</span>
+<span class="prompt"><span class="cmd-name">stat</span> <span class="cmd-path">file.txt</span></span>
+<span class="output">Inode: 262145    Links: 1</span>
+
+<span class="comment"># Check available inodes on filesystem</span>
+<span class="prompt"><span class="cmd-name">df</span> <span class="cmd-flag">-i</span></span>
+<span class="output">Filesystem     Inodes  IUsed   IFree IUse%
+/dev/sda1     1310720  54321 1256399    5%</span>
+
+<span class="comment"># Find by inode number (useful for files with odd names)</span>
+<span class="prompt"><span class="cmd-name">find</span> <span class="cmd-path">.</span> <span class="cmd-flag">-inum</span> <span class="cmd-arg">262145</span></span>
+
+<span class="comment"># Delete file by inode (when filename has special chars)</span>
+<span class="prompt"><span class="cmd-name">find</span> <span class="cmd-path">.</span> <span class="cmd-flag">-inum</span> <span class="cmd-arg">262145</span> <span class="cmd-flag">-exec</span> <span class="cmd-name">rm</span> <span class="cmd-arg">{} \;</span></span>
+      </div>
+    </div>
+
+    <div class="explain">
+      A filesystem can run out of <strong>inodes</strong> even when there's free disk space! This happens when millions of tiny files exist. Each file needs exactly one inode. <code>df -i</code> checks inode usage.
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     13. DF & DU
+     ═══════════════════════════════════════ -->
+<div class="section" id="dfdu">
+  <div class="section-header">
+    <span class="section-icon">💾</span>
+    <span class="section-title">13. Size of Filesystem — df, du</span>
+  </div>
+  <div class="section-body">
+
+    <div class="cmd-block">
+      <div class="cmd-label">df — Disk Free (filesystem level)
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <div class="terminal">
+<span class="prompt"><span class="cmd-name">df</span>                        <span class="comment"># all mounted filesystems</span></span>
+<span class="prompt"><span class="cmd-name">df</span> <span class="cmd-flag">-h</span>                     <span class="comment"># human-readable (GB/MB)</span></span>
+<span class="output">Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda1        50G   18G   30G  37% /
+tmpfs           2.0G     0  2.0G   0% /dev/shm
+/dev/sdb1       100G   45G   55G  45% /data</span>
+<span class="prompt"><span class="cmd-name">df</span> <span class="cmd-flag">-h</span> <span class="cmd-path">/home</span>              <span class="comment"># specific path</span></span>
+<span class="prompt"><span class="cmd-name">df</span> <span class="cmd-flag">-T</span>                     <span class="comment"># show filesystem type (ext4, xfs...)</span></span>
+<span class="prompt"><span class="cmd-name">df</span> <span class="cmd-flag">-i</span>                     <span class="comment"># inode usage</span></span>
+      </div>
+    </div>
+
+    <div class="cmd-block" style="margin-top:1rem">
+      <div class="cmd-label">du — Disk Usage (directory level)
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <div class="terminal">
+<span class="prompt"><span class="cmd-name">du</span> <span class="cmd-path">mydir</span>               <span class="comment"># usage in blocks (default)</span></span>
+<span class="prompt"><span class="cmd-name">du</span> <span class="cmd-flag">-h</span> <span class="cmd-path">mydir</span>            <span class="comment"># human-readable</span></span>
+<span class="prompt"><span class="cmd-name">du</span> <span class="cmd-flag">-sh</span> <span class="cmd-path">mydir</span>           <span class="comment"># -s: summary total only</span></span>
+<span class="output">256M    mydir</span>
+<span class="prompt"><span class="cmd-name">du</span> <span class="cmd-flag">-sh</span> <span class="cmd-path">*</span>               <span class="comment"># size of each item in current dir</span></span>
+<span class="prompt"><span class="cmd-name">du</span> <span class="cmd-flag">-ah</span> <span class="cmd-path">mydir</span>           <span class="comment"># -a: all files (not just dirs)</span></span>
+<span class="prompt"><span class="cmd-name">du</span> <span class="cmd-flag">-h</span> <span class="cmd-flag">--max-depth</span>=<span class="cmd-arg">1</span> <span class="cmd-path">/</span>  <span class="comment"># top-level dirs only</span></span>
+
+<span class="comment"># Find top 10 largest directories</span>
+<span class="prompt"><span class="cmd-name">du</span> <span class="cmd-flag">-h</span> <span class="cmd-path">/var</span> | <span class="cmd-name">sort</span> <span class="cmd-flag">-rh</span> | <span class="cmd-name">head</span> <span class="cmd-flag">-10</span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     14. REDIRECT > and >>
+     ═══════════════════════════════════════ -->
+<div class="section" id="redirect">
+  <div class="section-header">
+    <span class="section-icon">➡️</span>
+    <span class="section-title">14. Output Redirection — &gt; and &gt;&gt;</span>
+  </div>
+  <div class="section-body">
+
+    <div class="diagram"><span class="highlight-yellow">Standard Streams:</span>
+
+stdin  (0) ←── keyboard / file input
+stdout (1) ──► terminal screen (normal output)
+stderr (2) ──► terminal screen (error output)</div>
+
+    <div class="cmd-block">
+      <div class="cmd-label">Redirect operators
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <div class="terminal">
+<span class="comment"># > : redirect stdout (OVERWRITE)</span>
+<span class="prompt"><span class="cmd-name">echo</span> <span class="cmd-arg">"Hello"</span> > <span class="cmd-path">output.txt</span>       <span class="comment"># creates/overwrites file</span></span>
+<span class="prompt"><span class="cmd-name">ls</span> <span class="cmd-flag">-l</span> > <span class="cmd-path">listing.txt</span>             <span class="comment"># save ls output to file</span></span>
+<span class="prompt"><span class="cmd-name">cat</span> <span class="cmd-path">big.txt</span> | <span class="cmd-name">grep</span> <span class="cmd-arg">"error"</span> > <span class="cmd-path">errors.txt</span></span>
+<span class="prompt">> <span class="cmd-path">empty.txt</span>                        <span class="comment"># create/truncate to empty</span></span>
+
+<span class="comment"># >> : redirect stdout (APPEND)</span>
+<span class="prompt"><span class="cmd-name">echo</span> <span class="cmd-arg">"Line 1"</span> > <span class="cmd-path">log.txt</span>           <span class="comment"># create with line 1</span></span>
+<span class="prompt"><span class="cmd-name">echo</span> <span class="cmd-arg">"Line 2"</span> >> <span class="cmd-path">log.txt</span>          <span class="comment"># append line 2</span></span>
+<span class="prompt"><span class="cmd-name">echo</span> <span class="cmd-arg">"Line 3"</span> >> <span class="cmd-path">log.txt</span>          <span class="comment"># append line 3</span></span>
+<span class="prompt"><span class="cmd-name">cat</span> <span class="cmd-path">log.txt</span></span>
+<span class="output">Line 1
+Line 2
+Line 3</span>
+
+<span class="comment"># stderr redirection (2>)</span>
+<span class="prompt"><span class="cmd-name">ls</span> <span class="cmd-path">/nonexistent</span> 2> <span class="cmd-path">errors.txt</span>     <span class="comment"># redirect error</span></span>
+<span class="prompt"><span class="cmd-name">ls</span> <span class="cmd-path">/nonexistent</span> 2>> <span class="cmd-path">errors.txt</span>    <span class="comment"># append error</span></span>
+
+<span class="comment"># Redirect both stdout and stderr</span>
+<span class="prompt"><span class="cmd-name">command</span> > <span class="cmd-path">out.txt</span> 2>&1            <span class="comment"># both to same file</span></span>
+<span class="prompt"><span class="cmd-name">command</span> &> <span class="cmd-path">out.txt</span>                  <span class="comment"># shorthand (bash)</span></span>
+<span class="prompt"><span class="cmd-name">command</span> > <span class="cmd-path">out.txt</span> 2> <span class="cmd-path">err.txt</span>       <span class="comment"># separate files</span></span>
+
+<span class="comment"># Discard output (black hole)</span>
+<span class="prompt"><span class="cmd-name">command</span> > <span class="cmd-path">/dev/null</span>               <span class="comment"># discard stdout</span></span>
+<span class="prompt"><span class="cmd-name">command</span> > <span class="cmd-path">/dev/null</span> 2>&1          <span class="comment"># discard everything</span></span>
+
+<span class="comment"># stdin redirection (<)</span>
+<span class="prompt"><span class="cmd-name">sort</span> < <span class="cmd-path">data.txt</span>                   <span class="comment"># sort reads from file</span></span>
+<span class="prompt"><span class="cmd-name">mail</span> <span class="cmd-arg">admin@site.com</span> < <span class="cmd-path">body.txt</span>   <span class="comment"># send email from file</span></span>
+      </div>
+    </div>
+
+    <div class="explain orange">
+      <strong>&gt; vs &gt;&gt;:</strong> <code>&gt;</code> truncates (empties) the file first, then writes. <code>&gt;&gt;</code> opens the file and appends at the end. Use <code>&gt;&gt;</code> for logs where you don't want to lose history.
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     15. PIPE & TEE
+     ═══════════════════════════════════════ -->
+<div class="section" id="pipe">
+  <div class="section-header">
+    <span class="section-icon">🔀</span>
+    <span class="section-title">15. Pipe (|) and tee Command</span>
+  </div>
+  <div class="section-body">
+
+    <div class="diagram"><span class="highlight-yellow">Pipe: stdout of left ──► stdin of right</span>
+
+<span class="highlight-green">command1</span> | <span class="highlight-cyan">command2</span> | <span class="highlight-orange">command3</span>
+
+<span class="highlight-green">[output]</span> ──► <span class="highlight-cyan">[process]</span> ──► <span class="highlight-orange">[process]</span> ──► screen
+
+<span class="highlight-yellow">tee: splits stream to BOTH file AND stdout</span>
+
+<span class="highlight-green">command</span> | <span class="highlight-pink">tee file.txt</span> | <span class="highlight-cyan">command2</span>
+                 │
+                 ├──► file.txt  (saved)
+                 └──► stdout   (continues in pipeline)</div>
+
+    <div class="cmd-block">
+      <div class="cmd-label">Pipe (|) — chaining commands
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <div class="terminal">
+<span class="comment"># Count lines in a file</span>
+<span class="prompt"><span class="cmd-name">cat</span> <span class="cmd-path">file.txt</span> | <span class="cmd-name">wc</span> <span class="cmd-flag">-l</span></span>
+<span class="output">42</span>
+
+<span class="comment"># Search + paginate</span>
+<span class="prompt"><span class="cmd-name">cat</span> <span class="cmd-path">/etc/passwd</span> | <span class="cmd-name">grep</span> <span class="cmd-arg">"/bin/bash"</span> | <span class="cmd-name">more</span></span>
+
+<span class="comment"># Sort and remove duplicates</span>
+<span class="prompt"><span class="cmd-name">cat</span> <span class="cmd-path">names.txt</span> | <span class="cmd-name">sort</span> | <span class="cmd-name">uniq</span></span>
+
+<span class="comment"># Top 5 largest files</span>
+<span class="prompt"><span class="cmd-name">ls</span> <span class="cmd-flag">-lS</span> | <span class="cmd-name">head</span> <span class="cmd-flag">-5</span></span>
+
+<span class="comment"># Count unique words in file</span>
+<span class="prompt"><span class="cmd-name">cat</span> <span class="cmd-path">essay.txt</span> | <span class="cmd-name">tr</span> <span class="cmd-arg">' ' '\n'</span> | <span class="cmd-name">sort</span> | <span class="cmd-name">uniq</span> | <span class="cmd-name">wc</span> <span class="cmd-flag">-l</span></span>
+
+<span class="comment"># Find processes using port 80</span>
+<span class="prompt"><span class="cmd-name">netstat</span> <span class="cmd-flag">-tulpn</span> | <span class="cmd-name">grep</span> <span class="cmd-arg">":80"</span></span>
+
+<span class="comment"># Real-time monitoring</span>
+<span class="prompt"><span class="cmd-name">tail</span> <span class="cmd-flag">-f</span> <span class="cmd-path">/var/log/syslog</span> | <span class="cmd-name">grep</span> <span class="cmd-flag">--line-buffered</span> <span class="cmd-arg">"error"</span></span>
+      </div>
+    </div>
+
+    <div class="cmd-block" style="margin-top:1rem">
+      <div class="cmd-label">tee — split output to file AND stdout
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <div class="terminal">
+<span class="comment"># Write to file AND display on screen</span>
+<span class="prompt"><span class="cmd-name">ls</span> <span class="cmd-flag">-l</span> | <span class="cmd-name">tee</span> <span class="cmd-path">listing.txt</span></span>
+<span class="output">total 48
+-rw-r--r-- 1 user group 512 notes.txt    ← displayed on screen
+-rwxr-xr-x 1 user group 8192 script.sh  ← also saved to listing.txt</span>
+
+<span class="comment"># tee -a: append instead of overwrite</span>
+<span class="prompt"><span class="cmd-name">echo</span> <span class="cmd-arg">"Starting build"</span> | <span class="cmd-name">tee</span> <span class="cmd-flag">-a</span> <span class="cmd-path">build.log</span></span>
+
+<span class="comment"># tee to multiple files simultaneously</span>
+<span class="prompt"><span class="cmd-name">command</span> | <span class="cmd-name">tee</span> <span class="cmd-path">file1.txt</span> <span class="cmd-path">file2.txt</span> <span class="cmd-path">file3.txt</span></span>
+
+<span class="comment"># tee in middle of pipeline</span>
+<span class="prompt"><span class="cmd-name">cat</span> <span class="cmd-path">data.txt</span> | <span class="cmd-name">tee</span> <span class="cmd-path">raw.txt</span> | <span class="cmd-name">grep</span> <span class="cmd-arg">"error"</span> | <span class="cmd-name">tee</span> <span class="cmd-path">errors.txt</span> | <span class="cmd-name">wc</span> <span class="cmd-flag">-l</span></span>
+<span class="comment">#                    ↑ saves raw       ↑ saves errors    ↑ prints count</span>
+
+<span class="comment"># Write to protected file using tee with sudo</span>
+<span class="prompt"><span class="cmd-name">echo</span> <span class="cmd-arg">"nameserver 8.8.8.8"</span> | <span class="cmd-name">sudo</span> <span class="cmd-name">tee</span> <span class="cmd-flag">-a</span> <span class="cmd-path">/etc/resolv.conf</span></span>
+      </div>
+    </div>
+
+    <div class="explain yellow">
+      <strong>Why tee?</strong> The name comes from the T-shaped pipe fitting. It's the solution when you need to both <em>save output</em> and <em>continue processing it</em> in the same pipeline. Also useful for writing to <code>/etc/</code> files via sudo since <code>sudo echo "x" &gt; /etc/file</code> fails (redirect runs as current user), but <code>echo "x" | sudo tee /etc/file</code> works.
+    </div>
+
+    <h3>Pipe vs Redirect — Summary</h3>
+    <table class="cmd-table">
+      <tr><th>Operator</th><th>Connects</th><th>Use case</th></tr>
+      <tr><td class="mono highlight-green">&gt;</td><td>stdout → file (overwrite)</td><td class="desc">Save output, create/reset file</td></tr>
+      <tr><td class="mono highlight-green">&gt;&gt;</td><td>stdout → file (append)</td><td class="desc">Log files, accumulating output</td></tr>
+      <tr><td class="mono highlight-orange">2&gt;</td><td>stderr → file</td><td class="desc">Capture error messages</td></tr>
+      <tr><td class="mono highlight-cyan">&lt;</td><td>file → stdin</td><td class="desc">Feed file as input to command</td></tr>
+      <tr><td class="mono highlight-cyan">|</td><td>stdout → stdin (process)</td><td class="desc">Chain commands in pipeline</td></tr>
+      <tr><td class="mono highlight-pink">tee</td><td>stdin → stdout + file</td><td class="desc">Capture and continue pipeline</td></tr>
+    </table>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+function copyCode(btn) {
+  const terminal = btn.closest('.cmd-block').querySelector('.terminal');
+  const text = terminal.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = 'copied!';
+    btn.style.color = 'var(--green)';
+    setTimeout(() => { btn.textContent = orig; btn.style.color = ''; }, 1500);
+  });
+}
+
+// Smooth scroll for nav
+document.querySelectorAll('nav a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+// Active nav highlight
+const sections = document.querySelectorAll('.section');
+const navLinks = document.querySelectorAll('nav a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 120) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.style.borderLeftColor = '';
+    a.style.color = '';
+    if (a.getAttribute('href') === '#' + current) {
+      a.style.borderLeftColor = 'var(--green)';
+      a.style.color = 'var(--green)';
+    }
+  });
+});
+</script>
+</body>
+</html>

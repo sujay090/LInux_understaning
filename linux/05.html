@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux Permissions — Visual Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f1a;
+    --card: #1a1a2e;
+    --card2: #16213e;
+    --accent: #e94560;
+    --yellow: #f5a623;
+    --green: #00d2a0;
+    --blue: #4fc3f7;
+    --purple: #b388ff;
+    --text: #e8e8f0;
+    --muted: #8888aa;
+    --border: #2a2a4a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 60px 20px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(233,69,96,0.15) 0%, transparent 70%);
+    top: -200px; left: 50%; transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(233,69,96,0.15);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 14px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p {
+    color: var(--muted);
+    font-size: 1.1rem;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  /* INDEX */
+  .index {
+    max-width: 860px;
+    margin: 0 auto 40px;
+    padding: 0 20px;
+  }
+  .index-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+  }
+  .index-box h2 {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--yellow);
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+  .index-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+    list-style: none;
+  }
+  .index-list li a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 8px 12px;
+    border-radius: 8px;
+    transition: background 0.2s;
+  }
+  .index-list li a:hover { background: rgba(255,255,255,0.05); }
+  .index-list li a .num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(233,69,96,0.12);
+    padding: 2px 7px;
+    border-radius: 5px;
+  }
+
+  /* SECTIONS */
+  .container { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  .section { margin-bottom: 50px; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .section-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+  }
+  .section-header h2 {
+    font-size: 1.4rem;
+    font-weight: 800;
+  }
+  .section-header .sub {
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+
+  /* USER TYPES */
+  .user-card {
+    border-radius: 16px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .user-card::after {
+    content: '';
+    position: absolute;
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    top: -30px; right: -30px;
+    opacity: 0.12;
+  }
+  .user-card.root { background: linear-gradient(135deg, #2d1b1b, #1a0f0f); border: 1px solid #e94560; }
+  .user-card.root::after { background: #e94560; }
+  .user-card.regular { background: linear-gradient(135deg, #1b2d1b, #0f1a0f); border: 1px solid #00d2a0; }
+  .user-card.regular::after { background: #00d2a0; }
+  .user-card.system { background: linear-gradient(135deg, #1b1b2d, #0f0f1a); border: 1px solid #4fc3f7; }
+  .user-card.system::after { background: #4fc3f7; }
+
+  .user-emoji { font-size: 2.2rem; margin-bottom: 10px; display: block; }
+  .user-card h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 4px; }
+  .user-card .uid {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    opacity: 0.6;
+    margin-bottom: 10px;
+  }
+  .user-card p { font-size: 0.9rem; color: var(--muted); margin-bottom: 12px; }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-family: 'Space Mono', monospace;
+  }
+  .badge.red { background: rgba(233,69,96,0.2); color: #e94560; }
+  .badge.green { background: rgba(0,210,160,0.2); color: #00d2a0; }
+  .badge.blue { background: rgba(79,195,247,0.2); color: #4fc3f7; }
+
+  /* PERMISSION VISUAL */
+  .perm-string {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+  }
+  .perm-char {
+    width: 44px; height: 52px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    border-radius: 8px;
+    font-size: 1.3rem;
+    font-weight: 700;
+    position: relative;
+    transition: transform 0.2s;
+  }
+  .perm-char:hover { transform: translateY(-3px); }
+  .perm-char .label {
+    font-size: 8px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    position: absolute;
+    bottom: 4px;
+    letter-spacing: 0.5px;
+    opacity: 0.7;
+  }
+  .perm-char.type { background: rgba(245,166,35,0.15); color: var(--yellow); border: 1px solid rgba(245,166,35,0.3); }
+  .perm-char.owner { background: rgba(233,69,96,0.15); color: var(--accent); border: 1px solid rgba(233,69,96,0.3); }
+  .perm-char.group { background: rgba(0,210,160,0.15); color: var(--green); border: 1px solid rgba(0,210,160,0.3); }
+  .perm-char.others { background: rgba(79,195,247,0.15); color: var(--blue); border: 1px solid rgba(79,195,247,0.3); }
+  .perm-char.dash { background: rgba(255,255,255,0.04); color: var(--muted); border: 1px solid var(--border); }
+  .perm-divider { width: 2px; height: 40px; background: var(--border); border-radius: 2px; margin: 0 4px; }
+
+  .perm-legend {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .perm-legend-item {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.85rem; font-weight: 600;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 3px; }
+
+  /* OFFICE STORY */
+  .office-story {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .office-person {
+    padding: 24px 20px;
+    text-align: center;
+    position: relative;
+  }
+  .office-person:not(:last-child) { border-right: 1px solid var(--border); }
+  .office-person .avatar { font-size: 2.5rem; margin-bottom: 10px; display: block; }
+  .office-person h3 { font-size: 1rem; font-weight: 800; margin-bottom: 4px; }
+  .office-person .role { font-size: 11px; font-family: 'Space Mono', monospace; opacity: 0.5; margin-bottom: 12px; }
+  .can-list { list-style: none; text-align: left; }
+  .can-list li { font-size: 0.82rem; padding: 3px 0; display: flex; align-items: center; gap: 6px; }
+  .can-list li .tick { font-size: 12px; }
+
+  /* UGO TABLE */
+  .ugo-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .ugo-card {
+    padding: 20px 16px;
+    border-radius: 14px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .ugo-sym {
+    font-family: 'Space Mono', monospace;
+    font-size: 2rem;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .ugo-card h4 { font-size: 0.95rem; font-weight: 800; margin-bottom: 4px; }
+  .ugo-card p { font-size: 0.8rem; color: var(--muted); }
+
+  /* NUMERIC TABLE */
+  .num-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .num-card {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 12px;
+    text-align: center;
+  }
+  .num-card .big {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.8rem;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .num-card .perm-text { font-family: 'Space Mono', monospace; font-size: 0.9rem; opacity: 0.7; }
+  .num-card p { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: #0a0a14;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    line-height: 2;
+    overflow-x: auto;
+  }
+  .code-block .comment { color: #555577; }
+  .code-block .cmd { color: var(--yellow); }
+  .code-block .flag { color: var(--blue); }
+  .code-block .out { color: var(--green); }
+  .code-block .highlight { color: var(--accent); }
+
+  /* EXAMPLE SCENARIO */
+  .scenario {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .scenario h3 {
+    font-size: 1rem;
+    font-weight: 800;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .flow-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+  }
+  .flow-row .who { font-weight: 800; min-width: 100px; }
+  .flow-row .arrow { color: var(--muted); }
+  .flow-row .what { flex: 1; }
+  .flow-row .result { font-family: 'Space Mono', monospace; font-size: 12px; }
+
+  /* CALLOUT */
+  .callout {
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .callout.tip { background: rgba(245,166,35,0.08); border: 1px solid rgba(245,166,35,0.25); }
+  .callout.info { background: rgba(79,195,247,0.08); border: 1px solid rgba(79,195,247,0.25); }
+  .callout.danger { background: rgba(233,69,96,0.08); border: 1px solid rgba(233,69,96,0.25); }
+  .callout-icon { font-size: 1.2rem; flex-shrink: 0; }
+  .callout p { font-size: 0.88rem; color: var(--text); }
+  .callout strong { color: var(--yellow); }
+
+  /* CHEATSHEET */
+  .cheat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .cheat-item {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .cheat-item code {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--yellow);
+    display: block;
+    margin-bottom: 6px;
+    word-break: break-all;
+  }
+  .cheat-item p { font-size: 0.82rem; color: var(--muted); }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 40px 0;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .ugo-grid { grid-template-columns: repeat(2, 1fr); }
+    .office-person:not(:last-child) { border-right: none; border-bottom: 1px solid var(--border); }
+    .office-story { grid-template-columns: 1fr; }
+    .perm-char { width: 36px; height: 44px; font-size: 1rem; }
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .section { animation: fadeUp 0.5s ease both; }
+  .section:nth-child(2) { animation-delay: 0.1s; }
+  .section:nth-child(3) { animation-delay: 0.15s; }
+  .section:nth-child(4) { animation-delay: 0.2s; }
+  .section:nth-child(5) { animation-delay: 0.25s; }
+  .section:nth-child(6) { animation-delay: 0.3s; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">📖 VISUAL NOTES</div>
+  <h1>Linux <span>Permissions</span><br>Made Simple</h1>
+  <p>No hard words. Just simple stories and pictures to make it click! 😄</p>
+</div>
+
+<!-- INDEX -->
+<div class="index">
+  <div class="index-box">
+    <h2>📋 INDEX</h2>
+    <ul class="index-list">
+      <li><a href="#users"><span class="num">01</span> Types of Users</a></li>
+      <li><a href="#permission-string"><span class="num">02</span> Permission String</a></li>
+      <li><a href="#ugo"><span class="num">03</span> u g o a — What?</a></li>
+      <li><a href="#rwx"><span class="num">04</span> r w x — What?</a></li>
+      <li><a href="#numbers"><span class="num">05</span> Number System</a></li>
+      <li><a href="#real-example"><span class="num">06</span> Real Life Story</a></li>
+      <li><a href="#commands"><span class="num">07</span> Commands</a></li>
+      <li><a href="#cheatsheet"><span class="num">08</span> Cheat Sheet</a></li>
+    </ul>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- SECTION 1: USERS -->
+  <div class="section" id="users">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(233,69,96,0.15)">👥</div>
+      <div>
+        <h2>01 — Types of Users</h2>
+        <div class="sub">3 types exist in every Linux system</div>
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="user-card root">
+        <span class="user-emoji">👑</span>
+        <h3 style="color:#e94560">Root User</h3>
+        <div class="uid">UserID = 0</div>
+        <p>The <strong style="color:#e94560">boss of everything</strong>. Can open any file, change anything, delete anything. No one can stop root!</p>
+        <span class="badge red">Full Power</span>
+      </div>
+
+      <div class="user-card regular">
+        <span class="user-emoji">😄</span>
+        <h3 style="color:#00d2a0">Regular User</h3>
+        <div class="uid">UserID = 1000+</div>
+        <p>Normal people like <strong style="color:#00d2a0">you (alice, bob)</strong>. Can only touch their own files. Cannot touch system files.</p>
+        <span class="badge green">Limited Power</span>
+      </div>
+
+      <div class="user-card system">
+        <span class="user-emoji">🤖</span>
+        <h3 style="color:#4fc3f7">System User</h3>
+        <div class="uid">UserID = 1–999</div>
+        <p><strong style="color:#4fc3f7">Not real people!</strong> Just labels Linux made to run programs safely. Like www-data, daemon, nobody.</p>
+        <span class="badge blue">One Job Only</span>
+      </div>
+    </div>
+
+    <div class="callout tip" style="margin-top:16px">
+      <span class="callout-icon">💡</span>
+      <p><strong>Simple trick:</strong> Run <code style="background:rgba(0,0,0,0.3);padding:2px 6px;border-radius:4px;font-family:monospace">whoami</code> in terminal — it tells you which user you are right now!</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- SECTION 2: PERMISSION STRING -->
+  <div class="section" id="permission-string">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(245,166,35,0.15)">🔤</div>
+      <div>
+        <h2>02 — The Permission String</h2>
+        <div class="sub">What does -rwxr-xr-- actually mean?</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p style="text-align:center;color:var(--muted);margin-bottom:8px;font-size:0.85rem">Hover on each character to see it highlight 👇</p>
+      <div class="perm-string">
+        <!-- File type -->
+        <div class="perm-char type">-<span class="label">TYPE</span></div>
+        <!-- Owner -->
+        <div class="perm-char owner">r<span class="label">OWN</span></div>
+        <div class="perm-char owner">w<span class="label">OWN</span></div>
+        <div class="perm-char owner">x<span class="label">OWN</span></div>
+        <div class="perm-divider"></div>
+        <!-- Group -->
+        <div class="perm-char group">r<span class="label">GRP</span></div>
+        <div class="perm-char dash">-<span class="label">GRP</span></div>
+        <div class="perm-char group">x<span class="label">GRP</span></div>
+        <div class="perm-divider"></div>
+        <!-- Others -->
+        <div class="perm-char others">r<span class="label">OTH</span></div>
+        <div class="perm-char dash">-<span class="label">OTH</span></div>
+        <div class="perm-char dash">-<span class="label">OTH</span></div>
+      </div>
+      <div class="perm-legend">
+        <div class="perm-legend-item"><div class="dot" style="background:var(--yellow)"></div> File Type</div>
+        <div class="perm-legend-item"><div class="dot" style="background:var(--accent)"></div> Owner (u)</div>
+        <div class="perm-legend-item"><div class="dot" style="background:var(--green)"></div> Group (g)</div>
+        <div class="perm-legend-item"><div class="dot" style="background:var(--blue)"></div> Others (o)</div>
+        <div class="perm-legend-item"><div class="dot" style="background:var(--border)"></div> No Permission</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:0">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
+        <div>
+          <div style="color:var(--yellow);font-family:monospace;font-weight:700;margin-bottom:6px">- (dash)</div>
+          <p style="font-size:0.85rem;color:var(--muted)">Regular file<br>(d = directory, l = link)</p>
+        </div>
+        <div>
+          <div style="color:var(--accent);font-family:monospace;font-weight:700;margin-bottom:6px">rwx (Owner)</div>
+          <p style="font-size:0.85rem;color:var(--muted)">Owner can read, write AND execute</p>
+        </div>
+        <div>
+          <div style="color:var(--green);font-family:monospace;font-weight:700;margin-bottom:6px">r-x (Group)</div>
+          <p style="font-size:0.85rem;color:var(--muted)">Group can read and execute, NOT write</p>
+        </div>
+        <div>
+          <div style="color:var(--blue);font-family:monospace;font-weight:700;margin-bottom:6px">r-- (Others)</div>
+          <p style="font-size:0.85rem;color:var(--muted)">Others can only read, nothing else</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- SECTION 3: U G O A -->
+  <div class="section" id="ugo">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(179,136,255,0.15)">🎯</div>
+      <div>
+        <h2>03 — u g o a — What are these?</h2>
+        <div class="sub">Shortforms for "who are you setting permission for"</div>
+      </div>
+    </div>
+
+    <div class="ugo-grid">
+      <div class="ugo-card" style="background:rgba(233,69,96,0.08);border-color:rgba(233,69,96,0.3)">
+        <span class="ugo-sym" style="color:var(--accent)">u</span>
+        <h4>User</h4>
+        <p>The owner — who made the file</p>
+      </div>
+      <div class="ugo-card" style="background:rgba(0,210,160,0.08);border-color:rgba(0,210,160,0.3)">
+        <span class="ugo-sym" style="color:var(--green)">g</span>
+        <h4>Group</h4>
+        <p>Team of users sharing access</p>
+      </div>
+      <div class="ugo-card" style="background:rgba(79,195,247,0.08);border-color:rgba(79,195,247,0.3)">
+        <span class="ugo-sym" style="color:var(--blue)">o</span>
+        <h4>Others</h4>
+        <p>Everyone else — leftover group</p>
+      </div>
+      <div class="ugo-card" style="background:rgba(179,136,255,0.08);border-color:rgba(179,136,255,0.3)">
+        <span class="ugo-sym" style="color:var(--purple)">a</span>
+        <h4>All</h4>
+        <p>u + g + o together at once!</p>
+      </div>
+    </div>
+
+    <div class="callout info" style="margin-top:16px">
+      <span class="callout-icon">💡</span>
+      <p><strong style="color:var(--blue)">Others is NOT outsiders from internet!</strong> It is just the "leftover" label for system users/programs that are not the owner and not in the group. They live inside your system only!</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- SECTION 4: R W X -->
+  <div class="section" id="rwx">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(0,210,160,0.15)">🔑</div>
+      <div>
+        <h2>04 — r w x — What can they do?</h2>
+        <div class="sub">Three types of permissions</div>
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card" style="border-color:rgba(245,166,35,0.3)">
+        <div style="font-size:2rem;margin-bottom:10px">📖</div>
+        <div style="font-family:monospace;font-size:1.4rem;color:var(--yellow);font-weight:700;margin-bottom:8px">r — Read</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="font-size:0.85rem"><span style="color:var(--green)">File →</span> <span style="color:var(--muted)">Open and read content</span></div>
+          <div style="font-size:0.85rem"><span style="color:var(--blue)">Folder →</span> <span style="color:var(--muted)">See list of files inside</span></div>
+        </div>
+      </div>
+      <div class="card" style="border-color:rgba(233,69,96,0.3)">
+        <div style="font-size:2rem;margin-bottom:10px">✏️</div>
+        <div style="font-family:monospace;font-size:1.4rem;color:var(--accent);font-weight:700;margin-bottom:8px">w — Write</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="font-size:0.85rem"><span style="color:var(--green)">File →</span> <span style="color:var(--muted)">Edit or delete the file</span></div>
+          <div style="font-size:0.85rem"><span style="color:var(--blue)">Folder →</span> <span style="color:var(--muted)">Add or remove files inside</span></div>
+        </div>
+      </div>
+      <div class="card" style="border-color:rgba(79,195,247,0.3)">
+        <div style="font-size:2rem;margin-bottom:10px">▶️</div>
+        <div style="font-family:monospace;font-size:1.4rem;color:var(--blue);font-weight:700;margin-bottom:8px">x — Execute</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="font-size:0.85rem"><span style="color:var(--green)">File →</span> <span style="color:var(--muted)">Run it as a program</span></div>
+          <div style="font-size:0.85rem"><span style="color:var(--blue)">Folder →</span> <span style="color:var(--muted)">Enter the folder (cd)</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- SECTION 5: NUMBERS -->
+  <div class="section" id="numbers">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(245,166,35,0.15)">🔢</div>
+      <div>
+        <h2>05 — Number System (Octal)</h2>
+        <div class="sub">r=4, w=2, x=1 — just add them up!</div>
+      </div>
+    </div>
+
+    <div class="num-grid">
+      <div class="num-card"><span class="big" style="color:var(--yellow)">4</span><div class="perm-text">r--</div><p>Read only</p></div>
+      <div class="num-card"><span class="big" style="color:var(--accent)">2</span><div class="perm-text">-w-</div><p>Write only</p></div>
+      <div class="num-card"><span class="big" style="color:var(--blue)">1</span><div class="perm-text">--x</div><p>Execute only</p></div>
+      <div class="num-card"><span class="big" style="color:var(--green)">7</span><div class="perm-text">rwx</div><p>4+2+1 = All!</p></div>
+      <div class="num-card"><span class="big" style="color:var(--purple)">6</span><div class="perm-text">rw-</div><p>4+2 = Read+Write</p></div>
+      <div class="num-card"><span class="big" style="color:var(--text)">5</span><div class="perm-text">r-x</div><p>4+1 = Read+Run</p></div>
+      <div class="num-card"><span class="big" style="color:var(--muted)">0</span><div class="perm-text">---</div><p>No access!</p></div>
+      <div class="num-card"><span class="big" style="color:var(--yellow)">3</span><div class="perm-text">-wx</div><p>2+1 = Write+Run</p></div>
+    </div>
+
+    <div class="card">
+      <p style="font-size:0.9rem;margin-bottom:12px;color:var(--muted)">Example: <code style="font-family:monospace;color:var(--yellow)">chmod 754 file.sh</code> means:</p>
+      <div style="display:flex;gap:16px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="background:rgba(233,69,96,0.15);border:1px solid rgba(233,69,96,0.3);border-radius:8px;padding:8px 16px;font-family:monospace;font-size:1.4rem;color:var(--accent);font-weight:700">7</div>
+          <div><div style="font-weight:700;font-size:0.9rem">Owner</div><div style="font-family:monospace;font-size:0.85rem;color:var(--muted)">rwx — Full access</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="background:rgba(0,210,160,0.15);border:1px solid rgba(0,210,160,0.3);border-radius:8px;padding:8px 16px;font-family:monospace;font-size:1.4rem;color:var(--green);font-weight:700">5</div>
+          <div><div style="font-weight:700;font-size:0.9rem">Group</div><div style="font-family:monospace;font-size:0.85rem;color:var(--muted)">r-x — Read + Run</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="background:rgba(79,195,247,0.15);border:1px solid rgba(79,195,247,0.3);border-radius:8px;padding:8px 16px;font-family:monospace;font-size:1.4rem;color:var(--blue);font-weight:700">4</div>
+          <div><div style="font-weight:700;font-size:0.9rem">Others</div><div style="font-family:monospace;font-size:0.85rem;color:var(--muted)">r-- — Read only</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- SECTION 6: REAL LIFE STORY -->
+  <div class="section" id="real-example">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(179,136,255,0.15)">🏢</div>
+      <div>
+        <h2>06 — Real Life Story</h2>
+        <div class="sub">Office example — everything makes sense now!</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <p style="font-size:0.9rem;color:var(--muted);margin-bottom:16px">🎬 Story: Alice works at a company. She made a file <code style="font-family:monospace;color:var(--yellow)">report.txt</code> with permission <code style="font-family:monospace;color:var(--yellow)">-rw-r-----</code></p>
+
+      <div class="office-story">
+        <div class="office-person" style="background:rgba(233,69,96,0.06)">
+          <span class="avatar">👩‍💻</span>
+          <h3 style="color:var(--accent)">Alice</h3>
+          <div class="role">OWNER (u)</div>
+          <ul class="can-list">
+            <li><span class="tick">✅</span> Read report</li>
+            <li><span class="tick">✅</span> Edit report</li>
+            <li><span class="tick">❌</span> Cannot run it</li>
+          </ul>
+        </div>
+        <div class="office-person" style="background:rgba(0,210,160,0.06)">
+          <span class="avatar">👨‍💻</span>
+          <h3 style="color:var(--green)">Bob</h3>
+          <div class="role">GROUP (g) — same team</div>
+          <ul class="can-list">
+            <li><span class="tick">✅</span> Read report</li>
+            <li><span class="tick">❌</span> Cannot edit</li>
+            <li><span class="tick">❌</span> Cannot run it</li>
+          </ul>
+        </div>
+        <div class="office-person" style="background:rgba(79,195,247,0.06)">
+          <span class="avatar">🤖</span>
+          <h3 style="color:var(--blue)">www-data</h3>
+          <div class="role">OTHERS (o) — system user</div>
+          <ul class="can-list">
+            <li><span class="tick">❌</span> Cannot read</li>
+            <li><span class="tick">❌</span> Cannot edit</li>
+            <li><span class="tick">❌</span> Cannot run it</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="scenario">
+      <h3>🔐 Why is this good? (Security!)</h3>
+      <div class="flow">
+        <div class="flow-row" style="background:rgba(233,69,96,0.08)">
+          <span class="who" style="color:var(--accent)">😱 Virus</span>
+          <span class="arrow">→</span>
+          <span class="what">Virus got into www-data (web server). Tries to read report.txt</span>
+          <span class="result" style="color:var(--accent)">BLOCKED ❌</span>
+        </div>
+        <div class="flow-row" style="background:rgba(0,210,160,0.08)">
+          <span class="who" style="color:var(--green)">😄 Bob</span>
+          <span class="arrow">→</span>
+          <span class="what">Colleague wants to see the report for work</span>
+          <span class="result" style="color:var(--green)">ALLOWED ✅</span>
+        </div>
+        <div class="flow-row" style="background:rgba(245,166,35,0.08)">
+          <span class="who" style="color:var(--yellow)">👩‍💻 Alice</span>
+          <span class="arrow">→</span>
+          <span class="what">Alice wants to update the report</span>
+          <span class="result" style="color:var(--yellow)">ALLOWED ✅</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- SECTION 7: COMMANDS -->
+  <div class="section" id="commands">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(245,166,35,0.15)">⌨️</div>
+      <div>
+        <h2>07 — Useful Commands</h2>
+        <div class="sub">Copy these and use them!</div>
+      </div>
+    </div>
+
+    <div class="code-block">
+<span class="comment"># See permissions of a file</span>
+<span class="cmd">ls</span> <span class="flag">-l</span> file.txt
+<span class="out">-rw-r--r-- 1 alice devs file.txt</span>
+
+<span class="comment"># See who you are</span>
+<span class="cmd">whoami</span>
+<span class="out">alice</span>
+
+<span class="comment"># See your groups</span>
+<span class="cmd">groups</span>
+<span class="out">alice developers sudo</span>
+
+<span class="comment"># Change permission (number way)</span>
+<span class="cmd">chmod</span> <span class="highlight">755</span> file.sh      <span class="comment"># rwxr-xr-x</span>
+<span class="cmd">chmod</span> <span class="highlight">644</span> file.txt     <span class="comment"># rw-r--r--</span>
+<span class="cmd">chmod</span> <span class="highlight">600</span> secret.txt   <span class="comment"># rw------- (only you!)</span>
+
+<span class="comment"># Change permission (letter way)</span>
+<span class="cmd">chmod</span> u+x file.sh      <span class="comment"># Give owner execute</span>
+<span class="cmd">chmod</span> g-w file.txt     <span class="comment"># Remove group write</span>
+<span class="cmd">chmod</span> o=r file.txt     <span class="comment"># Others = read only</span>
+<span class="cmd">chmod</span> a+r file.txt     <span class="comment"># Give everyone read</span>
+
+<span class="comment"># Change owner of file</span>
+<span class="cmd">chown</span> alice file.txt
+<span class="cmd">chown</span> alice:devs file.txt  <span class="comment"># owner:group</span>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- SECTION 8: CHEAT SHEET -->
+  <div class="section" id="cheatsheet">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(0,210,160,0.15)">⚡</div>
+      <div>
+        <h2>08 — Quick Cheat Sheet</h2>
+        <div class="sub">Most common permission patterns</div>
+      </div>
+    </div>
+
+    <div class="cheat-grid">
+      <div class="cheat-item">
+        <code>chmod 777 file</code>
+        <p>Everyone can do everything — <span style="color:var(--accent)">dangerous!</span></p>
+      </div>
+      <div class="cheat-item">
+        <code>chmod 755 file.sh</code>
+        <p>Owner: all. Others: read+run. Good for scripts.</p>
+      </div>
+      <div class="cheat-item">
+        <code>chmod 644 file.txt</code>
+        <p>Owner: read+write. Others: read only. Most common.</p>
+      </div>
+      <div class="cheat-item">
+        <code>chmod 600 secret.txt</code>
+        <p>Only you can read+write. Nobody else sees it!</p>
+      </div>
+      <div class="cheat-item">
+        <code>chmod 400 key.pem</code>
+        <p>Read only for owner. Used for SSH keys.</p>
+      </div>
+      <div class="cheat-item">
+        <code>chmod 000 file</code>
+        <p>Nobody can do anything — completely locked!</p>
+      </div>
+    </div>
+
+    <div class="callout danger" style="margin-top:20px">
+      <span class="callout-icon">⚠️</span>
+      <p><strong style="color:var(--accent)">Never use 777!</strong> It means everyone (including viruses and bad programs) can read, edit and run your file. Always use the minimum permission needed!</p>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div style="text-align:center;padding:40px 0 60px;color:var(--muted);font-size:0.85rem">
+    <div style="font-size:1.5rem;margin-bottom:8px">🎉</div>
+    Ab sab clear hai! Linux Permissions = Kaun kya kar sakta hai!
+  </div>
+
+</div>
+
+</body>
+</html>

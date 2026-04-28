@@ -1,0 +1,479 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:transparent}
+.manga{font-family:'Comic Neue',cursive;width:100%;max-width:680px;margin:0 auto;padding:8px}
+.chapter{background:var(--color-text-primary);color:var(--color-background-primary);text-align:center;padding:10px;font-family:'Bangers',cursive;font-size:28px;letter-spacing:3px;border-radius:4px;margin-bottom:12px}
+.panel-row{display:grid;gap:6px;margin-bottom:6px}
+.r2{grid-template-columns:1fr 1fr}
+.r3{grid-template-columns:1fr 1fr 1fr}
+.r12{grid-template-columns:1.2fr 1fr}
+.r21{grid-template-columns:1fr 1.2fr}
+.panel{border:3px solid var(--color-text-primary);border-radius:4px;overflow:hidden;position:relative;min-height:140px;background:var(--color-background-primary)}
+.panel.tall{min-height:220px}
+.panel.short{min-height:100px}
+.panel.wide{min-height:160px}
+.panel-bg{width:100%;height:100%;position:relative;padding:10px;display:flex;flex-direction:column;justify-content:space-between}
+.sfx{font-family:'Bangers',cursive;font-size:32px;position:absolute;transform:rotate(-8deg);opacity:0.12;top:10px;right:10px;color:var(--color-text-primary)}
+.caption{background:var(--color-text-primary);color:var(--color-background-primary);font-size:11px;font-weight:700;padding:4px 8px;display:inline-block;border-radius:2px;margin-bottom:6px;max-width:100%}
+.bubble{background:var(--color-background-primary);border:2px solid var(--color-text-primary);border-radius:16px;padding:8px 12px;font-size:12px;font-weight:700;color:var(--color-text-primary);position:relative;display:inline-block;max-width:90%;line-height:1.4}
+.bubble.thought{border-style:dashed}
+.bubble.shout{border-width:3px;font-size:13px}
+.bubble::after{content:'';position:absolute;bottom:-10px;left:16px;width:0;height:0;border-left:8px solid transparent;border-right:4px solid transparent;border-top:10px solid var(--color-text-primary)}
+.bubble.right::after{left:auto;right:16px}
+.bubble.up::after{display:none}
+.bubble.up::before{content:'';position:absolute;top:-10px;left:16px;width:0;height:0;border-left:8px solid transparent;border-right:4px solid transparent;border-bottom:10px solid var(--color-text-primary)}
+.char{font-size:38px;line-height:1;display:block}
+.char.sm{font-size:26px}
+.name-tag{font-size:10px;font-weight:700;background:var(--color-text-primary);color:var(--color-background-primary);padding:2px 6px;border-radius:2px;display:inline-block;margin-top:2px}
+.speed-lines{position:absolute;inset:0;background:repeating-conic-gradient(var(--color-text-primary) 0deg 1deg,transparent 1deg 15deg);opacity:0.04;pointer-events:none}
+.halftone{position:absolute;inset:0;background-image:radial-gradient(circle,var(--color-text-primary) 1px,transparent 1px);background-size:8px 8px;opacity:0.05;pointer-events:none}
+.action-bar{background:var(--color-text-primary);color:var(--color-background-primary);padding:6px 12px;font-family:'Bangers',cursive;font-size:14px;letter-spacing:2px;text-align:center;margin:4px 0}
+.permission-strip{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+.pbox{width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-family:monospace;font-size:13px;font-weight:700;border:2px solid;border-radius:3px}
+.pbox.own{background:#ffeaa7;border-color:#e17055;color:#e17055}
+.pbox.grp{background:#d4edda;border-color:#00b894;color:#00b894}
+.pbox.oth{background:#d1ecf1;border-color:#0984e3;color:#0984e3}
+.pbox.no{background:#f0f0f0;border-color:#b2bec3;color:#b2bec3}
+.pbox.type{background:#ede7f6;border-color:#6c5ce7;color:#6c5ce7}
+.divider{width:3px;height:24px;background:var(--color-border-tertiary);border-radius:2px}
+.verdict{font-family:'Bangers',cursive;font-size:22px;letter-spacing:2px}
+.verdict.yes{color:#00b894}
+.verdict.no{color:#e17055}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.user-box{border:2px solid var(--color-text-primary);border-radius:4px;padding:8px;text-align:center}
+.user-box .icon{font-size:30px;display:block}
+.user-box .uname{font-family:'Bangers',cursive;font-size:16px;letter-spacing:1px}
+.user-box .uid{font-size:9px;font-family:monospace;color:var(--color-text-secondary)}
+.user-box .desc{font-size:10px;color:var(--color-text-secondary);margin-top:4px}
+.perm-row{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--color-border-tertiary)}
+.perm-row:last-child{border:none}
+.perm-row .who{font-size:11px;font-weight:700;min-width:60px}
+.perm-row .perms{display:flex;gap:2px}
+.perm-row .result{font-family:'Bangers',cursive;font-size:13px;margin-left:auto}
+.file-card{border:2px solid var(--color-text-primary);border-radius:4px;padding:8px 10px;background:var(--color-background-secondary)}
+.file-card .fname{font-family:'Bangers',cursive;font-size:18px;letter-spacing:1px}
+.file-card .fmeta{font-size:10px;font-family:monospace;color:var(--color-text-secondary);margin-top:2px}
+.explosion{font-family:'Bangers',cursive;font-size:24px;color:#e17055;transform:rotate(-5deg);display:inline-block}
+.tip-box{border:2px dashed var(--color-text-primary);border-radius:4px;padding:8px 10px;background:var(--color-background-secondary)}
+.tip-box .tip-head{font-family:'Bangers',cursive;font-size:14px;letter-spacing:1px}
+.tip-box p{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+.chnum{font-family:'Bangers',cursive;font-size:13px;letter-spacing:2px;color:var(--color-text-secondary);text-align:center;padding:4px;border-top:2px solid var(--color-text-primary);margin-top:8px}
+.scenario-label{font-size:10px;font-weight:700;font-family:monospace;background:var(--color-background-secondary);padding:2px 6px;border-radius:2px;margin-bottom:4px;display:inline-block}
+</style>
+
+<div class="manga">
+
+<div class="chapter">⚡ LINUX CORP — THE PERMISSION SAGA ⚡</div>
+
+<!-- PAGE 1: INTRO + CAST -->
+<div class="panel-row r3" style="margin-bottom:6px">
+  <div class="panel short">
+    <div class="panel-bg" style="background:var(--color-background-secondary)">
+      <div class="halftone"></div>
+      <span class="caption">📍 Setting: Linux Corp HQ</span>
+      <div style="font-size:11px;color:var(--color-text-secondary);line-height:1.5">A big company where every employee has a <strong>badge</strong>. The badge decides <strong>who can go where.</strong></div>
+    </div>
+  </div>
+  <div class="panel short" style="border-color:#6c5ce7">
+    <div class="panel-bg">
+      <span class="caption" style="background:#6c5ce7">ROOT — THE BOSS</span>
+      <div style="text-align:center">
+        <span class="char">👑</span>
+        <div class="bubble up" style="font-size:11px;border-color:#6c5ce7;max-width:100%">"I can go ANYWHERE. No one stops me!"</div>
+      </div>
+      <div style="font-size:10px;font-family:monospace;color:#6c5ce7;text-align:center">UID = 0</div>
+    </div>
+  </div>
+  <div class="panel short">
+    <div class="panel-bg">
+      <span class="caption">THE CAST</span>
+      <div style="font-size:11px;line-height:1.8">
+        👑 <strong>Root</strong> — CEO, full power<br>
+        👩‍💻 <strong>Alice</strong> — Developer<br>
+        👨‍💻 <strong>Bob</strong> — Alice's teammate<br>
+        🤖 <strong>www-data</strong> — Web robot<br>
+        😈 <strong>Virus</strong> — The villain!
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- USER TYPES PANEL -->
+<div class="action-bar">CHAPTER 1 — WHO ARE THESE PEOPLE?</div>
+<div class="panel-row" style="margin-bottom:6px">
+  <div class="panel" style="min-height:auto">
+    <div class="panel-bg">
+      <div class="grid3">
+        <div class="user-box" style="border-color:#e17055">
+          <span class="icon">👑</span>
+          <div class="uname" style="color:#e17055">ROOT</div>
+          <div class="uid">UID: 0</div>
+          <div class="desc">Real person. CEO. Zero limits. Can read, write, delete ANYTHING.</div>
+        </div>
+        <div class="user-box" style="border-color:#00b894">
+          <span class="icon">😄</span>
+          <div class="uname" style="color:#00b894">YOU (alice)</div>
+          <div class="uid">UID: 1000+</div>
+          <div class="desc">Real person. Normal employee. Only touches YOUR own files.</div>
+        </div>
+        <div class="user-box" style="border-color:#0984e3">
+          <span class="icon">🤖</span>
+          <div class="uname" style="color:#0984e3">SYSTEM USER</div>
+          <div class="uid">UID: 1–999</div>
+          <div class="desc">NOT real! Just a program label. Does one job only. (www-data, daemon...)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 2: ALICE MAKES A FILE -->
+<div class="action-bar">CHAPTER 2 — ALICE CREATES A FILE</div>
+<div class="panel-row r12" style="margin-bottom:6px">
+  <div class="panel tall">
+    <div class="panel-bg">
+      <div class="speed-lines"></div>
+      <span class="caption">Alice's desk — Monday morning</span>
+      <div style="text-align:center;margin:8px 0">
+        <span class="char">👩‍💻</span>
+        <div class="name-tag">ALICE — Developer</div>
+      </div>
+      <div class="bubble" style="margin:6px 0">"I just made a new file — salary.txt!"</div>
+      <div class="file-card" style="margin-top:8px">
+        <div class="fname">📄 salary.txt</div>
+        <div class="fmeta">owner: alice | group: devs</div>
+        <div class="fmeta">-rw-r----- (640)</div>
+      </div>
+    </div>
+  </div>
+  <div class="panel tall">
+    <div class="panel-bg">
+      <span class="caption">Linux assigns permissions automatically!</span>
+      <div style="font-size:11px;margin-bottom:8px;color:var(--color-text-secondary)">The permission string:</div>
+      <div class="permission-strip" style="justify-content:center;margin-bottom:8px">
+        <div class="pbox type">-</div>
+        <div class="pbox own">r</div>
+        <div class="pbox own">w</div>
+        <div class="pbox no">-</div>
+        <div class="divider"></div>
+        <div class="pbox grp">r</div>
+        <div class="pbox no">-</div>
+        <div class="pbox no">-</div>
+        <div class="divider"></div>
+        <div class="pbox no">-</div>
+        <div class="pbox no">-</div>
+        <div class="pbox no">-</div>
+      </div>
+      <div style="font-size:10px;display:flex;gap:8px;justify-content:center;margin-bottom:8px">
+        <span style="color:#e17055">■ Owner</span>
+        <span style="color:#00b894">■ Group</span>
+        <span style="color:#b2bec3">■ No access</span>
+      </div>
+      <div class="perm-row">
+        <span class="who" style="color:#e17055">👩‍💻 Alice</span>
+        <div class="perms">
+          <div class="pbox own" style="width:22px;height:22px;font-size:10px">r</div>
+          <div class="pbox own" style="width:22px;height:22px;font-size:10px">w</div>
+        </div>
+        <span class="result" style="color:#00b894">CAN READ + EDIT</span>
+      </div>
+      <div class="perm-row">
+        <span class="who" style="color:#00b894">👨‍💻 Bob</span>
+        <div class="perms">
+          <div class="pbox grp" style="width:22px;height:22px;font-size:10px">r</div>
+        </div>
+        <span class="result" style="color:#0984e3">READ ONLY</span>
+      </div>
+      <div class="perm-row">
+        <span class="who" style="color:#b2bec3">🤖 www-data</span>
+        <div class="perms">
+          <div class="pbox no" style="width:22px;height:22px;font-size:10px">-</div>
+        </div>
+        <span class="result" style="color:#e17055">BLOCKED!</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 3: BOB TRIES -->
+<div class="action-bar">CHAPTER 3 — BOB TRIES TO READ THE FILE</div>
+<div class="panel-row r3" style="margin-bottom:6px">
+  <div class="panel">
+    <div class="panel-bg">
+      <span class="caption">Bob walks to Alice's cabinet...</span>
+      <div style="text-align:center;margin:6px 0">
+        <span class="char">👨‍💻</span>
+        <div class="name-tag">BOB — same team (devs)</div>
+      </div>
+      <div class="bubble">"Let me check Alice's salary.txt..."</div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-bg" style="background:var(--color-background-secondary)">
+      <div class="halftone"></div>
+      <span class="caption">Linux checks his badge!</span>
+      <div style="font-size:11px;line-height:1.8;margin-top:6px">
+        ✅ Bob in group <strong>"devs"</strong>?<br>
+        &nbsp;&nbsp;→ YES!<br>
+        ✅ Group has read?<br>
+        &nbsp;&nbsp;→ YES (r--)!<br>
+        ✅ ALLOWED!
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-bg">
+      <span class="caption" style="background:#00b894">ACCESS GRANTED!</span>
+      <div style="text-align:center;margin:6px 0">
+        <span class="char">😄</span>
+      </div>
+      <div class="bubble">"I can read it! But I can't EDIT it. Fair enough!"</div>
+      <div class="verdict yes" style="text-align:center;margin-top:6px">READ ✓</div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 4: VIRUS ATTACK -->
+<div class="action-bar">CHAPTER 4 — THE VILLAIN ATTACKS! 😈</div>
+<div class="panel-row r12" style="margin-bottom:6px">
+  <div class="panel tall" style="border-color:#e17055">
+    <div class="panel-bg">
+      <div class="speed-lines"></div>
+      <span class="caption" style="background:#e17055">DANGER!</span>
+      <div style="text-align:center;margin:8px 0">
+        <span class="char">😈</span>
+        <div class="name-tag" style="background:#e17055">VIRUS — The Villain</div>
+      </div>
+      <div class="bubble shout" style="border-color:#e17055">"Ha! I got into www-data! Now I'll steal salary.txt!"</div>
+      <div class="sfx" style="opacity:0.15;font-size:40px">EVIL</div>
+    </div>
+  </div>
+  <div class="panel tall">
+    <div class="panel-bg">
+      <span class="caption">Linux permission wall activates!</span>
+      <div style="font-size:11px;line-height:1.8;margin:8px 0">
+        ❓ Is www-data the owner?<br>
+        &nbsp;&nbsp;→ <strong style="color:#e17055">NO!</strong><br>
+        ❓ Is www-data in "devs" group?<br>
+        &nbsp;&nbsp;→ <strong style="color:#e17055">NO!</strong><br>
+        ❓ Others permission?<br>
+        &nbsp;&nbsp;→ <strong style="color:#e17055">--- (nothing!)</strong>
+      </div>
+      <div style="border:2px solid #e17055;border-radius:4px;padding:8px;text-align:center">
+        <div class="explosion">PERMISSION DENIED!</div>
+        <div style="font-size:11px;margin-top:4px;color:var(--color-text-secondary)">The virus is stuck! Can't go further.</div>
+      </div>
+      <div class="bubble up" style="margin-top:8px;border-color:#e17055;font-size:11px">"NOOOO! The permission wall blocked me!"</div>
+    </div>
+  </div>
+</div>
+
+<!-- U G O A CHAPTER -->
+<div class="action-bar">CHAPTER 5 — THE u g o a SYMBOLS</div>
+<div class="panel-row r2" style="margin-bottom:6px">
+  <div class="panel">
+    <div class="panel-bg">
+      <span class="caption">What do u g o a mean?</span>
+      <div style="margin-top:6px">
+        <div class="perm-row">
+          <span style="font-family:'Bangers',cursive;font-size:20px;color:#e17055;min-width:30px">u</span>
+          <span style="font-size:11px"><strong>user</strong> = the owner (alice)</span>
+        </div>
+        <div class="perm-row">
+          <span style="font-family:'Bangers',cursive;font-size:20px;color:#00b894;min-width:30px">g</span>
+          <span style="font-size:11px"><strong>group</strong> = team members (devs)</span>
+        </div>
+        <div class="perm-row">
+          <span style="font-family:'Bangers',cursive;font-size:20px;color:#0984e3;min-width:30px">o</span>
+          <span style="font-size:11px"><strong>others</strong> = everyone else (www-data, root...)</span>
+        </div>
+        <div class="perm-row">
+          <span style="font-family:'Bangers',cursive;font-size:20px;color:#6c5ce7;min-width:30px">a</span>
+          <span style="font-size:11px"><strong>all</strong> = u + g + o together!</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-bg" style="background:var(--color-background-secondary)">
+      <span class="caption">Alice changes permissions!</span>
+      <div style="font-family:monospace;font-size:11px;background:var(--color-background-primary);border:1px solid var(--color-border-tertiary);border-radius:4px;padding:8px;margin:6px 0;line-height:2">
+        <span style="color:#b2bec3"># Give owner execute</span><br>
+        chmod <span style="color:#e17055">u</span>+x file.sh<br>
+        <span style="color:#b2bec3"># Remove group write</span><br>
+        chmod <span style="color:#00b894">g</span>-w file.txt<br>
+        <span style="color:#b2bec3"># Give everyone read</span><br>
+        chmod <span style="color:#6c5ce7">a</span>+r file.txt
+      </div>
+      <div class="bubble thought" style="font-size:11px">"a+r = give ALL (u,g,o) read at once! Shortcut!"</div>
+    </div>
+  </div>
+</div>
+
+<!-- R W X CHAPTER -->
+<div class="action-bar">CHAPTER 6 — r w x — THE THREE POWERS</div>
+<div class="panel-row r3" style="margin-bottom:6px">
+  <div class="panel" style="border-color:#f9a825">
+    <div class="panel-bg">
+      <span class="caption" style="background:#f9a825;color:#000">r = READ</span>
+      <div style="text-align:center;font-size:28px;margin:8px 0">📖</div>
+      <div style="font-size:11px;line-height:1.6">
+        <strong>File:</strong> Open and see content<br>
+        <strong>Folder:</strong> See list of files
+      </div>
+      <div style="font-family:'Bangers',cursive;font-size:14px;color:#f9a825;margin-top:6px;text-align:center">VALUE = 4</div>
+    </div>
+  </div>
+  <div class="panel" style="border-color:#e17055">
+    <div class="panel-bg">
+      <span class="caption" style="background:#e17055">w = WRITE</span>
+      <div style="text-align:center;font-size:28px;margin:8px 0">✏️</div>
+      <div style="font-size:11px;line-height:1.6">
+        <strong>File:</strong> Edit or delete it<br>
+        <strong>Folder:</strong> Add/remove files
+      </div>
+      <div style="font-family:'Bangers',cursive;font-size:14px;color:#e17055;margin-top:6px;text-align:center">VALUE = 2</div>
+    </div>
+  </div>
+  <div class="panel" style="border-color:#0984e3">
+    <div class="panel-bg">
+      <span class="caption" style="background:#0984e3">x = EXECUTE</span>
+      <div style="text-align:center;font-size:28px;margin:8px 0">▶️</div>
+      <div style="font-size:11px;line-height:1.6">
+        <strong>File:</strong> Run as a program<br>
+        <strong>Folder:</strong> Enter with cd
+      </div>
+      <div style="font-family:'Bangers',cursive;font-size:14px;color:#0984e3;margin-top:6px;text-align:center">VALUE = 1</div>
+    </div>
+  </div>
+</div>
+
+<!-- NUMBER SYSTEM -->
+<div class="action-bar">CHAPTER 7 — THE NUMBER CODE (chmod 755)</div>
+<div class="panel-row r2" style="margin-bottom:6px">
+  <div class="panel">
+    <div class="panel-bg">
+      <span class="caption">r=4, w=2, x=1 — just add!</span>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">
+        <div style="border:1.5px solid var(--color-border-tertiary);border-radius:4px;padding:6px;text-align:center">
+          <div style="font-family:'Bangers',cursive;font-size:24px;color:#e17055">7</div>
+          <div style="font-family:monospace;font-size:11px">rwx</div>
+          <div style="font-size:10px;color:var(--color-text-secondary)">4+2+1 = ALL!</div>
+        </div>
+        <div style="border:1.5px solid var(--color-border-tertiary);border-radius:4px;padding:6px;text-align:center">
+          <div style="font-family:'Bangers',cursive;font-size:24px;color:#00b894">6</div>
+          <div style="font-family:monospace;font-size:11px">rw-</div>
+          <div style="font-size:10px;color:var(--color-text-secondary)">4+2 = read+write</div>
+        </div>
+        <div style="border:1.5px solid var(--color-border-tertiary);border-radius:4px;padding:6px;text-align:center">
+          <div style="font-family:'Bangers',cursive;font-size:24px;color:#0984e3">5</div>
+          <div style="font-family:monospace;font-size:11px">r-x</div>
+          <div style="font-size:10px;color:var(--color-text-secondary)">4+1 = read+run</div>
+        </div>
+        <div style="border:1.5px solid var(--color-border-tertiary);border-radius:4px;padding:6px;text-align:center">
+          <div style="font-family:'Bangers',cursive;font-size:24px;color:#b2bec3">0</div>
+          <div style="font-family:monospace;font-size:11px">---</div>
+          <div style="font-size:10px;color:var(--color-text-secondary)">nothing!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-bg" style="background:var(--color-background-secondary)">
+      <div class="halftone"></div>
+      <span class="caption">chmod 755 = ?</span>
+      <div style="margin:10px 0">
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--color-border-tertiary)">
+          <span style="font-family:'Bangers',cursive;font-size:20px;color:#e17055">7</span>
+          <span style="font-size:11px">→ Owner gets <strong>rwx</strong> (all!)</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--color-border-tertiary)">
+          <span style="font-family:'Bangers',cursive;font-size:20px;color:#00b894">5</span>
+          <span style="font-size:11px">→ Group gets <strong>r-x</strong> (read+run)</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 0">
+          <span style="font-family:'Bangers',cursive;font-size:20px;color:#0984e3">5</span>
+          <span style="font-size:11px">→ Others get <strong>r-x</strong> (read+run)</span>
+        </div>
+      </div>
+      <div class="bubble thought" style="font-size:11px">"Common for scripts — owner can do all, rest can read+run!"</div>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL BOSS: COMPLETE STORY -->
+<div class="action-bar">FINAL CHAPTER — THE FULL PICTURE 🎬</div>
+<div class="panel-row" style="margin-bottom:6px">
+  <div class="panel wide">
+    <div class="panel-bg">
+      <span class="caption">Linux Corp — Complete story with salary.txt (-rw-r----- alice devs)</span>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px">
+        <div style="text-align:center;border:1.5px solid var(--color-border-tertiary);border-radius:4px;padding:6px">
+          <span style="font-size:22px">👑</span>
+          <div style="font-size:10px;font-weight:700">Root</div>
+          <div style="font-family:'Bangers',cursive;font-size:11px;color:#00b894">ANYTHING</div>
+          <div style="font-size:9px;color:var(--color-text-secondary)">CEO ignores all rules!</div>
+        </div>
+        <div style="text-align:center;border:1.5px solid #e17055;border-radius:4px;padding:6px">
+          <span style="font-size:22px">👩‍💻</span>
+          <div style="font-size:10px;font-weight:700">Alice</div>
+          <div style="font-family:'Bangers',cursive;font-size:11px;color:#e17055">rw- OWNER</div>
+          <div style="font-size:9px;color:var(--color-text-secondary)">Read + Write ✅</div>
+        </div>
+        <div style="text-align:center;border:1.5px solid #00b894;border-radius:4px;padding:6px">
+          <span style="font-size:22px">👨‍💻</span>
+          <div style="font-size:10px;font-weight:700">Bob</div>
+          <div style="font-family:'Bangers',cursive;font-size:11px;color:#00b894">r-- GROUP</div>
+          <div style="font-size:9px;color:var(--color-text-secondary)">Read only ✅</div>
+        </div>
+        <div style="text-align:center;border:1.5px solid #b2bec3;border-radius:4px;padding:6px">
+          <span style="font-size:22px">🤖</span>
+          <div style="font-size:10px;font-weight:700">www-data</div>
+          <div style="font-family:'Bangers',cursive;font-size:11px;color:#b2bec3">--- OTHERS</div>
+          <div style="font-size:9px;color:var(--color-text-secondary)">Blocked ❌</div>
+        </div>
+        <div style="text-align:center;border:1.5px solid #e17055;border-radius:4px;padding:6px">
+          <span style="font-size:22px">😈</span>
+          <div style="font-size:10px;font-weight:700">Virus</div>
+          <div style="font-family:'Bangers',cursive;font-size:11px;color:#e17055">--- OTHERS</div>
+          <div style="font-size:9px;color:var(--color-text-secondary)">Blocked ❌</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TIPS -->
+<div class="panel-row r2" style="margin-bottom:6px">
+  <div class="panel short">
+    <div class="panel-bg">
+      <span class="caption">Quick commands</span>
+      <div style="font-family:monospace;font-size:10px;line-height:1.9;margin-top:4px">
+        <span style="color:var(--color-text-secondary)"># See permissions</span><br>
+        ls -l file.txt<br>
+        <span style="color:var(--color-text-secondary)"># See who you are</span><br>
+        whoami<br>
+        <span style="color:var(--color-text-secondary)"># Change permission</span><br>
+        chmod 644 file.txt
+      </div>
+    </div>
+  </div>
+  <div class="panel short">
+    <div class="panel-bg" style="background:var(--color-background-secondary)">
+      <span class="caption">Remember!</span>
+      <div style="font-size:11px;line-height:1.8;margin-top:6px">
+        🔑 <strong>r=4, w=2, x=1</strong><br>
+        👥 Others = NOT internet!<br>
+        🤖 System users = fake labels<br>
+        👑 Root = no rules!<br>
+        🛡️ Least permission = safest!
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="chnum">— THE END — LINUX CORP STAYS SAFE! 🛡️ —</div>
+
+</div>

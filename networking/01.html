@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physical Layer — Complete Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: rgba(255,255,255,0.08);
+    --text: #e8eaf0;
+    --muted: #8892a4;
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --accent3: #8b5cf6;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --pink: #ec4899;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0; width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 0;
+    overflow-y: auto;
+    z-index: 100;
+  }
+  .sidebar-logo {
+    padding: 0 1.25rem 1.5rem;
+    font-size: 13px; font-weight: 600; letter-spacing: .05em;
+    text-transform: uppercase; color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1rem;
+  }
+  .sidebar-logo span { display: block; font-size: 11px; color: var(--muted); font-weight: 400; text-transform: none; letter-spacing: 0; margin-top: 2px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 1.25rem;
+    font-size: 13px; color: var(--muted);
+    cursor: pointer; transition: all .15s;
+    border-left: 3px solid transparent;
+    text-decoration: none;
+  }
+  .nav-item:hover { color: var(--text); background: rgba(255,255,255,.04); }
+  .nav-item.active { color: var(--accent); border-left-color: var(--accent); background: rgba(59,130,246,.08); }
+  .nav-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .5; flex-shrink: 0; }
+  .nav-section { padding: 1rem 1.25rem .4rem; font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); opacity: .6; }
+
+  /* ── MAIN ── */
+  .main { margin-left: 240px; }
+  .hero {
+    padding: 4rem 3rem 3rem;
+    background: linear-gradient(135deg, #0a0e1a 0%, #111827 50%, #0d1b2e 100%);
+    border-bottom: 1px solid var(--border);
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -50%; right: -10%; width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(59,130,246,.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(59,130,246,.15); border: 1px solid rgba(59,130,246,.3);
+    border-radius: 20px; padding: 4px 12px; font-size: 12px; color: var(--accent);
+    margin-bottom: 1.2rem;
+  }
+  .hero h1 { font-size: 2.4rem; font-weight: 700; line-height: 1.2; margin-bottom: .75rem; }
+  .hero h1 span { color: var(--accent); }
+  .hero p { color: var(--muted); max-width: 560px; font-size: 15px; }
+  .hero-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1.5rem; }
+  .chip {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 4px 10px; font-size: 12px; color: var(--muted);
+  }
+
+  /* ── SECTIONS ── */
+  .section { padding: 3rem; border-bottom: 1px solid var(--border); }
+  .section:last-child { border-bottom: none; }
+  .section-header { margin-bottom: 2rem; }
+  .section-num { font-size: 12px; font-weight: 600; color: var(--accent); letter-spacing: .1em; text-transform: uppercase; margin-bottom: .5rem; }
+  .section-title { font-size: 1.7rem; font-weight: 700; line-height: 1.2; }
+  .section-desc { color: var(--muted); margin-top: .5rem; font-size: 14px; max-width: 600px; }
+
+  /* ── CARDS ── */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.25rem;
+    transition: border-color .2s, transform .2s;
+  }
+  .card:hover { border-color: rgba(59,130,246,.4); transform: translateY(-2px); }
+  .card-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; margin-bottom: .75rem; }
+  .card-title { font-size: 14px; font-weight: 600; margin-bottom: .4rem; }
+  .card-text { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .card-tag { display: inline-block; margin-top: .75rem; font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 500; }
+
+  /* ── TABLES ── */
+  .table-wrap { overflow-x: auto; margin: 1.5rem 0; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { background: var(--surface2); }
+  th { padding: 10px 14px; text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid var(--border); }
+  td { padding: 10px 14px; font-size: 13px; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,.02); }
+  .mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+  /* ── CALLOUT ── */
+  .callout { border-left: 3px solid var(--accent); background: rgba(59,130,246,.07); border-radius: 0 8px 8px 0; padding: .9rem 1.1rem; margin: 1rem 0; }
+  .callout.green { border-color: var(--green); background: rgba(16,185,129,.07); }
+  .callout.amber { border-color: var(--amber); background: rgba(245,158,11,.07); }
+  .callout.red { border-color: var(--red); background: rgba(239,68,68,.07); }
+  .callout.purple { border-color: var(--accent3); background: rgba(139,92,246,.07); }
+  .callout-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin-bottom: .3rem; }
+  .callout-title.green { color: var(--green); }
+  .callout-title.amber { color: var(--amber); }
+  .callout-title.red { color: var(--red); }
+  .callout-title.purple { color: var(--accent3); }
+  .callout-title.blue { color: var(--accent); }
+  .callout-text { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes pulse { 0%,100%{opacity:.6} 50%{opacity:1} }
+  @keyframes slide-right { 0%{transform:translateX(-100%)} 100%{transform:translateX(400px)} }
+  @keyframes wave { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(1.6)} }
+  @keyframes blink { 0%,49%{opacity:1} 50%,100%{opacity:0} }
+  @keyframes flow { 0%{stroke-dashoffset:100} 100%{stroke-dashoffset:0} }
+  @keyframes orbit { 0%{transform:rotate(0deg) translateX(60px) rotate(0deg)} 100%{transform:rotate(360deg) translateX(60px) rotate(-360deg)} }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes spin { to{transform:rotate(360deg)} }
+
+  .anim-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.5rem; margin: 1.5rem 0;
+    text-align: center;
+  }
+  .anim-title { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 1rem; }
+
+  /* ── ENCODING CANVAS ── */
+  canvas { display: block; margin: 0 auto; max-width: 100%; }
+
+  /* ── MULTIPLEXING VIZ ── */
+  .mux-track { height: 28px; border-radius: 4px; margin-bottom: 4px; display: flex; align-items: center; overflow: hidden; font-size: 11px; font-weight: 600; }
+  .mux-seg { height: 100%; display: flex; align-items: center; justify-content: center; transition: width .3s; }
+  .mux-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+
+  /* ── SWITCHING VIZ ── */
+  .switch-node {
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 2px solid; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; cursor: default;
+    transition: all .3s;
+  }
+  .switch-canvas { position: relative; height: 200px; }
+  .packet {
+    position: absolute; width: 28px; height: 18px; border-radius: 3px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 700; color: #000;
+    transition: all .5s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ── SIGNAL WIRE ANIMATION ── */
+  .wire { display: flex; align-items: center; gap: 4px; margin: .75rem 0; }
+  .wire-label { font-size: 12px; color: var(--muted); width: 140px; flex-shrink: 0; }
+  .wire-track { flex: 1; height: 40px; background: var(--surface2); border-radius: 4px; overflow: hidden; position: relative; }
+  .signal-bit {
+    display: inline-block; width: 40px; height: 100%; vertical-align: top;
+    border-right: 1px solid rgba(255,255,255,.05);
+    transition: background .1s;
+  }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 6px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 6px 14px; border-radius: 6px; font-size: 13px; font-weight: 500;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--muted); cursor: pointer; transition: all .15s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── BADGE ── */
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+  .badge-blue { background: rgba(59,130,246,.2); color: #93c5fd; }
+  .badge-green { background: rgba(16,185,129,.2); color: #6ee7b7; }
+  .badge-amber { background: rgba(245,158,11,.2); color: #fcd34d; }
+  .badge-red { background: rgba(239,68,68,.2); color: #fca5a5; }
+  .badge-purple { background: rgba(139,92,246,.2); color: #c4b5fd; }
+  .badge-cyan { background: rgba(6,182,212,.2); color: #67e8f9; }
+
+  /* ── PROGRESS BARS ── */
+  .progress-bar { height: 6px; border-radius: 3px; background: var(--surface2); overflow: hidden; margin: .4rem 0; }
+  .progress-fill { height: 100%; border-radius: 3px; transition: width 1s; }
+
+  /* ── STEP INDICATOR ── */
+  .steps { display: flex; gap: 0; margin: 1.5rem 0; }
+  .step { flex: 1; text-align: center; position: relative; }
+  .step::before { content: ''; position: absolute; top: 14px; left: 50%; right: -50%; height: 2px; background: var(--border); z-index: 0; }
+  .step:last-child::before { display: none; }
+  .step-circle { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border); background: var(--surface); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; margin: 0 auto .5rem; position: relative; z-index: 1; }
+  .step.done .step-circle { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .step-label { font-size: 11px; color: var(--muted); }
+
+  /* ── COMPARISON ── */
+  .compare-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1.5rem 0; }
+  .compare-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; }
+  .compare-card h3 { font-size: 14px; font-weight: 600; margin-bottom: .75rem; }
+  .compare-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+  .compare-row:last-child { border-bottom: none; }
+  .compare-key { color: var(--muted); }
+  .compare-val { font-weight: 500; }
+
+  /* FOOTER */
+  .footer { padding: 2rem 3rem; border-top: 1px solid var(--border); text-align: center; font-size: 12px; color: var(--muted); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* Reveal on scroll */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s, transform .6s; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; }
+    .hero, .section { padding: 1.5rem; }
+    .compare-grid { grid-template-columns: 1fr; }
+    .section-title { font-size: 1.3rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<nav class="sidebar">
+  <div class="sidebar-logo">Physical Layer <span>Complete Study Notes</span></div>
+  <div class="nav-section">Overview</div>
+  <a href="#intro" class="nav-item active"><span class="nav-dot"></span>Introduction</a>
+  <div class="nav-section">Transmission Media</div>
+  <a href="#guided" class="nav-item"><span class="nav-dot"></span>Guided Media</a>
+  <a href="#unguided" class="nav-item"><span class="nav-dot"></span>Unguided Media</a>
+  <div class="nav-section">Encoding</div>
+  <a href="#encoding" class="nav-item"><span class="nav-dot"></span>Encoding Schemes</a>
+  <div class="nav-section">Sharing & Routing</div>
+  <a href="#mux" class="nav-item"><span class="nav-dot"></span>Multiplexing</a>
+  <a href="#switching" class="nav-item"><span class="nav-dot"></span>Switching</a>
+  <div class="nav-section">Summary</div>
+  <a href="#summary" class="nav-item"><span class="nav-dot"></span>Quick Revision</a>
+</nav>
+
+<!-- ── MAIN ── -->
+<main class="main">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">📡 OSI Layer 1</div>
+  <h1>Physical Layer<br><span>Data Transmission</span> Concepts</h1>
+  <p>Everything about how bits travel from one place to another — through cables, air, or light. Simple explanations with live animations.</p>
+  <div class="hero-chips">
+    <span class="chip">Transmission Media</span>
+    <span class="chip">Encoding Schemes</span>
+    <span class="chip">Multiplexing</span>
+    <span class="chip">Circuit Switching</span>
+    <span class="chip">Packet Switching</span>
+    <span class="chip">Message Switching</span>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- 1. INTRODUCTION -->
+<!-- ══════════════════════════════════════════ -->
+<section class="section reveal" id="intro">
+  <div class="section-header">
+    <div class="section-num">01 — Introduction</div>
+    <h2 class="section-title">What is the Physical Layer?</h2>
+    <p class="section-desc">The Physical Layer is Layer 1 of the OSI model. Its only job: move raw 0s and 1s from one device to another through some medium.</p>
+  </div>
+
+  <div class="callout">
+    <div class="callout-title blue">Simple Analogy</div>
+    <div class="callout-text">Think of it like a postal system. The Physical Layer is the road and vehicle — it doesn't care what's in the package (data), it just moves bits from A to B.</div>
+  </div>
+
+  <!-- OSI Stack Visual -->
+  <div class="anim-box" style="max-width:420px;margin:1.5rem 0">
+    <div class="anim-title">OSI Model — Physical Layer Context</div>
+    <div id="osi-stack"></div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon" style="background:rgba(59,130,246,.15)">📡</div>
+      <div class="card-title">Transmission Media</div>
+      <div class="card-text">The physical path — guided (cables) or unguided (wireless waves).</div>
+      <span class="card-tag badge-blue badge">Medium</span>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:rgba(139,92,246,.15)">⚡</div>
+      <div class="card-title">Encoding Schemes</div>
+      <div class="card-text">How 0s and 1s are represented as electrical or optical signals.</div>
+      <span class="card-tag badge-purple badge">Signal</span>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:rgba(16,185,129,.15)">🔀</div>
+      <div class="card-title">Multiplexing</div>
+      <div class="card-text">How multiple data streams share a single physical channel.</div>
+      <span class="card-tag badge-green badge">Sharing</span>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:rgba(245,158,11,.15)">🔄</div>
+      <div class="card-title">Switching</div>
+      <div class="card-text">How data finds its path from source to destination.</div>
+      <span class="card-tag badge-amber badge">Routing</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- 2. GUIDED MEDIA -->
+<!-- ══════════════════════════════════════════ -->
+<section class="section reveal" id="guided">
+  <div class="section-header">
+    <div class="section-num">02 — Transmission Media</div>
+    <h2 class="section-title">Guided Media (Wired)</h2>
+    <p class="section-desc">Guided media = physical cable that guides the signal along a specific path. Like water in a pipe — the pipe guides the flow.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('guided','tp')">Twisted Pair</button>
+    <button class="tab-btn" onclick="switchTab('guided','co')">Coaxial Cable</button>
+    <button class="tab-btn" onclick="switchTab('guided','fo')">Optical Fiber</button>
+  </div>
+
+  <!-- TWISTED PAIR -->
+  <div class="tab-panel active" id="guided-tp">
+    <div class="cards" style="margin-bottom:1rem">
+      <div class="card" style="grid-column:span 2">
+        <div class="card-title" style="font-size:16px">🌀 Twisted Pair Cable</div>
+        <div class="card-text" style="font-size:14px;margin-bottom:1rem">Two copper wires twisted together. The twisting cancels out electromagnetic interference (EMI) from nearby cables — like two dancers spinning together so neither gets pushed off balance.</div>
+        
+        <!-- Animated twisted pair -->
+        <div style="margin:1rem 0">
+          <canvas id="twistedCanvas" width="480" height="90" style="width:100%;max-width:480px"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-title">UTP — Unshielded</div>
+        <div class="card-text">No extra shielding. Cheap and widely used (Ethernet cables). Susceptible to interference.</div>
+        <div style="margin-top:.75rem">
+          <div class="badge badge-green">Low cost</div>
+          <div class="badge badge-amber">Moderate interference</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">STP — Shielded</div>
+        <div class="card-text">Metal foil or braid around wires. Better EMI protection but more expensive.</div>
+        <div style="margin-top:.75rem">
+          <div class="badge badge-amber">Higher cost</div>
+          <div class="badge badge-green">Better shielding</div>
+        </div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Category</th><th>Speed</th><th>Max Distance</th><th>Use Case</th></tr></thead>
+        <tbody>
+          <tr><td><span class="mono">Cat 3</span></td><td>10 Mbps</td><td>100m</td><td>Old telephone lines</td></tr>
+          <tr><td><span class="mono">Cat 5e</span></td><td>1 Gbps</td><td>100m</td><td>Home/office Ethernet</td></tr>
+          <tr><td><span class="mono">Cat 6</span></td><td>10 Gbps</td><td>55m</td><td>Data centers</td></tr>
+          <tr><td><span class="mono">Cat 7</span></td><td>10 Gbps</td><td>100m</td><td>High-speed networks</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout green">
+      <div class="callout-title green">Key Fact</div>
+      <div class="callout-text">Most home and office networks use Cat 5e or Cat 6 UTP cables. The RJ-45 connector on your Ethernet cable is twisted pair!</div>
+    </div>
+  </div>
+
+  <!-- COAXIAL -->
+  <div class="tab-panel" id="guided-co">
+    <div class="card" style="margin-bottom:1rem">
+      <div class="card-title" style="font-size:16px">📺 Coaxial Cable</div>
+      <div class="card-text" style="font-size:14px;margin-bottom:1rem">Like a cable inside a cable. A central copper conductor surrounded by insulation, then a metal mesh shield, then an outer jacket. Used in cable TV and older networks.</div>
+      <canvas id="coaxCanvas" width="480" height="100" style="width:100%;max-width:480px"></canvas>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="card-title">Baseband (50Ω)</div><div class="card-text">One channel at a time. Used in older Ethernet (10Base2, 10Base5).</div></div>
+      <div class="card"><div class="card-title">Broadband (75Ω)</div><div class="card-text">Multiple channels simultaneously. Used in cable TV, internet over cable.</div></div>
+    </div>
+    <div class="callout amber">
+      <div class="callout-title amber">Advantage over Twisted Pair</div>
+      <div class="callout-text">Coaxial cable can carry signals over longer distances and is more resistant to interference due to its shielded design. Speed up to 10 Gbps possible.</div>
+    </div>
+  </div>
+
+  <!-- OPTICAL FIBER -->
+  <div class="tab-panel" id="guided-fo">
+    <div class="card" style="margin-bottom:1rem">
+      <div class="card-title" style="font-size:16px">💡 Optical Fiber</div>
+      <div class="card-text" style="font-size:14px;margin-bottom:1rem">Transmits data as pulses of light through a glass/plastic core. Uses total internal reflection — light bounces off the walls and travels forward. Fastest and most reliable guided medium.</div>
+      <canvas id="fiberCanvas" width="480" height="100" style="width:100%;max-width:480px"></canvas>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-title">Single-mode fiber</div>
+        <div class="card-text">Thin core (~9μm). Light travels in one path. Used for long distances (100km+). Telecoms, undersea cables.</div>
+        <div class="badge badge-blue" style="margin-top:.75rem">Long distance</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Multi-mode fiber</div>
+        <div class="card-text">Thicker core (~50–62.5μm). Multiple light paths. Used short distances (up to 2km). Data centers, campuses.</div>
+        <div class="badge badge-green" style="margin-top:.75rem">Short distance</div>
+      </div>
+    </div>
+    <div class="callout green">
+      <div class="callout-title green">Why Fiber is Amazing</div>
+      <div class="callout-text">Fiber is immune to EMI, supports speeds up to 100 Tbps, zero signal degradation, and completely secure (you can't tap it without breaking it). Used for all major internet backbone links.</div>
+    </div>
+  </div>
+
+  <!-- Guided Media Comparison -->
+  <div class="anim-box" style="margin-top:2rem">
+    <div class="anim-title">Guided Media — Speed Comparison</div>
+    <div id="speed-bars"></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- 3. UNGUIDED MEDIA -->
+<!-- ══════════════════════════════════════════ -->
+<section class="section reveal" id="unguided">
+  <div class="section-header">
+    <div class="section-num">03 — Transmission Media</div>
+    <h2 class="section-title">Unguided Media (Wireless)</h2>
+    <p class="section-desc">No physical cable. Signals travel through the air as electromagnetic waves. Like shouting in a room — anyone in range can hear.</p>
+  </div>
+
+  <div class="anim-box">
+    <div class="anim-title">Electromagnetic Spectrum — Wireless Media</div>
+    <canvas id="spectrumCanvas" width="640" height="80" style="width:100%;max-width:640px"></canvas>
+  </div>
+
+  <div class="cards" style="margin-top:1.5rem">
+    <div class="card">
+      <div class="card-icon" style="background:rgba(59,130,246,.15)">📻</div>
+      <div class="card-title">Radio Waves (3 kHz – 1 GHz)</div>
+      <div class="card-text">Omnidirectional — spread in all directions. Can pass through walls. Used in AM/FM radio, Wi-Fi, Bluetooth, walkie-talkies.</div>
+      <div class="badge badge-blue" style="margin-top:.75rem">Low frequency</div>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:rgba(245,158,11,.15)">📡</div>
+      <div class="card-title">VHF / UHF (30 MHz – 3 GHz)</div>
+      <div class="card-text">VHF = TV broadcasting, FM radio. UHF = cell phones, Wi-Fi (2.4/5 GHz). Line of sight needed for UHF.</div>
+      <div class="badge badge-amber" style="margin-top:.75rem">Mid frequency</div>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:rgba(239,68,68,.15)">🎯</div>
+      <div class="card-title">Microwave (1 GHz – 300 GHz)</div>
+      <div class="card-text">Directional beam. Requires line-of-sight (no obstacles). Used in 5G, point-to-point links, radar, microwave ovens!</div>
+      <div class="badge badge-red" style="margin-top:.75rem">Line of sight</div>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:rgba(139,92,246,.15)">🛰️</div>
+      <div class="card-title">Satellite Communication</div>
+      <div class="card-text">Microwave signals bounced off satellites. Covers entire Earth. High latency (~270ms) due to distance to orbit.</div>
+      <div class="badge badge-purple" style="margin-top:.75rem">Global coverage</div>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:rgba(6,182,212,.15)">🔴</div>
+      <div class="card-title">Infrared (300 GHz – 400 THz)</div>
+      <div class="card-text">Very short range, line of sight. Cannot pass through walls. Used in TV remotes, IrDA (old phone data transfer).</div>
+      <div class="badge badge-cyan" style="margin-top:.75rem">Short range</div>
+    </div>
+  </div>
+
+  <!-- Satellite orbit animation -->
+  <div class="anim-box">
+    <div class="anim-title">Satellite Communication — Signal Path</div>
+    <canvas id="satelliteCanvas" width="500" height="200" style="width:100%;max-width:500px"></canvas>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Medium</th><th>Frequency</th><th>Range</th><th>Obstacles</th><th>Use Case</th></tr></thead>
+      <tbody>
+        <tr><td>Radio</td><td>3kHz–1GHz</td><td>Long</td><td><span class="badge badge-green">Can pass through</span></td><td>AM/FM, Wi-Fi, Bluetooth</td></tr>
+        <tr><td>VHF/UHF</td><td>30MHz–3GHz</td><td>Medium</td><td><span class="badge badge-amber">Partially</span></td><td>TV, Cell phones, Wi-Fi</td></tr>
+        <tr><td>Microwave</td><td>1–300 GHz</td><td>Medium</td><td><span class="badge badge-red">Cannot pass</span></td><td>5G, Point-to-point links</td></tr>
+        <tr><td>Satellite</td><td>1–30 GHz</td><td>Global</td><td><span class="badge badge-green">Can pass through</span></td><td>GPS, TV broadcast, Internet</td></tr>
+        <tr><td>Infrared</td><td>300GHz–400THz</td><td>Very short</td><td><span class="badge badge-red">Cannot pass</span></td><td>TV remotes, IrDA</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- 4. ENCODING SCHEMES -->
+<!-- ══════════════════════════════════════════ -->
+<section class="section reveal" id="encoding">
+  <div class="section-header">
+    <div class="section-num">04 — Encoding</div>
+    <h2 class="section-title">Encoding Schemes</h2>
+    <p class="section-desc">Encoding converts digital bits (0,1) into signals that can travel over a medium. Different schemes have different advantages.</p>
+  </div>
+
+  <div class="callout">
+    <div class="callout-title blue">The Problem</div>
+    <div class="callout-text">Computers store data as 0s and 1s. But wires carry voltage levels. We need a rule to say: "voltage high = 1, voltage low = 0" — that's encoding. But simple rules cause problems, so smarter schemes were invented.</div>
+  </div>
+
+  <!-- Data to encode -->
+  <div class="anim-box">
+    <div class="anim-title">Interactive Encoding — Visualize the Signal</div>
+    <div style="margin-bottom:1rem;display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap">
+      <span style="font-size:13px;color:var(--muted)">Bit pattern:</span>
+      <div id="bit-input" style="display:flex;gap:4px"></div>
+    </div>
+    <canvas id="encodingCanvas" width="620" height="260" style="width:100%;max-width:620px"></canvas>
+    <div style="display:flex;gap:20px;justify-content:center;margin-top:.75rem;flex-wrap:wrap">
+      <span style="font-size:12px;display:flex;align-items:center;gap:6px"><span style="width:20px;height:3px;background:#3b82f6;display:inline-block"></span>NRZ</span>
+      <span style="font-size:12px;display:flex;align-items:center;gap:6px"><span style="width:20px;height:3px;background:#10b981;display:inline-block"></span>Manchester</span>
+      <span style="font-size:12px;display:flex;align-items:center;gap:6px"><span style="width:20px;height:3px;background:#f59e0b;display:inline-block"></span>Diff. Manchester</span>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-title" style="font-size:15px">📶 NRZ — Non-Return to Zero</div>
+      <div class="card-text" style="margin-bottom:.75rem">The simplest scheme. High voltage = 1, Low voltage = 0. The signal stays at that level for the entire bit duration — it does NOT return to zero in between.</div>
+      <div class="callout amber" style="margin:0">
+        <div class="callout-title amber">Problem</div>
+        <div class="callout-text">A long string of 1s or 0s causes DC drift and clock sync problems — receiver loses track of when bits start/end.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="font-size:15px">↕️ Manchester Encoding</div>
+      <div class="card-text" style="margin-bottom:.75rem">Each bit has a transition in the middle. <strong style="font-weight:500">1 = transition from Low → High</strong>. <strong style="font-weight:500">0 = transition from High → Low</strong>. The mid-bit transition also serves as a clock signal!</div>
+      <div class="callout green" style="margin:0">
+        <div class="callout-title green">Advantage</div>
+        <div class="callout-text">Self-clocking — receiver always knows where each bit boundary is. Used in Ethernet (10BASE-T).</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="font-size:15px">🔄 Differential Manchester</div>
+      <div class="card-text" style="margin-bottom:.75rem"><strong style="font-weight:500">0 = transition at the START of the bit period</strong>. <strong style="font-weight:500">1 = NO transition at the start</strong>. Always has a mid-bit transition for clocking.</div>
+      <div class="callout purple" style="margin:0">
+        <div class="callout-title purple">Advantage</div>
+        <div class="callout-text">More noise-resistant than Manchester. Used in Token Ring networks. The logic is based on change, not absolute level.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Scheme</th><th>1 represented as</th><th>0 represented as</th><th>Self-clocking</th><th>Used in</th></tr></thead>
+      <tbody>
+        <tr><td><strong>NRZ</strong></td><td>High voltage</td><td>Low voltage</td><td><span class="badge badge-red">No</span></td><td>Serial ports, UART</td></tr>
+        <tr><td><strong>Manchester</strong></td><td>Low→High transition</td><td>High→Low transition</td><td><span class="badge badge-green">Yes</span></td><td>Ethernet (10BASE-T)</td></tr>
+        <tr><td><strong>Diff. Manchester</strong></td><td>No start transition</td><td>Start transition</td><td><span class="badge badge-green">Yes</span></td><td>Token Ring (IEEE 802.5)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- 5. MULTIPLEXING -->
+<!-- ══════════════════════════════════════════ -->
+<section class="section reveal" id="mux">
+  <div class="section-header">
+    <div class="section-num">05 — Multiplexing</div>
+    <h2 class="section-title">Multiplexing Techniques</h2>
+    <p class="section-desc">Multiplexing allows multiple signals to share one physical channel simultaneously — like fitting multiple lanes of traffic on one highway.</p>
+  </div>
+
+  <div class="callout">
+    <div class="callout-title blue">The Core Idea</div>
+    <div class="callout-text">A single cable/fiber can carry huge amounts of bandwidth. Multiplexing splits that capacity among many users so no bandwidth is wasted. A MUX combines signals at the sender; a DEMUX separates them at the receiver.</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('mux','fdm')">FDM</button>
+    <button class="tab-btn" onclick="switchTab('mux','tdm')">TDM</button>
+    <button class="tab-btn" onclick="switchTab('mux','wdm')">WDM</button>
+  </div>
+
+  <!-- FDM -->
+  <div class="tab-panel active" id="mux-fdm">
+    <div class="card" style="margin-bottom:1rem">
+      <div class="card-title" style="font-size:16px">📻 FDM — Frequency Division Multiplexing</div>
+      <div class="card-text" style="margin-bottom:1rem;font-size:14px">Each signal gets its own frequency band. They all travel at the same time but on different frequencies — like different radio stations all broadcasting simultaneously without interfering.</div>
+      <div class="anim-box" style="background:var(--surface2)">
+        <div class="anim-title">FDM — Multiple signals, different frequencies</div>
+        <canvas id="fdmCanvas" width="560" height="130" style="width:100%;max-width:560px"></canvas>
+      </div>
+    </div>
+    <div class="callout green">
+      <div class="callout-title green">Real World</div>
+      <div class="callout-text">AM/FM radio, cable TV, ADSL internet (voice + data on same phone line using different frequencies), cellular networks.</div>
+    </div>
+    <div class="callout amber">
+      <div class="callout-title amber">Disadvantage</div>
+      <div class="callout-text">Guard bands (unused frequency gaps) between channels waste bandwidth. If one channel has no data, its frequency slot is wasted.</div>
+    </div>
+  </div>
+
+  <!-- TDM -->
+  <div class="tab-panel" id="mux-tdm">
+    <div class="card" style="margin-bottom:1rem">
+      <div class="card-title" style="font-size:16px">⏱️ TDM — Time Division Multiplexing</div>
+      <div class="card-text" style="margin-bottom:1rem;font-size:14px">All signals share the SAME frequency but take turns using the channel in small time slots. Like a round-robin schedule at work — everyone gets their turn.</div>
+      <div class="anim-box" style="background:var(--surface2)">
+        <div class="anim-title">TDM — Each user gets a rotating time slot</div>
+        <canvas id="tdmCanvas" width="560" height="100" style="width:100%;max-width:560px"></canvas>
+      </div>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-title">Synchronous TDM</div>
+        <div class="card-text">Fixed time slots assigned permanently to each user. Simple but wastes slots when a user has no data. Used in T1/E1 phone lines.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Statistical TDM</div>
+        <div class="card-text">Slots are assigned dynamically — only when a user has data. More efficient. Used in internet packet transmission.</div>
+      </div>
+    </div>
+    <div class="callout green">
+      <div class="callout-title green">Real World</div>
+      <div class="callout-text">Digital phone networks (T1/E1 carriers), SONET/SDH, satellite time-slot allocation.</div>
+    </div>
+  </div>
+
+  <!-- WDM -->
+  <div class="tab-panel" id="mux-wdm">
+    <div class="card" style="margin-bottom:1rem">
+      <div class="card-title" style="font-size:16px">🌈 WDM — Wavelength Division Multiplexing</div>
+      <div class="card-text" style="margin-bottom:1rem;font-size:14px">FDM but for optical fiber! Different wavelengths (colors) of light carry different data streams through the same fiber simultaneously. Like shining red, green, and blue light through the same glass — they don't interfere.</div>
+      <div class="anim-box" style="background:var(--surface2)">
+        <div class="anim-title">WDM — Different wavelengths of light in one fiber</div>
+        <canvas id="wdmCanvas" width="560" height="120" style="width:100%;max-width:560px"></canvas>
+      </div>
+    </div>
+    <div class="callout purple">
+      <div class="callout-title purple">DWDM — Dense WDM</div>
+      <div class="callout-text">Can pack 80–160 channels in one fiber, each carrying 100Gbps. A single fiber can carry petabits per second. Used in all modern internet backbone infrastructure.</div>
+    </div>
+    <div class="callout green">
+      <div class="callout-title green">Real World</div>
+      <div class="callout-text">Undersea fiber cables, long-haul telecom networks, data center interconnects.</div>
+    </div>
+  </div>
+
+  <!-- Comparison -->
+  <div class="compare-grid" style="margin-top:2rem">
+    <div class="compare-card">
+      <h3 style="color:var(--accent)">FDM</h3>
+      <div class="compare-row"><span class="compare-key">Divided by</span><span class="compare-val">Frequency</span></div>
+      <div class="compare-row"><span class="compare-key">All at once?</span><span class="compare-val">Yes</span></div>
+      <div class="compare-row"><span class="compare-key">Medium</span><span class="compare-val">Any</span></div>
+      <div class="compare-row"><span class="compare-key">Best for</span><span class="compare-val">Analog signals</span></div>
+    </div>
+    <div class="compare-card">
+      <h3 style="color:var(--green)">TDM</h3>
+      <div class="compare-row"><span class="compare-key">Divided by</span><span class="compare-val">Time</span></div>
+      <div class="compare-row"><span class="compare-key">All at once?</span><span class="compare-val">No (turns)</span></div>
+      <div class="compare-row"><span class="compare-key">Medium</span><span class="compare-val">Any</span></div>
+      <div class="compare-row"><span class="compare-key">Best for</span><span class="compare-val">Digital signals</span></div>
+    </div>
+    <div class="compare-card">
+      <h3 style="color:var(--accent3)">WDM</h3>
+      <div class="compare-row"><span class="compare-key">Divided by</span><span class="compare-val">Wavelength</span></div>
+      <div class="compare-row"><span class="compare-key">All at once?</span><span class="compare-val">Yes</span></div>
+      <div class="compare-row"><span class="compare-key">Medium</span><span class="compare-val">Fiber only</span></div>
+      <div class="compare-row"><span class="compare-key">Best for</span><span class="compare-val">Long-haul fiber</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- 6. SWITCHING -->
+<!-- ══════════════════════════════════════════ -->
+<section class="section reveal" id="switching">
+  <div class="section-header">
+    <div class="section-num">06 — Switching</div>
+    <h2 class="section-title">Switching Techniques</h2>
+    <p class="section-desc">Switching is how data finds its route from sender to receiver across a network of interconnected nodes.</p>
+  </div>
+
+  <div class="callout">
+    <div class="callout-title blue">Analogy</div>
+    <div class="callout-text">Think of sending a letter vs making a phone call vs sending a series of boxes. Each represents a different switching strategy.</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('sw','circuit')">Circuit Switching</button>
+    <button class="tab-btn" onclick="switchTab('sw','packet')">Packet Switching</button>
+    <button class="tab-btn" onclick="switchTab('sw','message')">Message Switching</button>
+  </div>
+
+  <!-- CIRCUIT -->
+  <div class="tab-panel active" id="sw-circuit">
+    <div class="card" style="margin-bottom:1rem">
+      <div class="card-title" style="font-size:16px">📞 Circuit Switching</div>
+      <div class="card-text" style="font-size:14px;margin-bottom:1rem">A dedicated path is established BEFORE communication begins and held for the entire session. Like making a phone call — the circuit is yours alone until you hang up, even during silences.</div>
+      <div class="steps">
+        <div class="step done"><div class="step-circle">1</div><div class="step-label">Establish circuit</div></div>
+        <div class="step done"><div class="step-circle">2</div><div class="step-label">Reserve bandwidth</div></div>
+        <div class="step done"><div class="step-circle">3</div><div class="step-label">Transfer data</div></div>
+        <div class="step done"><div class="step-circle">4</div><div class="step-label">Release circuit</div></div>
+      </div>
+      <canvas id="circuitCanvas" width="560" height="160" style="width:100%;max-width:560px;margin-top:1rem"></canvas>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-title" style="color:var(--green)">Advantages</div>
+        <div class="card-text">Guaranteed bandwidth. Fixed delay (no queuing). Ideal for real-time voice/video calls. Simple and predictable.</div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--red)">Disadvantages</div>
+        <div class="card-text">Wastes bandwidth during idle periods. Call setup time before communication. Resources blocked even when not sending data.</div>
+      </div>
+    </div>
+    <div class="callout">
+      <div class="callout-title blue">Used In</div>
+      <div class="callout-text">Traditional telephone networks (PSTN), ISDN. Mostly replaced by VoIP (packet switching) now.</div>
+    </div>
+  </div>
+
+  <!-- PACKET -->
+  <div class="tab-panel" id="sw-packet">
+    <div class="card" style="margin-bottom:1rem">
+      <div class="card-title" style="font-size:16px">📦 Packet Switching</div>
+      <div class="card-text" style="font-size:14px;margin-bottom:1rem">Data is broken into small packets. Each packet travels independently through the network and may take different routes. Packets are reassembled at the destination. Like sending a book torn into pages — each page may arrive separately and gets reassembled.</div>
+      <canvas id="packetCanvas" width="560" height="170" style="width:100%;max-width:560px"></canvas>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-title">Datagram (connectionless)</div>
+        <div class="card-text">Each packet is independent. No setup needed. Different paths possible. Used in Internet (IP). Very efficient.</div>
+        <div class="badge badge-green" style="margin-top:.75rem">Internet (IP)</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Virtual Circuit (connection-oriented)</div>
+        <div class="card-text">Path established first (like circuit) but packets still share links. Better guarantees. Used in ATM, Frame Relay, MPLS.</div>
+        <div class="badge badge-blue" style="margin-top:.75rem">ATM / MPLS</div>
+      </div>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-title" style="color:var(--green)">Advantages</div>
+        <div class="card-text">Efficient use of bandwidth. No setup delay. Resilient — if one route fails, packets take another. Good for bursty data.</div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--red)">Disadvantages</div>
+        <div class="card-text">Variable delay (jitter). Packets may arrive out of order. Header overhead on every packet. Not ideal for real-time calls.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MESSAGE -->
+  <div class="tab-panel" id="sw-message">
+    <div class="card" style="margin-bottom:1rem">
+      <div class="card-title" style="font-size:16px">✉️ Message Switching</div>
+      <div class="card-text" style="font-size:14px;margin-bottom:1rem">The entire message (no matter how large) is sent as one unit from node to node. Each intermediate node stores the complete message, then forwards it. Like the postal system — the letter travels whole from post office to post office.</div>
+      <canvas id="messageCanvas" width="560" height="160" style="width:100%;max-width:560px"></canvas>
+    </div>
+    <div class="callout amber">
+      <div class="callout-title amber">Store-and-Forward</div>
+      <div class="callout-text">Each intermediate node stores the ENTIRE message before forwarding. This causes large delays for big messages but allows message priority and error checking at each hop.</div>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-title" style="color:var(--green)">Advantages</div>
+        <div class="card-text">No dedicated path needed. Can prioritize messages. Can store messages if destination is busy. Good for email-like systems.</div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--red)">Disadvantages</div>
+        <div class="card-text">High delay for large messages. Requires large storage at each node. Not suitable for real-time applications at all.</div>
+      </div>
+    </div>
+    <div class="callout">
+      <div class="callout-title blue">Historical Use</div>
+      <div class="callout-text">Old telegraph networks. Today it's evolved into Email, Usenet, and SMS. Rarely used in its pure form for networking.</div>
+    </div>
+  </div>
+
+  <!-- Final comparison -->
+  <div class="compare-grid" style="margin-top:2rem">
+    <div class="compare-card">
+      <h3 style="color:var(--accent)">Circuit Switching</h3>
+      <div class="compare-row"><span class="compare-key">Path</span><span class="compare-val">Dedicated</span></div>
+      <div class="compare-row"><span class="compare-key">Delay</span><span class="compare-val">Fixed, low</span></div>
+      <div class="compare-row"><span class="compare-key">Bandwidth</span><span class="compare-val">Reserved</span></div>
+      <div class="compare-row"><span class="compare-key">Efficiency</span><span class="compare-val badge badge-red">Low</span></div>
+      <div class="compare-row"><span class="compare-key">Example</span><span class="compare-val">Old phone calls</span></div>
+    </div>
+    <div class="compare-card">
+      <h3 style="color:var(--green)">Packet Switching</h3>
+      <div class="compare-row"><span class="compare-key">Path</span><span class="compare-val">Dynamic</span></div>
+      <div class="compare-row"><span class="compare-key">Delay</span><span class="compare-val">Variable</span></div>
+      <div class="compare-row"><span class="compare-key">Bandwidth</span><span class="compare-val">Shared</span></div>
+      <div class="compare-row"><span class="compare-key">Efficiency</span><span class="compare-val badge badge-green">High</span></div>
+      <div class="compare-row"><span class="compare-key">Example</span><span class="compare-val">Internet (IP)</span></div>
+    </div>
+    <div class="compare-card">
+      <h3 style="color:var(--amber)">Message Switching</h3>
+      <div class="compare-row"><span class="compare-key">Path</span><span class="compare-val">Dynamic</span></div>
+      <div class="compare-row"><span class="compare-key">Delay</span><span class="compare-val">Very high</span></div>
+      <div class="compare-row"><span class="compare-key">Bandwidth</span><span class="compare-val">Shared</span></div>
+      <div class="compare-row"><span class="compare-key">Efficiency</span><span class="compare-val badge badge-amber">Medium</span></div>
+      <div class="compare-row"><span class="compare-key">Example</span><span class="compare-val">Email, Telegraph</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- 7. SUMMARY -->
+<!-- ══════════════════════════════════════════ -->
+<section class="section reveal" id="summary">
+  <div class="section-header">
+    <div class="section-num">07 — Quick Revision</div>
+    <h2 class="section-title">Summary & Key Points</h2>
+    <p class="section-desc">Everything in one place for last-minute revision.</p>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Topic</th><th>Key Concept</th><th>Remember This</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Twisted Pair</strong></td><td>Copper wires twisted to cancel EMI</td><td>Used in home Ethernet (Cat5e/Cat6)</td></tr>
+        <tr><td><strong>Coaxial Cable</strong></td><td>Copper core with shielding</td><td>Cable TV, older Ethernet</td></tr>
+        <tr><td><strong>Optical Fiber</strong></td><td>Light through glass — fastest, immune to EMI</td><td>Internet backbone, single vs multi-mode</td></tr>
+        <tr><td><strong>Radio Waves</strong></td><td>Omnidirectional, passes through walls</td><td>Wi-Fi, Bluetooth, AM/FM</td></tr>
+        <tr><td><strong>Microwave</strong></td><td>Directional, needs line of sight</td><td>5G, point-to-point links</td></tr>
+        <tr><td><strong>Satellite</strong></td><td>Microwave bounced off orbit</td><td>Global coverage, high latency</td></tr>
+        <tr><td><strong>Infrared</strong></td><td>Very short range, line of sight</td><td>TV remotes</td></tr>
+        <tr><td><strong>NRZ</strong></td><td>High=1, Low=0, holds level</td><td>Simple but no self-clocking</td></tr>
+        <tr><td><strong>Manchester</strong></td><td>Mid-bit transition always present</td><td>Self-clocking, used in Ethernet</td></tr>
+        <tr><td><strong>Diff. Manchester</strong></td><td>Transition at start = 0, no transition = 1</td><td>More noise-resistant, Token Ring</td></tr>
+        <tr><td><strong>FDM</strong></td><td>Different frequencies share channel</td><td>Radio stations, cable TV, ADSL</td></tr>
+        <tr><td><strong>TDM</strong></td><td>Different time slots share channel</td><td>T1/E1 phone lines</td></tr>
+        <tr><td><strong>WDM</strong></td><td>Different light wavelengths in fiber</td><td>Internet backbone fiber</td></tr>
+        <tr><td><strong>Circuit Switching</strong></td><td>Dedicated path, reserved bandwidth</td><td>Old telephone calls</td></tr>
+        <tr><td><strong>Packet Switching</strong></td><td>Data in packets, independent routing</td><td>The Internet (IP)</td></tr>
+        <tr><td><strong>Message Switching</strong></td><td>Whole message stored & forwarded</td><td>Email concept, telegraph</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout green" style="margin-top:1.5rem">
+    <div class="callout-title green">Exam Tip — Guided vs Unguided</div>
+    <div class="callout-text">Guided = physical path (cable). Unguided = wireless through air. Easy memory trick: "Guide" = guide someone along a path (cable).</div>
+  </div>
+  <div class="callout amber">
+    <div class="callout-title amber">Exam Tip — Encoding</div>
+    <div class="callout-text">Manchester and Differential Manchester are both self-clocking. The difference: Manchester uses absolute levels for bits; Differential Manchester uses transitions (change = 0, no change = 1) — more noise-resistant.</div>
+  </div>
+  <div class="callout purple">
+    <div class="callout-title purple">Exam Tip — Multiplexing</div>
+    <div class="callout-text">FDM = Frequency (radio). TDM = Time (phone circuits). WDM = Wavelength (fiber only). All three solve the same problem: sharing one medium among many users.</div>
+  </div>
+</section>
+
+<div class="footer">Physical Layer — Data Transmission Notes &nbsp;·&nbsp; Compiled for exam preparation</div>
+
+</main>
+
+<script>
+// ── NAVIGATION ──
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    item.classList.add('active');
+  });
+});
+
+window.addEventListener('scroll', () => {
+  const sections = document.querySelectorAll('section[id]');
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 100) current = s.id;
+  });
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.toggle('active', n.getAttribute('href') === '#' + current);
+  });
+});
+
+// ── TABS ──
+function switchTab(group, id) {
+  document.querySelectorAll(`[id^="${group}-"]`).forEach(p => p.classList.remove('active'));
+  document.getElementById(`${group}-${id}`).classList.add('active');
+  document.querySelectorAll(`[id^="${group}-"]`).forEach((p, i) => {
+    const btns = p.closest('.section, .tab-panel')?.parentElement?.querySelectorAll('.tab-btn');
+  });
+  // Update button states
+  const panel = document.getElementById(`${group}-${id}`);
+  const allPanels = document.querySelectorAll(`[id^="${group}-"]`);
+  const buttons = panel.closest('section')?.querySelectorAll('.tab-btn') || panel.parentElement?.querySelectorAll('.tab-btn');
+  if (buttons) {
+    buttons.forEach((btn, i) => {
+      btn.classList.toggle('active', [...allPanels][i]?.id === `${group}-${id}`);
+    });
+  }
+}
+
+// ── REVEAL ──
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// ── OSI STACK ──
+const osiEl = document.getElementById('osi-stack');
+const layers = [
+  {n:'7 Application', c:'#ef4444'},
+  {n:'6 Presentation', c:'#f59e0b'},
+  {n:'5 Session', c:'#10b981'},
+  {n:'4 Transport', c:'#3b82f6'},
+  {n:'3 Network', c:'#8b5cf6'},
+  {n:'2 Data Link', c:'#ec4899'},
+  {n:'1 Physical ← YOU ARE HERE', c:'#06b6d4', bold:true},
+];
+osiEl.innerHTML = layers.map(l =>
+  `<div style="background:${l.c}${l.bold?'':'20'};border:1px solid ${l.c}${l.bold?'':'40'};border-radius:6px;padding:6px 12px;margin-bottom:4px;font-size:12px;font-weight:${l.bold?700:400};color:${l.bold?'#fff':l.c}">${l.n}</div>`
+).join('');
+
+// ── SPEED BARS ──
+const speeds = [
+  {name:'Twisted Pair (Cat6)', pct:20, color:'#3b82f6', label:'10 Gbps'},
+  {name:'Coaxial Cable', pct:30, color:'#f59e0b', label:'10 Gbps'},
+  {name:'Optical Fiber (SMF)', pct:100, color:'#10b981', label:'100+ Tbps'},
+];
+const spEl = document.getElementById('speed-bars');
+spEl.innerHTML = speeds.map(s => `
+  <div style="margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+      <span style="color:var(--muted)">${s.name}</span>
+      <span style="font-weight:600;color:${s.color}">${s.label}</span>
+    </div>
+    <div style="height:8px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden">
+      <div style="width:0%;height:100%;background:${s.color};border-radius:4px;transition:width 1.2s ease" data-w="${s.pct}"></div>
+    </div>
+  </div>
+`).join('');
+setTimeout(() => {
+  spEl.querySelectorAll('[data-w]').forEach(el => { el.style.width = el.dataset.w + '%'; });
+}, 400);
+
+// ── TWISTED PAIR CANVAS ──
+function drawTwistedPair() {
+  const c = document.getElementById('twistedCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  const w=c.width, h=c.height;
+  // Outer jacket
+  ctx.fillStyle='rgba(80,80,80,0.3)';
+  ctx.beginPath(); ctx.roundRect(10,10,w-20,h-20,8); ctx.fill();
+  // Draw two twisted wires
+  const colors = ['#ef4444','#3b82f6'];
+  for (let wire=0; wire<2; wire++) {
+    ctx.strokeStyle = colors[wire];
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let x=20; x<w-20; x++) {
+      const phase = (wire * Math.PI) + (x / 18) * Math.PI;
+      const y = h/2 + Math.sin(phase) * 22;
+      if (x===20) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  }
+  // Labels
+  ctx.fillStyle='rgba(255,255,255,0.6)';
+  ctx.font='11px Space Grotesk, sans-serif';
+  ctx.textAlign='left';
+  ctx.fillText('Wire 1 (copper)', 20, h-12);
+  ctx.fillStyle='rgba(59,130,246,0.9)';
+  ctx.fillText('Wire 2 (copper)', 140, h-12);
+  ctx.fillStyle='rgba(255,255,255,0.4)';
+  ctx.fillText('Plastic insulation jacket', 280, h-12);
+}
+drawTwistedPair();
+
+// ── COAXIAL CANVAS ──
+function drawCoaxial() {
+  const c = document.getElementById('coaxCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  const w=c.width, h=c.height, cx=h/2;
+  const layers2 = [
+    {r:40, color:'#4a5568', label:'Outer jacket'},
+    {r:32, color:'#718096', label:'Metal braid'},
+    {r:22, color:'rgba(16,185,129,0.4)', label:'Insulation'},
+    {r:8, color:'#f59e0b', label:'Core wire'},
+  ];
+  // Draw cross-section on left
+  for (const l of layers2) {
+    ctx.beginPath();
+    ctx.arc(60, cx, l.r, 0, Math.PI*2);
+    ctx.fillStyle=l.color;
+    ctx.fill();
+  }
+  // Draw side view on right
+  const sx=120;
+  ctx.fillStyle='#4a5568'; ctx.fillRect(sx,cx-36,w-sx-10,12); ctx.fillRect(sx,cx+24,w-sx-10,12);
+  ctx.fillStyle='#718096'; ctx.fillRect(sx,cx-30,w-sx-10,8); ctx.fillRect(sx,cx+22,w-sx-10,8);
+  ctx.fillStyle='rgba(16,185,129,0.4)'; ctx.fillRect(sx,cx-20,w-sx-10,40);
+  ctx.fillStyle='#f59e0b'; ctx.fillRect(sx,cx-4,w-sx-10,8);
+  // Labels
+  ctx.font='11px Space Grotesk, sans-serif';
+  ctx.textAlign='right';
+  const lbs = [{t:'Outer jacket',y:cx-30,c:'#a0aec0'},{t:'Shielding',y:cx-15,c:'#a0aec0'},{t:'Insulation',y:cx+2,c:'#68d391'},{t:'Core',y:cx+14,c:'#fbd38d'}];
+  lbs.forEach(l => { ctx.fillStyle=l.c; ctx.fillText(l.t, 55, l.y); });
+}
+drawCoaxial();
+
+// ── FIBER CANVAS ──
+function drawFiber(t=0) {
+  const c = document.getElementById('fiberCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  const w=c.width,h=c.height,cy=h/2;
+  // Cladding
+  ctx.fillStyle='rgba(100,100,100,0.3)';
+  ctx.beginPath(); ctx.roundRect(10,cy-28,w-20,56,4); ctx.fill();
+  // Core
+  ctx.fillStyle='rgba(6,182,212,0.15)';
+  ctx.beginPath(); ctx.roundRect(10,cy-14,w-20,28,3); ctx.fill();
+  // Light beam bouncing
+  ctx.strokeStyle='#fbbf24';
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  let px=10;
+  let dir=1;
+  const seg=40;
+  ctx.moveTo(px, cy);
+  while(px < w-10) {
+    const nx = Math.min(px+seg, w-10);
+    const ny = cy + dir*12;
+    ctx.lineTo(nx, ny); dir*=-1; px=nx;
+  }
+  ctx.stroke();
+  // Animated photon
+  const ppos = ((t*80) % (w-30)) + 15;
+  const py2 = cy + Math.sin(ppos/20)*11;
+  ctx.beginPath(); ctx.arc(ppos,py2,4,0,Math.PI*2);
+  ctx.fillStyle='#fff'; ctx.fill();
+  ctx.beginPath(); ctx.arc(ppos,py2,8,0,Math.PI*2);
+  ctx.fillStyle='rgba(251,191,36,0.3)'; ctx.fill();
+  // Labels
+  ctx.font='11px Space Grotesk, sans-serif';
+  ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.textAlign='left';
+  ctx.fillText('Cladding', 15, cy-20);
+  ctx.fillStyle='rgba(6,182,212,0.8)';
+  ctx.fillText('Glass core', 15, cy+5);
+  ctx.fillStyle='#fbbf24';
+  ctx.fillText('Light pulse (photon)', 15, cy+22);
+}
+let ft=0;
+function animFiber() { ft+=0.02; drawFiber(ft); requestAnimationFrame(animFiber); }
+animFiber();
+
+// ── SPECTRUM CANVAS ──
+function drawSpectrum() {
+  const c = document.getElementById('spectrumCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const w=c.width, h=c.height;
+  ctx.clearRect(0,0,w,h);
+  const bands = [
+    {label:'Radio\n3kHz–1GHz', color:'#3b82f6', x:0, w:0.18},
+    {label:'VHF/UHF\n30MHz–3GHz', color:'#10b981', x:0.18, w:0.18},
+    {label:'Microwave\n1–300GHz', color:'#f59e0b', x:0.36, w:0.22},
+    {label:'Satellite\n1–30GHz', color:'#8b5cf6', x:0.58, w:0.17},
+    {label:'Infrared\n300GHz+', color:'#ef4444', x:0.75, w:0.15},
+    {label:'Visible\nLight', color:'#ec4899', x:0.9, w:0.1},
+  ];
+  bands.forEach(b => {
+    const bx = b.x * (w-10) + 5;
+    const bw = b.w * (w-10) - 2;
+    ctx.fillStyle = b.color + '30';
+    ctx.strokeStyle = b.color;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(bx,2,bw,46,4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = b.color;
+    ctx.font='10px Space Grotesk, sans-serif';
+    ctx.textAlign='center';
+    const lines = b.label.split('\n');
+    lines.forEach((l,i) => ctx.fillText(l, bx+bw/2, 17+i*13));
+  });
+  // Arrow
+  ctx.fillStyle='rgba(255,255,255,0.4)';
+  ctx.font='11px Space Grotesk';
+  ctx.textAlign='left'; ctx.fillText('Lower freq ←', 8, 70);
+  ctx.textAlign='right'; ctx.fillText('→ Higher freq (shorter wavelength)', w-5, 70);
+}
+drawSpectrum();
+
+// ── SATELLITE CANVAS ──
+function drawSatellite(t=0) {
+  const c = document.getElementById('satelliteCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  const w=c.width,h=c.height;
+  // Earth
+  ctx.beginPath(); ctx.arc(80,160,35,0,Math.PI*2);
+  ctx.fillStyle='rgba(16,185,129,0.3)'; ctx.fill();
+  ctx.strokeStyle='#10b981'; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,0.7)'; ctx.font='11px Space Grotesk'; ctx.textAlign='center';
+  ctx.fillText('Sender', 80, 164);
+  // Destination
+  ctx.beginPath(); ctx.arc(w-80,160,35,0,Math.PI*2);
+  ctx.fillStyle='rgba(59,130,246,0.3)'; ctx.fill();
+  ctx.strokeStyle='#3b82f6'; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,0.7)';
+  ctx.fillText('Receiver', w-80, 164);
+  // Satellite
+  const sx=w/2, sy=30;
+  ctx.beginPath(); ctx.rect(sx-12,sy-8,24,16);
+  ctx.fillStyle='rgba(139,92,246,0.4)'; ctx.fill();
+  ctx.strokeStyle='#8b5cf6'; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle='rgba(245,158,11,0.8)';
+  ctx.fillRect(sx-30,sy-2,16,4); ctx.fillRect(sx+14,sy-2,16,4);
+  ctx.fillStyle='rgba(255,255,255,0.6)'; ctx.font='10px Space Grotesk';
+  ctx.fillText('Satellite', sx, sy-12);
+  // Signal beams
+  const prog = (t % 2) / 2;
+  // Up beam
+  const upX = 80 + (sx-80) * Math.min(prog*2, 1);
+  const upY = 160 + (sy-160) * Math.min(prog*2, 1);
+  ctx.strokeStyle='rgba(245,158,11,0.7)'; ctx.lineWidth=1.5;
+  ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(80,155); ctx.lineTo(upX,upY); ctx.stroke();
+  // Down beam
+  if (prog > 0.5) {
+    const dp = (prog-0.5)*2;
+    const dx = sx + (w-80-sx)*dp;
+    const dy = sy + (160-sy)*dp;
+    ctx.strokeStyle='rgba(59,130,246,0.7)';
+    ctx.beginPath(); ctx.moveTo(sx,sy+8); ctx.lineTo(dx,dy); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  // Delay label
+  ctx.fillStyle='rgba(245,158,11,0.8)'; ctx.font='11px Space Grotesk';
+  ctx.textAlign='center';
+  ctx.fillText('~270ms delay (36,000km to GEO)', w/2, h-8);
+}
+let st=0;
+function animSat() { st+=0.008; drawSatellite(st); requestAnimationFrame(animSat); }
+animSat();
+
+// ── ENCODING CANVAS ──
+const bits = [1,0,1,1,0,0,1,0];
+let toggledBits = [...bits];
+
+// Bit input UI
+const bitInputEl = document.getElementById('bit-input');
+if (bitInputEl) {
+  toggledBits.forEach((b,i) => {
+    const btn = document.createElement('button');
+    btn.textContent = b;
+    btn.style.cssText = `width:28px;height:28px;border-radius:4px;border:1px solid ${b?'#3b82f6':'#4a5568'};background:${b?'rgba(59,130,246,0.2)':'rgba(74,85,104,0.2)'};color:${b?'#93c5fd':'#a0aec0'};font-weight:700;font-size:13px;cursor:pointer;font-family:JetBrains Mono,monospace;transition:all .1s`;
+    btn.onclick = () => {
+      toggledBits[i] = toggledBits[i] ? 0 : 1;
+      btn.textContent = toggledBits[i];
+      btn.style.border = `1px solid ${toggledBits[i]?'#3b82f6':'#4a5568'}`;
+      btn.style.background = toggledBits[i]?'rgba(59,130,246,0.2)':'rgba(74,85,104,0.2)';
+      btn.style.color = toggledBits[i]?'#93c5fd':'#a0aec0';
+      drawEncoding();
+    };
+    bitInputEl.appendChild(btn);
+  });
+}
+
+function drawEncoding() {
+  const c = document.getElementById('encodingCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const w=c.width, h=c.height;
+  ctx.clearRect(0,0,w,h);
+  const bw=58, startX=90, labels=['NRZ','Manchester','Diff. Manchester'];
+  const colors=['#3b82f6','#10b981','#f59e0b'];
+  const rowH=75, baseYs=[38,113,188];
+  labels.forEach((lbl,ri) => {
+    const by = baseYs[ri];
+    // Label
+    ctx.fillStyle=colors[ri]; ctx.font='600 12px Space Grotesk,sans-serif';
+    ctx.textAlign='right'; ctx.fillText(lbl, startX-8, by+8);
+    // Grid lines
+    ctx.strokeStyle='rgba(255,255,255,0.06)'; ctx.lineWidth=0.5;
+    ctx.beginPath(); ctx.moveTo(startX,by-24); ctx.lineTo(w-10,by-24); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(startX,by+24); ctx.lineTo(w-10,by+24); ctx.stroke();
+    // H/L labels
+    ctx.fillStyle='rgba(255,255,255,0.25)'; ctx.font='10px JetBrains Mono,monospace';
+    ctx.textAlign='right'; ctx.fillText('H', startX-34, by-18);
+    ctx.fillText('L', startX-34, by+28);
+    // Draw signal
+    ctx.strokeStyle=colors[ri]; ctx.lineWidth=2.5;
+    ctx.lineJoin='round'; ctx.beginPath();
+    let prevLevel=0;
+    let dmPrevBoundaryLevel = 1; // for differential manchester
+    toggledBits.forEach((bit,bi) => {
+      const x0 = startX + bi*bw;
+      const x1 = x0 + bw;
+      if (ri===0) { // NRZ
+        const y = bit ? by-18 : by+18;
+        if (bi===0) ctx.moveTo(x0,y); else {
+          const prevY = toggledBits[bi-1] ? by-18 : by+18;
+          if (y!==prevY) { ctx.lineTo(x0,prevY); ctx.lineTo(x0,y); } 
+          else ctx.lineTo(x0,y);
+        }
+        ctx.lineTo(x1,y);
+      } else if (ri===1) { // Manchester: 1=L→H mid, 0=H→L mid
+        const startY = bit ? by+18 : by-18;
+        const endY = bit ? by-18 : by+18;
+        if (bi===0) ctx.moveTo(x0,startY); else {
+          ctx.lineTo(x0, startY);
+        }
+        ctx.lineTo(x0+bw/2, startY);
+        ctx.lineTo(x0+bw/2, endY);
+        ctx.lineTo(x1, endY);
+      } else { // Differential Manchester
+        // Start transition if bit=0
+        let startLvl = dmPrevBoundaryLevel;
+        if (bit===0) startLvl = dmPrevBoundaryLevel===1 ? -1 : 1;
+        const endLvl = -startLvl; // always mid-transition
+        const sy0 = startLvl===1 ? by-18 : by+18;
+        const sy1 = endLvl===1 ? by-18 : by+18;
+        if (bi===0) ctx.moveTo(x0, sy0); else ctx.lineTo(x0, sy0);
+        ctx.lineTo(x0+bw/2, sy0);
+        ctx.lineTo(x0+bw/2, sy1);
+        ctx.lineTo(x1, sy1);
+        dmPrevBoundaryLevel = endLvl;
+      }
+    });
+    ctx.stroke();
+    // Bit period markers
+    toggledBits.forEach((bit,bi) => {
+      const x0=startX+bi*bw;
+      ctx.strokeStyle='rgba(255,255,255,0.12)'; ctx.lineWidth=0.5;
+      ctx.setLineDash([2,2]);
+      ctx.beginPath(); ctx.moveTo(x0,by-28); ctx.lineTo(x0,by+30); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle='rgba(255,255,255,0.35)'; ctx.font='11px JetBrains Mono';
+      ctx.textAlign='center';
+      ctx.fillText(bit, x0+bw/2, by+42);
+    });
+  });
+  // Bottom: bit axis label
+  ctx.fillStyle='rgba(255,255,255,0.2)'; ctx.font='11px Space Grotesk';
+  ctx.textAlign='center'; ctx.fillText('← Bit stream →', startX+(8*bw)/2, h-4);
+}
+drawEncoding();
+
+// ── FDM CANVAS ──
+function drawFDM(t=0) {
+  const c = document.getElementById('fdmCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const w=c.width,h=c.height;
+  ctx.clearRect(0,0,w,h);
+  const channels = [
+    {freq:0.08, amp:14, color:'#ef4444', label:'Channel 1 (Radio)'},
+    {freq:0.14, amp:12, color:'#f59e0b', label:'Channel 2 (Voice)'},
+    {freq:0.22, amp:10, color:'#10b981', label:'Channel 3 (Data)'},
+    {freq:0.32, amp:8,  color:'#3b82f6', label:'Channel 4 (TV)'},
+  ];
+  const baseYs = [20,45,70,95];
+  channels.forEach((ch,i) => {
+    const by = baseYs[i]+8;
+    ctx.strokeStyle = ch.color+'90'; ctx.lineWidth=1.5;
+    ctx.beginPath();
+    for (let x=80; x<w-20; x++) {
+      const phase = x*ch.freq + t*(i+1)*0.5;
+      const y = by + Math.sin(phase)*ch.amp;
+      if(x===80) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    ctx.fillStyle=ch.color; ctx.font='11px Space Grotesk'; ctx.textAlign='left';
+    ctx.fillText(ch.label, 5, by+4);
+    // Freq bar
+    ctx.fillStyle=ch.color+'30';
+    ctx.fillRect(80, by-ch.amp-1, w-100, ch.amp*2+2);
+  });
+  // Combined signal
+  ctx.strokeStyle='rgba(255,255,255,0.4)'; ctx.lineWidth=1;
+  ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(80,0); ctx.lineTo(80,h); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(255,255,255,0.4)'; ctx.font='10px Space Grotesk'; ctx.textAlign='center';
+  ctx.fillText('Shared channel (all frequencies)', 80+(w-100)/2, h-2);
+}
+let fdmt=0; function animFDM(){fdmt+=0.04;drawFDM(fdmt);requestAnimationFrame(animFDM);}
+if(document.getElementById('fdmCanvas')) animFDM();
+
+// ── TDM CANVAS ──
+function drawTDM(t=0) {
+  const c = document.getElementById('tdmCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const w=c.width,h=c.height;
+  ctx.clearRect(0,0,w,h);
+  const users = ['A','B','C','D'];
+  const colors = ['#3b82f6','#10b981','#f59e0b','#ef4444'];
+  const slotW = (w-80)/16;
+  ctx.fillStyle='rgba(255,255,255,0.3)'; ctx.font='11px Space Grotesk'; ctx.textAlign='left';
+  ctx.fillText('Time →', 80, 22);
+  for(let i=0;i<16;i++) {
+    const ui = i%4;
+    const active = Math.floor(t*4)%16 === i;
+    ctx.fillStyle = colors[ui]+(active?'':'50');
+    ctx.fillRect(80+i*slotW, 28, slotW-2, 38);
+    ctx.fillStyle = active?'#fff':colors[ui]+'cc';
+    ctx.font=`${active?'700':'400'} 11px Space Grotesk`; ctx.textAlign='center';
+    ctx.fillText(users[ui], 80+i*slotW+slotW/2, 52);
+  }
+  // Labels
+  users.forEach((u,i) => {
+    ctx.fillStyle=colors[i]; ctx.font='12px Space Grotesk'; ctx.textAlign='left';
+    ctx.fillText(`User ${u}`, 5, 52+i*0);
+  });
+  ctx.fillStyle='rgba(255,255,255,0.3)'; ctx.font='11px Space Grotesk'; ctx.textAlign='center';
+  ctx.fillText('Each user gets rotating time slots on the same frequency', w/2, 90);
+}
+let tdmt=0; function animTDM(){tdmt+=0.015;drawTDM(tdmt);requestAnimationFrame(animTDM);}
+if(document.getElementById('tdmCanvas')) animTDM();
+
+// ── WDM CANVAS ──
+function drawWDM(t=0) {
+  const c = document.getElementById('wdmCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const w=c.width,h=c.height;
+  ctx.clearRect(0,0,w,h);
+  // Fiber cladding
+  ctx.fillStyle='rgba(100,100,100,0.2)';
+  ctx.beginPath(); ctx.roundRect(120,20,w-240,80,6); ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,0.15)'; ctx.lineWidth=1;
+  ctx.stroke();
+  // Wavelengths (colors) inside fiber
+  const waves = [
+    {color:'#ef4444',label:'λ1 (Red)'},
+    {color:'#f59e0b',label:'λ2 (Orange)'},
+    {color:'#10b981',label:'λ3 (Green)'},
+    {color:'#3b82f6',label:'λ4 (Blue)'},
+  ];
+  waves.forEach((wv,i) => {
+    const y = 36 + i*15;
+    const off = (t*(i+1)*30) % (w-260);
+    ctx.strokeStyle = wv.color; ctx.lineWidth=2;
+    ctx.beginPath();
+    for(let x=122;x<w-122;x++) {
+      const yy = y + Math.sin((x+off)*0.15)*4;
+      if(x===122) ctx.moveTo(x,yy); else ctx.lineTo(x,yy);
+    }
+    ctx.stroke();
+  });
+  // MUX box
+  ctx.fillStyle='rgba(59,130,246,0.2)'; ctx.strokeStyle='#3b82f6'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.roundRect(30,15,80,90,6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#93c5fd'; ctx.font='600 12px Space Grotesk'; ctx.textAlign='center';
+  ctx.fillText('MUX', 70, 65);
+  // DEMUX box
+  ctx.fillStyle='rgba(16,185,129,0.2)'; ctx.strokeStyle='#10b981'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.roundRect(w-110,15,80,90,6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#6ee7b7'; ctx.font='600 12px Space Grotesk'; ctx.textAlign='center';
+  ctx.fillText('DEMUX', w-70, 65);
+  // Label
+  ctx.fillStyle='rgba(255,255,255,0.4)'; ctx.font='11px Space Grotesk'; ctx.textAlign='center';
+  ctx.fillText('Multiple wavelengths (colors) share one fiber simultaneously', w/2, 112);
+  // Side labels
+  waves.forEach((wv,i) => {
+    ctx.fillStyle=wv.color; ctx.font='10px Space Grotesk'; ctx.textAlign='left';
+    ctx.fillText(wv.label, 5, 36+i*15+4);
+  });
+}
+let wdmt=0; function animWDM(){wdmt+=0.02;drawWDM(wdmt);requestAnimationFrame(animWDM);}
+if(document.getElementById('wdmCanvas')) animWDM();
+
+// ── CIRCUIT SWITCHING CANVAS ──
+function drawCircuit(t=0) {
+  const c = document.getElementById('circuitCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const w=c.width,h=c.height;
+  ctx.clearRect(0,0,w,h);
+  const nodes = [{x:60,y:80,l:'A'},{x:200,y:40,l:'R1'},{x:340,y:40,l:'R2'},{x:480,y:80,l:'B'},{x:200,y:120,l:'R3'}];
+  const edges = [[0,1],[1,2],[2,3],[0,4],[4,2]];
+  const activePath = [0,1,2,3];
+  // Draw all edges gray
+  edges.forEach(([a,b]) => {
+    ctx.strokeStyle='rgba(255,255,255,0.12)'; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.moveTo(nodes[a].x,nodes[a].y); ctx.lineTo(nodes[b].x,nodes[b].y); ctx.stroke();
+  });
+  // Draw active circuit path
+  for(let i=0;i<activePath.length-1;i++) {
+    const a=nodes[activePath[i]], b=nodes[activePath[i+1]];
+    ctx.strokeStyle='#3b82f6'; ctx.lineWidth=5;
+    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+  }
+  // Animate data on path
+  const pp = (t%2)/2;
+  const pathNodes = activePath.map(i=>nodes[i]);
+  const totalSeg = pathNodes.length-1;
+  const segIdx = Math.min(Math.floor(pp*totalSeg), totalSeg-1);
+  const segProg = (pp*totalSeg) - segIdx;
+  const pA=pathNodes[segIdx], pB=pathNodes[segIdx+1];
+  const px=pA.x+(pB.x-pA.x)*segProg, py=pA.y+(pB.y-pA.y)*segProg;
+  ctx.beginPath(); ctx.arc(px,py,7,0,Math.PI*2);
+  ctx.fillStyle='#fff'; ctx.fill();
+  ctx.beginPath(); ctx.arc(px,py,12,0,Math.PI*2);
+  ctx.fillStyle='rgba(59,130,246,0.4)'; ctx.fill();
+  // Draw nodes
+  nodes.forEach(n => {
+    const isActive = activePath.includes(nodes.indexOf(n));
+    ctx.beginPath(); ctx.arc(n.x,n.y,18,0,Math.PI*2);
+    ctx.fillStyle = isActive?'rgba(59,130,246,0.3)':'rgba(74,85,104,0.3)';
+    ctx.strokeStyle = isActive?'#3b82f6':'#4a5568';
+    ctx.lineWidth=2; ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font='600 12px Space Grotesk'; ctx.textAlign='center';
+    ctx.fillText(n.l, n.x, n.y+4);
+  });
+  ctx.fillStyle='rgba(255,255,255,0.3)'; ctx.font='11px Space Grotesk'; ctx.textAlign='center';
+  ctx.fillText('Dedicated path reserved — A → R1 → R2 → B', w/2, h-8);
+}
+let cirt=0; function animCircuit(){cirt+=0.012;drawCircuit(cirt);requestAnimationFrame(animCircuit);}
+if(document.getElementById('circuitCanvas')) animCircuit();
+
+// ── PACKET SWITCHING CANVAS ──
+function drawPacket(t=0) {
+  const c = document.getElementById('packetCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const w=c.width,h=c.height;
+  ctx.clearRect(0,0,w,h);
+  const nodes = [{x:60,y:85,l:'A'},{x:190,y:40,l:'R1'},{x:320,y:40,l:'R2'},{x:460,y:85,l:'B'},{x:190,y:130,l:'R3'},{x:320,y:130,l:'R4'}];
+  const edges=[[0,1],[1,2],[2,3],[0,4],[4,5],[5,3],[1,4],[2,5]];
+  edges.forEach(([a,b]) => {
+    ctx.strokeStyle='rgba(255,255,255,0.1)'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(nodes[a].x,nodes[a].y); ctx.lineTo(nodes[b].x,nodes[b].y); ctx.stroke();
+  });
+  // Three packets on different paths
+  const packets = [
+    {path:[0,1,2,3], color:'#3b82f6', label:'P1', phase:0},
+    {path:[0,4,5,3], color:'#10b981', label:'P2', phase:0.3},
+    {path:[0,1,4,5,3], color:'#f59e0b', label:'P3', phase:0.6},
+  ];
+  packets.forEach(pk => {
+    const pp = ((t+pk.phase)%1.5)/1.5;
+    const pathNodes = pk.path.map(i=>nodes[i]);
+    const totalSeg = pathNodes.length-1;
+    const segIdx = Math.min(Math.floor(pp*totalSeg), totalSeg-1);
+    const segProg = Math.min((pp*totalSeg)-segIdx, 1);
+    const pA=pathNodes[segIdx], pB=pathNodes[Math.min(segIdx+1,totalSeg)];
+    const px=pA.x+(pB.x-pA.x)*segProg, py=pA.y+(pB.y-pA.y)*segProg;
+    // Packet trail
+    ctx.strokeStyle=pk.color+'40'; ctx.lineWidth=2;
+    ctx.beginPath();
+    pathNodes.forEach((n,i) => { if(i===0) ctx.moveTo(n.x,n.y); else ctx.lineTo(n.x,n.y); });
+    ctx.stroke();
+    // Packet
+    ctx.fillStyle=pk.color; ctx.strokeStyle='#fff'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.roundRect(px-14,py-9,28,18,3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font='600 10px JetBrains Mono'; ctx.textAlign='center';
+    ctx.fillText(pk.label, px, py+4);
+  });
+  nodes.forEach(n => {
+    ctx.beginPath(); ctx.arc(n.x,n.y,16,0,Math.PI*2);
+    ctx.fillStyle='rgba(74,85,104,0.5)'; ctx.strokeStyle='#718096'; ctx.lineWidth=1.5; ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font='600 12px Space Grotesk'; ctx.textAlign='center';
+    ctx.fillText(n.l, n.x, n.y+4);
+  });
+  ctx.fillStyle='rgba(255,255,255,0.3)'; ctx.font='11px Space Grotesk'; ctx.textAlign='center';
+  ctx.fillText('P1, P2, P3 take different routes — reassembled at B', w/2, h-4);
+}
+let pkt=0; function animPacket(){pkt+=0.01;drawPacket(pkt);requestAnimationFrame(animPacket);}
+if(document.getElementById('packetCanvas')) animPacket();
+
+// ── MESSAGE SWITCHING CANVAS ──
+function drawMessage(t=0) {
+  const c = document.getElementById('messageCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const w=c.width,h=c.height;
+  ctx.clearRect(0,0,w,h);
+  const phase = (t*0.4)%4;
+  const nodes=[{x:60,l:'A (Sender)'},{x:185,l:'Node 1'},{x:310,l:'Node 2'},{x:435,l:'B (Receiver)'}];
+  const y=80;
+  // Lines between nodes
+  nodes.forEach((n,i) => {
+    if(i<nodes.length-1) {
+      ctx.strokeStyle='rgba(255,255,255,0.1)'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.moveTo(n.x+22,y); ctx.lineTo(nodes[i+1].x-22,y); ctx.stroke();
+    }
+  });
+  // Nodes
+  nodes.forEach((n,i) => {
+    const hasMsg = i <= Math.floor(phase);
+    ctx.beginPath(); ctx.arc(n.x,y,20,0,Math.PI*2);
+    ctx.fillStyle = hasMsg?'rgba(245,158,11,0.3)':'rgba(74,85,104,0.3)';
+    ctx.strokeStyle = hasMsg?'#f59e0b':'#4a5568'; ctx.lineWidth=2; ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font='600 12px Space Grotesk'; ctx.textAlign='center';
+    ctx.fillText(i===0?'A':i===3?'B':`N${i}`, n.x, y+4);
+    ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.font='10px Space Grotesk';
+    ctx.fillText(n.l, n.x, y+36);
+    // Stored message indicator
+    if(hasMsg && i<3 && Math.floor(phase)===i) {
+      ctx.fillStyle='rgba(245,158,11,0.8)';
+      ctx.beginPath(); ctx.roundRect(n.x-20,y-44,40,16,3); ctx.fill();
+      ctx.fillStyle='#000'; ctx.font='600 9px JetBrains Mono'; ctx.textAlign='center';
+      ctx.fillText('STORED', n.x, y-33);
+    }
+  });
+  // Moving message
+  if(phase%1 > 0.05 && phase%1 < 0.95) {
+    const fromIdx = Math.floor(phase);
+    const toIdx = fromIdx+1;
+    if(toIdx<nodes.length) {
+      const prog=(phase%1-0.05)/0.9;
+      const mx=nodes[fromIdx].x + (nodes[toIdx].x-nodes[fromIdx].x)*prog;
+      ctx.fillStyle='#f59e0b';
+      ctx.beginPath(); ctx.roundRect(mx-20,y-12,40,24,4); ctx.fill();
+      ctx.fillStyle='#000'; ctx.font='700 10px JetBrains Mono'; ctx.textAlign='center';
+      ctx.fillText('MSG', mx, y+4);
+    }
+  }
+  ctx.fillStyle='rgba(255,255,255,0.3)'; ctx.font='11px Space Grotesk'; ctx.textAlign='center';
+  ctx.fillText('Entire message stored at each node before forwarding (store-and-forward)', w/2, h-4);
+}
+let msgt=0; function animMessage(){msgt+=0.012;drawMessage(msgt);requestAnimationFrame(animMessage);}
+if(document.getElementById('messageCanvas')) animMessage();
+
+// Init tabs properly
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const section = this.closest('section') || this.parentElement.closest('.section');
+    section?.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

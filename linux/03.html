@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux File Commands — Complete Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f2eb;
+  --bg2: #ede9e0;
+  --bg3: #e4dfd3;
+  --ink: #1a1814;
+  --ink2: #3d3a34;
+  --ink3: #6b665e;
+  --rule: #c8c2b8;
+  --accent: #c0392b;
+  --accent2: #e67e22;
+  --accent3: #27ae60;
+  --accent4: #2980b9;
+  --accent5: #8e44ad;
+  --code-bg: #1e1c18;
+  --code-text: #e8e4dc;
+  --code-comment: #7c7870;
+  --code-cmd: #e5a44b;
+  --code-flag: #82c4e0;
+  --code-arg: #98d9a4;
+  --code-out: #c8a8e8;
+  --code-str: #f0b86e;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Syne', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.7;
+}
+
+/* Grain overlay */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 1000; opacity: .4;
+}
+
+/* SIDEBAR */
+.sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0; width: 260px;
+  background: var(--code-bg);
+  padding: 0;
+  overflow-y: auto;
+  z-index: 50;
+  border-right: 3px solid var(--accent);
+}
+.sidebar-brand {
+  padding: 1.5rem 1.25rem 1rem;
+  font-size: 11px; font-weight: 600; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--code-cmd);
+  font-family: 'IBM Plex Mono', monospace;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.sidebar-brand .big { display: block; font-size: 16px; font-family: 'Syne', sans-serif; font-weight: 800; color: var(--code-text); margin-bottom: 2px; letter-spacing: .02em; }
+.sidebar-brand .sub { color: var(--code-comment); font-size: 10px; }
+.nav-group { padding: .7rem 0 .2rem; }
+.nav-grp-lbl { padding: .25rem 1.25rem; font-size: 9px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--code-comment); font-family: 'IBM Plex Mono', monospace; }
+.nav-a {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 1.25rem;
+  font-size: 12px; color: rgba(232,228,220,.55);
+  cursor: pointer; transition: all .12s;
+  text-decoration: none; font-family: 'IBM Plex Mono', monospace;
+  border-left: 2px solid transparent;
+}
+.nav-a:hover { color: var(--code-text); background: rgba(255,255,255,.04); }
+.nav-a.active { color: var(--code-cmd); border-left-color: var(--code-cmd); background: rgba(229,164,75,.08); }
+.nav-a .cmd-badge { font-size: 9px; background: rgba(255,255,255,.08); border-radius: 3px; padding: 1px 5px; color: var(--code-comment); margin-left: auto; }
+
+/* MAIN */
+.main { margin-left: 260px; min-height: 100vh; }
+
+/* HERO */
+.hero {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 4rem 3.5rem 3rem;
+  border-bottom: 3px solid var(--accent);
+  position: relative; overflow: hidden;
+}
+.hero::after {
+  content: '$ _';
+  position: absolute; right: 3rem; bottom: 2rem;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 4rem; font-weight: 600;
+  color: rgba(255,255,255,.04);
+  animation: blink-cursor 1.1s step-end infinite;
+}
+@keyframes blink-cursor { 50%{opacity:0} }
+.hero-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--code-comment); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 1rem; }
+.hero h1 { font-size: 2.8rem; font-weight: 800; line-height: 1.1; margin-bottom: .75rem; }
+.hero h1 em { color: var(--code-cmd); font-style: normal; }
+.hero p { color: var(--code-comment); max-width: 540px; font-size: 14px; font-weight: 400; }
+.hero-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 1.5rem; }
+.hchip { font-family: 'IBM Plex Mono', monospace; font-size: 11px; padding: 3px 10px; border: 1px solid rgba(255,255,255,.12); border-radius: 3px; color: var(--code-flag); }
+
+/* SECTIONS */
+.section { padding: 3rem 3.5rem; border-bottom: 1px solid var(--rule); }
+.section:last-child { border-bottom: none; }
+.sec-num { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink3); letter-spacing: .1em; margin-bottom: .5rem; }
+.sec-title { font-size: 1.9rem; font-weight: 800; line-height: 1.15; margin-bottom: .5rem; }
+.sec-title em { color: var(--accent); font-style: normal; }
+.sec-desc { font-size: 14px; color: var(--ink3); max-width: 600px; margin-bottom: 2rem; font-weight: 400; }
+
+/* COMMAND BLOCKS */
+.cmd-block {
+  background: var(--code-bg);
+  border-radius: 6px;
+  margin: 1.25rem 0;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.06);
+}
+.cmd-header {
+  background: rgba(255,255,255,.04);
+  padding: .5rem 1rem;
+  display: flex; align-items: center; gap: 8px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.cmd-dots { display: flex; gap: 5px; }
+.cmd-dot { width: 10px; height: 10px; border-radius: 50%; }
+.cmd-dot.r { background: #ef4f4f; } .cmd-dot.y { background: #f5a623; } .cmd-dot.g { background: #42d142; }
+.cmd-title { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(232,228,220,.35); margin-left: 4px; }
+.cmd-body { padding: 1.1rem 1.25rem; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 2; }
+.cmd-body .prompt { color: var(--code-cmd); }
+.cmd-body .cmd { color: var(--code-cmd); font-weight: 500; }
+.cmd-body .flag { color: var(--code-flag); }
+.cmd-body .arg { color: var(--code-arg); }
+.cmd-body .out { color: var(--code-out); }
+.cmd-body .str { color: var(--code-str); }
+.cmd-body .comment { color: var(--code-comment); font-style: italic; }
+.cmd-body .dim { color: rgba(232,228,220,.3); }
+.cmd-body div { padding: 1px 0; }
+.cmd-body .line-out { color: var(--code-out); display: block; margin-left: 1rem; }
+.cmd-body .sep { border-top: 1px solid rgba(255,255,255,.06); margin: .5rem 0; }
+
+/* GRIDS */
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap: 1rem; margin: 1.25rem 0; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 1rem; margin: 1.25rem 0; }
+
+/* CARDS */
+.card {
+  background: var(--bg2); border: 1px solid var(--rule);
+  border-radius: 6px; padding: 1.1rem 1.25rem;
+  transition: border-color .15s, transform .15s;
+}
+.card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.card-cmd { font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: var(--accent); margin-bottom: .4rem; }
+.card-title { font-size: 14px; font-weight: 700; margin-bottom: .3rem; }
+.card-desc { font-size: 13px; color: var(--ink3); line-height: 1.55; font-weight: 400; }
+
+/* OPTION TABLE */
+.opt-table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; font-size: 13px; }
+.opt-table thead tr { background: var(--code-bg); color: var(--code-text); }
+.opt-table th { padding: 9px 14px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: .06em; font-weight: 500; }
+.opt-table td { padding: 9px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.opt-table tbody tr:hover { background: var(--bg2); }
+.opt-table td:first-child { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--accent4); white-space: nowrap; font-weight: 500; }
+.opt-table td:nth-child(2) { color: var(--ink3); font-weight: 400; }
+.opt-table td:nth-child(3) { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--accent3); }
+
+/* CALLOUTS */
+.callout { border-left: 3px solid; border-radius: 0 6px 6px 0; padding: .8rem 1rem; margin: 1rem 0; }
+.callout-t { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-bottom: .3rem; font-family: 'IBM Plex Mono', monospace; }
+.callout-b { font-size: 13px; color: var(--ink2); font-weight: 400; line-height: 1.6; }
+.callout.info { border-color: var(--accent4); background: rgba(41,128,185,.08); }
+.callout.info .callout-t { color: var(--accent4); }
+.callout.tip { border-color: var(--accent3); background: rgba(39,174,96,.08); }
+.callout.tip .callout-t { color: var(--accent3); }
+.callout.warn { border-color: var(--accent2); background: rgba(230,126,34,.08); }
+.callout.warn .callout-t { color: var(--accent2); }
+.callout.note { border-color: var(--accent5); background: rgba(142,68,173,.08); }
+.callout.note .callout-t { color: var(--accent5); }
+
+/* TABS */
+.tabs { display: flex; gap: 0; margin-bottom: 0; border-bottom: 2px solid var(--rule); }
+.tb { padding: 8px 18px; font-size: 12px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; cursor: pointer; background: transparent; border: none; color: var(--ink3); transition: all .12s; border-bottom: 2px solid transparent; margin-bottom: -2px; letter-spacing: .04em; }
+.tb:hover { color: var(--accent); }
+.tb.on { color: var(--accent); border-bottom-color: var(--accent); }
+.tp { display: none; padding-top: 1.25rem; }
+.tp.on { display: block; }
+
+/* FILE VISUALIZER */
+.file-viz { background: var(--code-bg); border-radius: 6px; padding: 1rem; font-family: 'IBM Plex Mono', monospace; font-size: 12px; border: 1px solid rgba(255,255,255,.06); }
+.file-hdr { color: var(--code-comment); margin-bottom: .5rem; font-size: 11px; border-bottom: 1px solid rgba(255,255,255,.08); padding-bottom: .4rem; }
+.file-line { display: flex; gap: 0; align-items: stretch; }
+.file-lno { min-width: 28px; color: var(--code-comment); font-size: 10px; padding: 2px 6px; text-align: right; flex-shrink: 0; border-right: 1px solid rgba(255,255,255,.06); }
+.file-content { padding: 2px 8px; color: var(--code-text); flex: 1; }
+.file-line.hl .file-content { background: rgba(229,164,75,.12); color: var(--code-cmd); }
+.file-line.hl2 .file-content { background: rgba(130,196,224,.1); color: var(--code-flag); }
+.file-line.hl3 .file-content { background: rgba(152,217,164,.1); color: var(--code-arg); }
+
+/* BADGE */
+.badge { display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 10px; padding: 2px 7px; border-radius: 3px; font-weight: 500; margin: 0 2px; }
+.b-red { background: rgba(192,57,43,.2); color: #e74c3c; }
+.b-green { background: rgba(39,174,96,.2); color: #2ecc71; }
+.b-blue { background: rgba(41,128,185,.2); color: #3498db; }
+.b-amber { background: rgba(230,126,34,.2); color: #e67e22; }
+.b-purple { background: rgba(142,68,173,.2); color: #9b59b6; }
+
+/* COMPARISON BOX */
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.25rem 0; }
+.cmp-box { background: var(--bg2); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.cmp-hdr { padding: .5rem 1rem; font-size: 11px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; letter-spacing: .06em; }
+.cmp-body { padding: .75rem 1rem; font-size: 13px; color: var(--ink3); font-weight: 400; line-height: 1.6; }
+
+/* SYNTAX HIGHLIGHT INLINE */
+.hl-cmd { font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: var(--accent); background: rgba(192,57,43,.1); padding: 1px 5px; border-radius: 3px; font-size: .92em; }
+.hl-opt { font-family: 'IBM Plex Mono', monospace; color: var(--accent4); background: rgba(41,128,185,.1); padding: 1px 5px; border-radius: 3px; font-size: .92em; }
+.hl-arg { font-family: 'IBM Plex Mono', monospace; color: var(--accent3); background: rgba(39,174,96,.1); padding: 1px 5px; border-radius: 3px; font-size: .92em; }
+
+/* SECTION DIVIDER */
+.div-line { border: none; border-top: 1px solid var(--rule); margin: 1.5rem 0; }
+
+/* STICKY SECTION HEADER */
+.sticky-hdr {
+  position: sticky; top: 0; z-index: 40;
+  background: var(--bg);
+  padding: .5rem 3.5rem;
+  border-bottom: 1px solid var(--rule);
+  display: flex; align-items: center; gap: 12px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--ink3);
+}
+.sticky-hdr .shdr-cmd { color: var(--accent); font-weight: 600; font-size: 14px; }
+
+/* REVEAL */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .5s, transform .5s; }
+.reveal.vis { opacity: 1; transform: none; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 3px; }
+.sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.1); }
+
+@media (max-width:768px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; }
+  .section, .hero { padding: 1.5rem; }
+  .sticky-hdr { padding: .5rem 1.5rem; }
+  .compare { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <span class="big">File Commands</span>
+    Linux / Unix — Complete Notes
+    <span class="sub">Practical & In-Depth</span>
+  </div>
+  <div class="nav-group">
+    <div class="nav-grp-lbl">Selection</div>
+    <a href="#cut" class="nav-a active"><span>cut</span><span class="cmd-badge">row/col</span></a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-grp-lbl">Merging</div>
+    <a href="#paste" class="nav-a"><span>paste</span><span class="cmd-badge">horizontal</span></a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-grp-lbl">Splitting</div>
+    <a href="#split" class="nav-a"><span>split</span><span class="cmd-badge">chunks</span></a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-grp-lbl">Counting</div>
+    <a href="#wc" class="nav-a"><span>wc</span><span class="cmd-badge">l/w/c</span></a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-grp-lbl">Sorting</div>
+    <a href="#sort" class="nav-a"><span>sort</span><span class="cmd-badge">col/num</span></a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-grp-lbl">Comparison</div>
+    <a href="#diff" class="nav-a"><span>diff</span><span class="cmd-badge">line</span></a>
+    <a href="#cmp" class="nav-a"><span>cmp</span><span class="cmd-badge">char</span></a>
+    <a href="#comm" class="nav-a"><span>comm</span><span class="cmd-badge">sorted</span></a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-grp-lbl">Joining</div>
+    <a href="#join" class="nav-a"><span>join</span><span class="cmd-badge">files</span></a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-grp-lbl">Filtering</div>
+    <a href="#uniq" class="nav-a"><span>uniq</span><span class="cmd-badge">dedup</span></a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-grp-lbl">Transform</div>
+    <a href="#tr" class="nav-a"><span>tr</span><span class="cmd-badge">translate</span></a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Linux / Unix · File Manipulation · Complete Reference</div>
+  <h1>File Processing<br><em>Commands</em></h1>
+  <p>In-depth practical notes on cut, paste, split, wc, sort, diff, cmp, comm, join, uniq, and tr — every option explained with real examples.</p>
+  <div class="hero-chips">
+    <span class="hchip">cut</span>
+    <span class="hchip">paste</span>
+    <span class="hchip">split</span>
+    <span class="hchip">wc</span>
+    <span class="hchip">sort</span>
+    <span class="hchip">diff</span>
+    <span class="hchip">cmp</span>
+    <span class="hchip">comm</span>
+    <span class="hchip">join</span>
+    <span class="hchip">uniq</span>
+    <span class="hchip">tr</span>
+  </div>
+</div>
+
+<!-- ============================================================
+     1. CUT
+     ============================================================ -->
+<div class="sticky-hdr" id="cut-sticky"><span class="shdr-cmd">cut</span>— row & column selection from files</div>
+<section class="section reveal" id="cut">
+  <div class="sec-num">01 / 11</div>
+  <h2 class="sec-title">The <em>cut</em> Command</h2>
+  <p class="sec-desc">Extracts specific columns (by character position, byte position, or field/delimiter) from each line of a file. Think of it as selecting specific columns from a spreadsheet — but on the command line.</p>
+
+  <div class="callout info">
+    <div class="callout-t">Syntax</div>
+    <div class="callout-b"><code>cut OPTION... [FILE]...</code><br>If FILE is omitted, reads from standard input (stdin).</div>
+  </div>
+
+  <!-- Sample file we'll use throughout -->
+  <div style="margin: 1.25rem 0;">
+    <div style="font-size:12px;font-weight:700;font-family:'IBM Plex Mono',monospace;color:var(--ink3);margin-bottom:.4rem;">Sample file used in all examples — students.txt</div>
+    <div class="file-viz">
+      <div class="file-hdr">$ cat students.txt</div>
+      <div class="file-line"><div class="file-lno">1</div><div class="file-content">Alice:CSE:92:Mumbai</div></div>
+      <div class="file-line"><div class="file-lno">2</div><div class="file-content">Bob:ECE:85:Delhi</div></div>
+      <div class="file-line"><div class="file-lno">3</div><div class="file-content">Carol:MECH:78:Pune</div></div>
+      <div class="file-line"><div class="file-lno">4</div><div class="file-content">Dave:CIVIL:90:Chennai</div></div>
+      <div class="file-line"><div class="file-lno">5</div><div class="file-content">Eve:IT:88:Kolkata</div></div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tb on" onclick="tab(this,'cut','chars')">By Character</button>
+    <button class="tb" onclick="tab(this,'cut','fields')">By Field</button>
+    <button class="tb" onclick="tab(this,'cut','bytes')">By Byte</button>
+    <button class="tb" onclick="tab(this,'cut','advanced')">Advanced</button>
+  </div>
+
+  <!-- BY CHARACTER -->
+  <div class="tp on" id="cut-chars">
+    <h3 style="font-size:15px;font-weight:700;margin-bottom:.75rem">Column (character) selection with <span class="hl-opt">-c</span></h3>
+    <div class="callout tip">
+      <div class="callout-t">How it works</div>
+      <div class="callout-b">Characters are numbered from 1. You specify which character positions to extract. Works best for fixed-width files.</div>
+    </div>
+    <div class="grid2">
+      <div>
+        <div class="cmd-block">
+          <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">single character</div></div>
+          <div class="cmd-body">
+            <div><span class="prompt">$ </span><span class="cmd">cut</span> <span class="flag">-c1</span> <span class="arg">students.txt</span></div>
+            <div class="comment"># Extract only the 1st character of each line</div>
+            <div class="line-out">A</div>
+            <div class="line-out">B</div>
+            <div class="line-out">C</div>
+            <div class="line-out">D</div>
+            <div class="line-out">E</div>
+          </div>
+        </div>
+        <div class="cmd-block">
+          <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">character range</div></div>
+          <div class="cmd-body">
+            <div><span class="prompt">$ </span><span class="cmd">cut</span> <span class="flag">-c1-5</span> <span class="arg">students.txt</span></div>
+            <div class="comment"># Extract characters 1 through 5</div>
+            <div class="line-out">Alice</div>
+            <div class="line-out">Bob:E</div>
+            <div class="line-out">Carol</div>
+            <div class="line-out">Dave:</div>
+            <div class="line-out">Eve:I</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="cmd-block">
+          <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">multiple positions</div></div>
+          <div class="cmd-body">
+            <div><span class="prompt">$ </span><span class="cmd">cut</span> <span class="flag">-c1,3,5</span> <span class="arg">students.txt</span></div>
+            <div class="comment"># Characters 1, 3, and 5 (comma-separated)</div>
+            <div class="line-out">Aie</div>
+            <div class="line-out">B:C</div>
+            <div class="line-out">Crl</div>
+          </div>
+        </div>
+        <div class="cmd-block">
+          <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">from position to end</div></div>
+          <div class="cmd-body">
+            <div><span class="prompt">$ </span><span class="cmd">cut</span> <span class="flag">-c6-</span> <span class="arg">students.txt</span></div>
+            <div class="comment"># From char 6 to end of line</div>
+            <div class="line-out">:CSE:92:Mumbai</div>
+            <div class="line-out">CE:85:Delhi</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="callout warn">
+      <div class="callout-t">Range Syntax Quick Reference</div>
+      <div class="callout-b">
+        <span class="hl-opt">N</span> = Nth character &nbsp;|&nbsp;
+        <span class="hl-opt">N-M</span> = characters N to M &nbsp;|&nbsp;
+        <span class="hl-opt">N-</span> = from N to end &nbsp;|&nbsp;
+        <span class="hl-opt">-M</span> = from start to M &nbsp;|&nbsp;
+        <span class="hl-opt">N,M,P</span> = specific positions
+      </div>
+    </div>
+  </div>
+
+  <!-- BY FIELD -->
+  <div class="tp" id="cut-fields">
+    <h3 style="font-size:15px;font-weight:700;margin-bottom:.75rem">Field (column) selection with <span class="hl-opt">-f</span> and <span class="hl-opt">-d</span></h3>
+    <div class="callout tip">
+      <div class="callout-t">How it works</div>
+      <div class="callout-b"><span class="hl-opt">-d</span> sets the delimiter (default is TAB). <span class="hl-opt">-f</span> selects which field number(s) to extract. Fields are numbered from 1. This is the most commonly used mode for CSV/TSV files.</div>
+    </div>
+    <div class="grid2">
+      <div>
+        <div class="cmd-block">
+          <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">extract field 1 (names)</div></div>
+          <div class="cmd-body">
+            <div><span class="prompt">$ </span><span class="cmd">cut</span> <span class="flag">-d</span><span class="str">':'</span> <span class="flag">-f1</span> <span class="arg">students.txt</span></div>
+            <div class="comment"># Delimiter = colon, field 1 = name</div>
+            <div class="line-out">Alice</div>
+            <div class="line-out">Bob</div>
+            <div class="line-out">Carol</div>
+            <div class="line-out">Dave</div>
+            <div class="line-out">Eve</div>
+          </div>
+        </div>
+        <div class="cmd-block">
+          <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">extract field 2 (department)</div></div>
+          <div class="cmd-body">
+            <div><span class="prompt">$ </span><span class="cmd">cut</span> <span class="flag">-d</span><span class="str">':'</span> <span class="flag">-f2</span> <span class="arg">students.txt</span></div>
+            <div class="line-out">CSE</div>
+            <div class="line-out">ECE</div>
+            <div class="line-out">MECH</div>
+            <div class="line-out">CIVIL</div>
+            <div class="line-out">IT</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="cmd-block">
+          <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">multiple fields</div></div>
+          <div class="cmd-body">
+            <div><span class="prompt">$ </span><span class="cmd">cut</span> <span class="flag">-d</span><span class="str">':'</span> <span class="flag">-f1,3</span> <span class="arg">students.txt</span></div>
+            <div class="comment"># Name and marks only</div>
+            <div class="line-out">Alice:92</div>
+            <div class="line-out">Bob:85</div>
+            <div class="line-out">Carol:78</div>
+            <div class="line-out">Dave:90</div>
+            <div class="line-out">Eve:88</div>
+          </div>
+        </div>
+        <div class="cmd-block">
+          <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">field range</div></div>
+          <div class="cmd-body">
+            <div><span class="prompt">$ </span><span class="cmd">cut</span> <span class="flag">-d</span><span class="str">':'</span> <span class="flag">-f2-4</span> <span class="arg">students.txt</span></div>
+            <div class="comment"># Fields 2 through 4</div>
+            <div class="line-out">CSE:92:Mumbai</div>
+            <div class="line-out">ECE:85:Delhi</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">--complement flag — exclude fields</div></div>
+      <div class="cmd-body">
+        <div><span class="prompt">$ </span><span class="cmd">cut</span> <span class="flag">-d</span><span class="str">':'</span> <span class="flag">-f3</span> <span class="flag">--complement</span> <span class="arg">students.txt</span></div>
+        <div class="comment"># Print ALL fields EXCEPT field 3 (marks)</div>
+        <div class="line-out">Alice:CSE:Mumbai</div>
+        <div class="line-out">Bob:ECE:Delhi</div>
+        <div class="line-out">Carol:MECH:Pune</div>
+      </div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">output delimiter — change output separator</div></div>
+      <div class="cmd-body">
+        <div><span class="prompt">$ </span><span class="cmd">cut</span> <span class="flag">-d</span><span class="str">':'</span> <span class="flag">-f1,2</span> <span class="flag">--output-delimiter=</span><span class="str">' | '</span> <span class="arg">students.txt</span></div>
+        <div class="comment"># Input delimiter is colon, output delimiter is pipe</div>
+        <div class="line-out">Alice | CSE</div>
+        <div class="line-out">Bob | ECE</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BY BYTE -->
+  <div class="tp" id="cut-bytes">
+    <h3 style="font-size:15px;font-weight:700;margin-bottom:.75rem">Byte selection with <span class="hl-opt">-b</span></h3>
+    <div class="callout info">
+      <div class="callout-t">When to use</div>
+      <div class="callout-b">Use <span class="hl-opt">-b</span> for binary files or when dealing with multi-byte encodings. For ASCII text, <span class="hl-opt">-c</span> and <span class="hl-opt">-b</span> give identical results. For UTF-8/Unicode files, use <span class="hl-opt">-c</span> to avoid breaking multi-byte characters.</div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">byte range</div></div>
+      <div class="cmd-body">
+        <div><span class="prompt">$ </span><span class="cmd">cut</span> <span class="flag">-b1-3</span> <span class="arg">students.txt</span></div>
+        <div class="comment"># First 3 bytes of each line</div>
+        <div class="line-out">Ali</div>
+        <div class="line-out">Bob</div>
+        <div class="line-out">Car</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADVANCED -->
+  <div class="tp" id="cut-advanced">
+    <h3 style="font-size:15px;font-weight:700;margin-bottom:.75rem">Advanced patterns</h3>
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">pipe with other commands</div></div>
+      <div class="cmd-body">
+        <div><span class="prompt">$ </span><span class="cmd">cat</span> <span class="arg">/etc/passwd</span> <span class="dim">|</span> <span class="cmd">cut</span> <span class="flag">-d</span><span class="str">':'</span> <span class="flag">-f1,7</span></div>
+        <div class="comment"># Extract username and shell from /etc/passwd</div>
+        <div class="line-out">root:/bin/bash</div>
+        <div class="line-out">daemon:/usr/sbin/nologin</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">who</span> <span class="dim">|</span> <span class="cmd">cut</span> <span class="flag">-c1-8</span></div>
+        <div class="comment"># First 8 chars from who output (usernames)</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">ls</span> <span class="flag">-l</span> <span class="dim">|</span> <span class="cmd">cut</span> <span class="flag">-d</span><span class="str">' '</span> <span class="flag">-f9</span></div>
+        <div class="comment"># Extract just filenames from ls -l output</div>
+      </div>
+    </div>
+
+    <table class="opt-table" style="margin-top:1.25rem">
+      <thead><tr><th>Option</th><th>Description</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>-c N</td><td>Character position(s)</td><td>-c1-5</td></tr>
+        <tr><td>-f N</td><td>Field number(s)</td><td>-f1,3</td></tr>
+        <tr><td>-d CHAR</td><td>Delimiter character</td><td>-d':'</td></tr>
+        <tr><td>-b N</td><td>Byte position(s)</td><td>-b1-10</td></tr>
+        <tr><td>--complement</td><td>Invert selection</td><td>-f2 --complement</td></tr>
+        <tr><td>--output-delimiter</td><td>Set output delimiter</td><td>--output-delimiter=','</td></tr>
+        <tr><td>-s</td><td>Skip lines without delimiter</td><td>-d':' -f1 -s</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================
+     2. PASTE
+     ============================================================ -->
+<div class="sticky-hdr" id="paste-sticky"><span class="shdr-cmd">paste</span>— merge lines of files horizontally</div>
+<section class="section reveal" id="paste">
+  <div class="sec-num">02 / 11</div>
+  <h2 class="sec-title">The <em>paste</em> Command</h2>
+  <p class="sec-desc">Merges files horizontally — placing lines from multiple files side by side with a delimiter between them. Opposite of cut: where cut removes columns, paste adds them.</p>
+
+  <div class="compare">
+    <div class="cmp-box">
+      <div class="cmp-hdr" style="background:rgba(41,128,185,.15);color:var(--accent4)">FILE — names.txt</div>
+      <div class="cmp-body" style="font-family:'IBM Plex Mono',monospace;font-size:12px">
+        Alice<br>Bob<br>Carol<br>Dave<br>Eve
+      </div>
+    </div>
+    <div class="cmp-box">
+      <div class="cmp-hdr" style="background:rgba(39,174,96,.15);color:var(--accent3)">FILE — marks.txt</div>
+      <div class="cmp-body" style="font-family:'IBM Plex Mono',monospace;font-size:12px">
+        92<br>85<br>78<br>90<br>88
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-block">
+    <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">basic paste — default TAB delimiter</div></div>
+    <div class="cmd-body">
+      <div><span class="prompt">$ </span><span class="cmd">paste</span> <span class="arg">names.txt marks.txt</span></div>
+      <div class="comment"># Merges line by line with TAB separator</div>
+      <div class="line-out">Alice	92</div>
+      <div class="line-out">Bob	85</div>
+      <div class="line-out">Carol	78</div>
+      <div class="line-out">Dave	90</div>
+      <div class="line-out">Eve	88</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">-d option — custom delimiter</div></div>
+      <div class="cmd-body">
+        <div><span class="prompt">$ </span><span class="cmd">paste</span> <span class="flag">-d</span><span class="str">','</span> <span class="arg">names.txt marks.txt</span></div>
+        <div class="comment"># Use comma as delimiter</div>
+        <div class="line-out">Alice,92</div>
+        <div class="line-out">Bob,85</div>
+        <div class="line-out">Carol,78</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">paste</span> <span class="flag">-d</span><span class="str">'|'</span> <span class="arg">names.txt marks.txt</span></div>
+        <div class="comment"># Use pipe as delimiter</div>
+        <div class="line-out">Alice|92</div>
+      </div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">three files at once</div></div>
+      <div class="cmd-body">
+        <div><span class="prompt">$ </span><span class="cmd">paste</span> <span class="flag">-d</span><span class="str">':'</span> <span class="arg">names.txt marks.txt dept.txt</span></div>
+        <div class="comment"># Merge 3 files, colon-delimited</div>
+        <div class="line-out">Alice:92:CSE</div>
+        <div class="line-out">Bob:85:ECE</div>
+        <div class="line-out">Carol:78:MECH</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-block">
+    <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">-s option — serial mode (transpose)</div></div>
+    <div class="cmd-body">
+      <div><span class="prompt">$ </span><span class="cmd">paste</span> <span class="flag">-s</span> <span class="arg">names.txt</span></div>
+      <div class="comment"># All lines of ONE file put on a single line (horizontal)</div>
+      <div class="line-out">Alice	Bob	Carol	Dave	Eve</div>
+      <div class="sep"></div>
+      <div><span class="prompt">$ </span><span class="cmd">paste</span> <span class="flag">-s</span> <span class="flag">-d</span><span class="str">','</span> <span class="arg">names.txt</span></div>
+      <div class="comment"># Serial with comma delimiter</div>
+      <div class="line-out">Alice,Bob,Carol,Dave,Eve</div>
+      <div class="sep"></div>
+      <div><span class="prompt">$ </span><span class="cmd">paste</span> <span class="flag">-s</span> <span class="arg">names.txt marks.txt</span></div>
+      <div class="comment"># Each file becomes one line (two output lines)</div>
+      <div class="line-out">Alice	Bob	Carol	Dave	Eve</div>
+      <div class="line-out">92	85	78	90	88</div>
+    </div>
+  </div>
+
+  <div class="cmd-block">
+    <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">multi-char delimiter cycling</div></div>
+    <div class="cmd-body">
+      <div><span class="prompt">$ </span><span class="cmd">paste</span> <span class="flag">-d</span><span class="str">',-'</span> <span class="arg">names.txt marks.txt dept.txt</span></div>
+      <div class="comment"># Delimiters cycle: field1 COMMA field2 DASH field3</div>
+      <div class="line-out">Alice,92-CSE</div>
+      <div class="line-out">Bob,85-ECE</div>
+    </div>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-t">Practical Use Case</div>
+    <div class="callout-b">Use <span class="hl-cmd">paste</span> with <span class="hl-cmd">cut</span> to rearrange columns: <code>cut -d':' -f3 students.txt | paste -d':' students.txt -</code> appends the marks column to the end again.</div>
+  </div>
+
+  <table class="opt-table">
+    <thead><tr><th>Option</th><th>Description</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>-d CHAR</td><td>Delimiter (default TAB). A list of chars cycles through.</td><td>-d','</td></tr>
+      <tr><td>-s</td><td>Serial: paste one file at a time (transpose rows to cols)</td><td>-s</td></tr>
+      <tr><td>-</td><td>Read from stdin as a file argument</td><td>paste file1 -</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================
+     3. SPLIT
+     ============================================================ -->
+<div class="sticky-hdr" id="split-sticky"><span class="shdr-cmd">split</span>— split large files into smaller pieces</div>
+<section class="section reveal" id="split">
+  <div class="sec-num">03 / 11</div>
+  <h2 class="sec-title">The <em>split</em> Command</h2>
+  <p class="sec-desc">Splits a large file into smaller files. Essential for handling huge log files, distributing data, or working within size limits. Output files are named with a prefix + alphabetic suffix.</p>
+
+  <div class="callout info">
+    <div class="callout-t">Default Behavior</div>
+    <div class="callout-b">By default, <span class="hl-cmd">split</span> creates files of 1000 lines each, named <span class="hl-arg">xaa</span>, <span class="hl-arg">xab</span>, <span class="hl-arg">xac</span>, ... (prefix "x" + 2-letter suffix).</div>
+  </div>
+
+  <div class="grid2">
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">split by lines — -l</div></div>
+      <div class="cmd-body">
+        <div><span class="prompt">$ </span><span class="cmd">split</span> <span class="flag">-l 2</span> <span class="arg">students.txt</span></div>
+        <div class="comment"># 2 lines per output file</div>
+        <div class="comment"># Creates: xaa (lines 1-2), xab (lines 3-4), xac (line 5)</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">cat</span> <span class="arg">xaa</span></div>
+        <div class="line-out">Alice:CSE:92:Mumbai</div>
+        <div class="line-out">Bob:ECE:85:Delhi</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">cat</span> <span class="arg">xab</span></div>
+        <div class="line-out">Carol:MECH:78:Pune</div>
+        <div class="line-out">Dave:CIVIL:90:Chennai</div>
+      </div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">split by size — -b</div></div>
+      <div class="cmd-body">
+        <div><span class="prompt">$ </span><span class="cmd">split</span> <span class="flag">-b 1k</span> <span class="arg">bigfile.txt</span></div>
+        <div class="comment"># Each chunk = 1 kilobyte</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">split</span> <span class="flag">-b 1M</span> <span class="arg">bigfile.txt</span></div>
+        <div class="comment"># Each chunk = 1 megabyte</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">split</span> <span class="flag">-b 100M</span> <span class="arg">video.mp4</span> <span class="arg">part_</span></div>
+        <div class="comment"># Split video into 100MB parts</div>
+        <div class="comment"># Creates: part_aa, part_ab, ...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-block">
+    <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">custom prefix and suffix options</div></div>
+    <div class="cmd-body">
+      <div><span class="prompt">$ </span><span class="cmd">split</span> <span class="flag">-l 2</span> <span class="arg">students.txt</span> <span class="arg">part_</span></div>
+      <div class="comment"># Custom prefix "part_" → part_aa, part_ab, part_ac</div>
+      <div class="sep"></div>
+      <div><span class="prompt">$ </span><span class="cmd">split</span> <span class="flag">-l 2</span> <span class="flag">--numeric-suffixes</span> <span class="arg">students.txt</span> <span class="arg">part_</span></div>
+      <div class="comment"># Numeric suffix → part_00, part_01, part_02</div>
+      <div class="sep"></div>
+      <div><span class="prompt">$ </span><span class="cmd">split</span> <span class="flag">-l 2</span> <span class="flag">-a 3</span> <span class="arg">students.txt</span> <span class="arg">part_</span></div>
+      <div class="comment"># 3-char suffix → part_aaa, part_aab, part_aac</div>
+      <div class="sep"></div>
+      <div><span class="prompt">$ </span><span class="cmd">split</span> <span class="flag">-n 3</span> <span class="arg">students.txt</span></div>
+      <div class="comment"># Split into exactly 3 equal parts</div>
+    </div>
+  </div>
+
+  <div class="cmd-block">
+    <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">reassemble split files</div></div>
+    <div class="cmd-body">
+      <div><span class="prompt">$ </span><span class="cmd">cat</span> <span class="arg">part_*</span> <span class="dim">&gt;</span> <span class="arg">reassembled.txt</span></div>
+      <div class="comment"># Concatenate all parts back into one file</div>
+      <div class="sep"></div>
+      <div><span class="prompt">$ </span><span class="cmd">cat</span> <span class="arg">part_aa part_ab part_ac</span> <span class="dim">&gt;</span> <span class="arg">original.txt</span></div>
+      <div class="comment"># Explicit order (use part_* for alphabetical auto-order)</div>
+    </div>
+  </div>
+
+  <table class="opt-table">
+    <thead><tr><th>Option</th><th>Description</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>-l N</td><td>Split every N lines</td><td>-l 100</td></tr>
+      <tr><td>-b SIZE</td><td>Split by size (b/k/m/g suffixes)</td><td>-b 1M</td></tr>
+      <tr><td>-n N</td><td>Split into exactly N chunks</td><td>-n 5</td></tr>
+      <tr><td>-a N</td><td>Suffix length (default 2)</td><td>-a 3</td></tr>
+      <tr><td>--numeric-suffixes</td><td>Use numbers (00,01,02) instead of letters</td><td>--numeric-suffixes</td></tr>
+      <tr><td>--additional-suffix</td><td>Append to suffix (e.g. .txt)</td><td>--additional-suffix=.txt</td></tr>
+      <tr><td>-d</td><td>Short for --numeric-suffixes</td><td>-d</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================
+     4. WC
+     ============================================================ -->
+<div class="sticky-hdr" id="wc-sticky"><span class="shdr-cmd">wc</span>— count lines, words, characters</div>
+<section class="section reveal" id="wc">
+  <div class="sec-num">04 / 11</div>
+  <h2 class="sec-title">The <em>wc</em> Command</h2>
+  <p class="sec-desc">Word Count — counts lines, words, characters, and bytes in files. One of the most frequently used commands in shell scripting.</p>
+
+  <div class="callout info">
+    <div class="callout-t">Output Format</div>
+    <div class="callout-b">Default output: <span class="hl-arg">LINES &nbsp; WORDS &nbsp; CHARACTERS &nbsp; FILENAME</span><br>Columns are right-aligned and space-separated.</div>
+  </div>
+
+  <div class="cmd-block">
+    <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">all counts at once</div></div>
+    <div class="cmd-body">
+      <div><span class="prompt">$ </span><span class="cmd">wc</span> <span class="arg">students.txt</span></div>
+      <div class="comment"># Lines  Words  Characters  Filename</div>
+      <div class="line-out">      5     20    105 students.txt</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="cmd-block">
+        <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">-l lines only</div></div>
+        <div class="cmd-body">
+          <div><span class="prompt">$ </span><span class="cmd">wc</span> <span class="flag">-l</span> <span class="arg">students.txt</span></div>
+          <div class="line-out">5 students.txt</div>
+          <div class="sep"></div>
+          <div><span class="prompt">$ </span><span class="cmd">wc</span> <span class="flag">-l</span> <span class="dim">&lt;</span> <span class="arg">students.txt</span></div>
+          <div class="comment"># Just the number (no filename)</div>
+          <div class="line-out">5</div>
+        </div>
+      </div>
+      <div class="cmd-block">
+        <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">-w words only</div></div>
+        <div class="cmd-body">
+          <div><span class="prompt">$ </span><span class="cmd">wc</span> <span class="flag">-w</span> <span class="arg">students.txt</span></div>
+          <div class="comment"># Words = sequences of non-whitespace chars</div>
+          <div class="line-out">20 students.txt</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="cmd-block">
+        <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">-c bytes / -m characters</div></div>
+        <div class="cmd-body">
+          <div><span class="prompt">$ </span><span class="cmd">wc</span> <span class="flag">-c</span> <span class="arg">students.txt</span></div>
+          <div class="comment"># Byte count (same as chars for ASCII)</div>
+          <div class="line-out">105 students.txt</div>
+          <div class="sep"></div>
+          <div><span class="prompt">$ </span><span class="cmd">wc</span> <span class="flag">-m</span> <span class="arg">students.txt</span></div>
+          <div class="comment"># Character count (handles multi-byte UTF-8)</div>
+          <div class="line-out">105 students.txt</div>
+        </div>
+      </div>
+      <div class="cmd-block">
+        <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">-L longest line</div></div>
+        <div class="cmd-body">
+          <div><span class="prompt">$ </span><span class="cmd">wc</span> <span class="flag">-L</span> <span class="arg">students.txt</span></div>
+          <div class="comment"># Length of the longest line</div>
+          <div class="line-out">22 students.txt</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-block">
+    <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">multiple files — totals added automatically</div></div>
+    <div class="cmd-body">
+      <div><span class="prompt">$ </span><span class="cmd">wc</span> <span class="arg">names.txt marks.txt students.txt</span></div>
+      <div class="line-out">  5   5  30 names.txt</div>
+      <div class="line-out">  5   5  15 marks.txt</div>
+      <div class="line-out">  5  20 105 students.txt</div>
+      <div class="line-out"> 15  30 150 total</div>
+    </div>
+  </div>
+
+  <div class="cmd-block">
+    <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">practical pipe uses</div></div>
+    <div class="cmd-body">
+      <div><span class="prompt">$ </span><span class="cmd">ls</span> <span class="flag">-1</span> <span class="dim">|</span> <span class="cmd">wc</span> <span class="flag">-l</span></div>
+      <div class="comment"># Count number of files in directory</div>
+      <div class="sep"></div>
+      <div><span class="prompt">$ </span><span class="cmd">grep</span> <span class="str">"error"</span> <span class="arg">server.log</span> <span class="dim">|</span> <span class="cmd">wc</span> <span class="flag">-l</span></div>
+      <div class="comment"># Count error lines in log file</div>
+      <div class="sep"></div>
+      <div><span class="prompt">$ </span><span class="cmd">cat</span> <span class="arg">essay.txt</span> <span class="dim">|</span> <span class="cmd">wc</span> <span class="flag">-w</span></div>
+      <div class="comment"># Word count of an essay</div>
+      <div class="sep"></div>
+      <div><span class="prompt">$ </span><span class="cmd">find</span> <span class="arg">.</span> <span class="flag">-name</span> <span class="str">"*.py"</span> <span class="dim">|</span> <span class="cmd">xargs</span> <span class="cmd">wc</span> <span class="flag">-l</span></div>
+      <div class="comment"># Total lines of Python code in project</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     5. SORT
+     ============================================================ -->
+<div class="sticky-hdr" id="sort-sticky"><span class="shdr-cmd">sort</span>— sort file content by column or numerically</div>
+<section class="section reveal" id="sort">
+  <div class="sec-num">05 / 11</div>
+  <h2 class="sec-title">The <em>sort</em> Command</h2>
+  <p class="sec-desc">Sorts lines of text. Supports alphabetical, numerical, reverse, by column, and many other modes. Works with files and stdin.</p>
+
+  <div class="tabs">
+    <button class="tb on" onclick="tab(this,'sort','basic')">Basic</button>
+    <button class="tb" onclick="tab(this,'sort','col')">By Column</button>
+    <button class="tb" onclick="tab(this,'sort','num')">Numerical</button>
+    <button class="tb" onclick="tab(this,'sort','adv')">Advanced</button>
+  </div>
+
+  <div class="tp on" id="sort-basic">
+    <div class="grid2">
+      <div class="cmd-block">
+        <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">alphabetical (default)</div></div>
+        <div class="cmd-body">
+          <div><span class="prompt">$ </span><span class="cmd">sort</span> <span class="arg">students.txt</span></div>
+          <div class="line-out">Alice:CSE:92:Mumbai</div>
+          <div class="line-out">Bob:ECE:85:Delhi</div>
+          <div class="line-out">Carol:MECH:78:Pune</div>
+          <div class="line-out">Dave:CIVIL:90:Chennai</div>
+          <div class="line-out">Eve:IT:88:Kolkata</div>
+        </div>
+      </div>
+      <div class="cmd-block">
+        <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">-r reverse order</div></div>
+        <div class="cmd-body">
+          <div><span class="prompt">$ </span><span class="cmd">sort</span> <span class="flag">-r</span> <span class="arg">students.txt</span></div>
+          <div class="line-out">Eve:IT:88:Kolkata</div>
+          <div class="line-out">Dave:CIVIL:90:Chennai</div>
+          <div class="line-out">Carol:MECH:78:Pune</div>
+          <div class="line-out">Bob:ECE:85:Delhi</div>
+          <div class="line-out">Alice:CSE:92:Mumbai</div>
+        </div>
+      </div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">-u unique — remove duplicate lines</div></div>
+      <div class="cmd-body">
+        <div><span class="prompt">$ </span><span class="cmd">sort</span> <span class="flag">-u</span> <span class="arg">file.txt</span></div>
+        <div class="comment"># Sort AND remove duplicates in one step</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">sort</span> <span class="flag">-f</span> <span class="arg">students.txt</span></div>
+        <div class="comment"># -f: case-insensitive sort (fold case)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tp" id="sort-col">
+    <div class="callout info">
+      <div class="callout-t">Sorting by Column</div>
+      <div class="callout-b">Use <span class="hl-opt">-k FIELDNUM</span> to sort by a specific field (column). Use <span class="hl-opt">-t DELIM</span> to set the field separator. Combine with <span class="hl-opt">-n</span> for numeric or <span class="hl-opt">-r</span> for reverse.</div>
+    </div>
+    <div class="grid2">
+      <div class="cmd-block">
+        <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">sort by department (field 2)</div></div>
+        <div class="cmd-body">
+          <div><span class="prompt">$ </span><span class="cmd">sort</span> <span class="flag">-t</span><span class="str">':'</span> <span class="flag">-k2</span> <span class="arg">students.txt</span></div>
+          <div class="comment"># Delim=colon, sort by 2nd field (dept)</div>
+          <div class="line-out">Dave:CIVIL:90:Chennai</div>
+          <div class="line-out">Alice:CSE:92:Mumbai</div>
+          <div class="line-out">Bob:ECE:85:Delhi</div>
+          <div class="line-out">Eve:IT:88:Kolkata</div>
+          <div class="line-out">Carol:MECH:78:Pune</div>
+        </div>
+      </div>
+      <div class="cmd-block">
+        <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">sort by city (field 4) reverse</div></div>
+        <div class="cmd-body">
+          <div><span class="prompt">$ </span><span class="cmd">sort</span> <span class="flag">-t</span><span class="str">':'</span> <span class="flag">-k4</span> <span class="flag">-r</span> <span class="arg">students.txt</span></div>
+          <div class="comment"># Reverse alphabetical by city</div>
+          <div class="line-out">Carol:MECH:78:Pune</div>
+          <div class="line-out">Alice:CSE:92:Mumbai</div>
+          <div class="line-out">Eve:IT:88:Kolkata</div>
+          <div class="line-out">Dave:CIVIL:90:Chennai</div>
+          <div class="line-out">Bob:ECE:85:Delhi</div>
+        </div>
+      </div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">multi-level sort — primary and secondary keys</div></div>
+      <div class="cmd-body">
+        <div><span class="prompt">$ </span><span class="cmd">sort</span> <span class="flag">-t</span><span class="str">':'</span> <span class="flag">-k2,2</span> <span class="flag">-k1,1</span> <span class="arg">students.txt</span></div>
+        <div class="comment"># Primary: dept (field 2), Secondary: name (field 1)</div>
+        <div class="comment"># k2,2 = sort by field 2 START to field 2 END only</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tp" id="sort-num">
+    <div class="callout warn">
+      <div class="callout-t">Why Numeric Matters</div>
+      <div class="callout-b">Without <span class="hl-opt">-n</span>, "10" sorts BEFORE "9" (alphabetically '1' &lt; '9'). With <span class="hl-opt">-n</span>, 10 correctly sorts AFTER 9.</div>
+    </div>
+    <div class="grid2">
+      <div class="cmd-block">
+        <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">WITHOUT -n (wrong order)</div></div>
+        <div class="cmd-body">
+          <div><span class="prompt">$ </span><span class="cmd">echo</span> <span class="str">"9 10 2 100 21"</span> <span class="dim">|</span> <span class="cmd">tr</span> <span class="str">' '</span> <span class="str">'\n'</span> <span class="dim">|</span> <span class="cmd">sort</span></div>
+          <div class="line-out">10</div>
+          <div class="line-out">100</div>
+          <div class="line-out">2</div>
+          <div class="line-out">21</div>
+          <div class="line-out">9</div>
+          <div class="comment"># WRONG — lexicographic (alphabetical) order</div>
+        </div>
+      </div>
+      <div class="cmd-block">
+        <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">WITH -n (correct order)</div></div>
+        <div class="cmd-body">
+          <div><span class="prompt">$ </span><span class="cmd">echo</span> <span class="str">"9 10 2 100 21"</span> <span class="dim">|</span> <span class="cmd">tr</span> <span class="str">' '</span> <span class="str">'\n'</span> <span class="dim">|</span> <span class="cmd">sort</span> <span class="flag">-n</span></div>
+          <div class="line-out">2</div>
+          <div class="line-out">9</div>
+          <div class="line-out">10</div>
+          <div class="line-out">21</div>
+          <div class="line-out">100</div>
+          <div class="comment"># CORRECT — true numeric order</div>
+        </div>
+      </div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">numeric sort by column — highest marks first</div></div>
+      <div class="cmd-body">
+        <div><span class="prompt">$ </span><span class="cmd">sort</span> <span class="flag">-t</span><span class="str">':'</span> <span class="flag">-k3</span> <span class="flag">-n</span> <span class="flag">-r</span> <span class="arg">students.txt</span></div>
+        <div class="comment"># Sort by marks (field 3), numerically, descending</div>
+        <div class="line-out">Alice:CSE:92:Mumbai</div>
+        <div class="line-out">Dave:CIVIL:90:Chennai</div>
+        <div class="line-out">Eve:IT:88:Kolkata</div>
+        <div class="line-out">Bob:ECE:85:Delhi</div>
+        <div class="line-out">Carol:MECH:78:Pune</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tp" id="sort-adv">
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">all important sort options</div></div>
+      <div class="cmd-body">
+        <div><span class="prompt">$ </span><span class="cmd">sort</span> <span class="flag">-h</span> <span class="arg">sizes.txt</span></div>
+        <div class="comment"># -h: human-numeric (1K < 1M < 1G)</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">sort</span> <span class="flag">-V</span> <span class="arg">versions.txt</span></div>
+        <div class="comment"># -V: version sort (1.9 &lt; 1.10 &lt; 2.0)</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">sort</span> <span class="flag">-R</span> <span class="arg">students.txt</span></div>
+        <div class="comment"># -R: random shuffle</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">sort</span> <span class="flag">-o</span> <span class="arg">output.txt</span> <span class="arg">students.txt</span></div>
+        <div class="comment"># -o: write to file (can sort in-place)</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">sort</span> <span class="flag">--stable</span> <span class="flag">-k2</span> <span class="arg">students.txt</span></div>
+        <div class="comment"># --stable: preserve order of equal keys</div>
+      </div>
+    </div>
+    <table class="opt-table">
+      <thead><tr><th>Option</th><th>Description</th><th>Use Case</th></tr></thead>
+      <tbody>
+        <tr><td>-n</td><td>Numeric sort</td><td>Sorting numbers correctly</td></tr>
+        <tr><td>-r</td><td>Reverse order</td><td>Descending order</td></tr>
+        <tr><td>-k N</td><td>Sort by field/column N</td><td>CSV/TSV column sort</td></tr>
+        <tr><td>-t CHAR</td><td>Field delimiter</td><td>-t':' for colon-delimited</td></tr>
+        <tr><td>-u</td><td>Unique — remove duplicates</td><td>Deduplication</td></tr>
+        <tr><td>-f</td><td>Case-insensitive</td><td>Mixed case files</td></tr>
+        <tr><td>-h</td><td>Human numeric (K/M/G)</td><td>File sizes from ls -lh</td></tr>
+        <tr><td>-V</td><td>Version sort</td><td>Software version numbers</td></tr>
+        <tr><td>-o FILE</td><td>Output to file</td><td>In-place sort</td></tr>
+        <tr><td>-M</td><td>Month sort (Jan&lt;Feb&lt;...)</td><td>Log files with month names</td></tr>
+        <tr><td>-b</td><td>Ignore leading blanks</td><td>Inconsistent whitespace</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================
+     6. DIFF
+     ============================================================ -->
+<div class="sticky-hdr" id="diff-sticky"><span class="shdr-cmd">diff</span>— compare two files line by line</div>
+<section class="section reveal" id="diff">
+  <div class="sec-num">06 / 11</div>
+  <h2 class="sec-title">The <em>diff</em> Command</h2>
+  <p class="sec-desc">Compares two files line by line and shows what needs to change in file1 to make it identical to file2. The foundation of version control systems like git.</p>
+
+  <div class="compare">
+    <div class="cmp-box">
+      <div class="cmp-hdr" style="background:rgba(41,128,185,.15);color:var(--accent4)">file1.txt</div>
+      <div class="cmp-body" style="font-family:'IBM Plex Mono',monospace;font-size:12px">
+        apple<br>banana<br>cherry<br>date<br>elderberry
+      </div>
+    </div>
+    <div class="cmp-box">
+      <div class="cmp-hdr" style="background:rgba(39,174,96,.15);color:var(--accent3)">file2.txt</div>
+      <div class="cmp-body" style="font-family:'IBM Plex Mono',monospace;font-size:12px">
+        apple<br>blueberry<br>cherry<br>date<br>fig<br>elderberry
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-block">
+    <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">default diff output</div></div>
+    <div class="cmd-body">
+      <div><span class="prompt">$ </span><span class="cmd">diff</span> <span class="arg">file1.txt file2.txt</span></div>
+      <div class="line-out">2c2</div>
+      <div class="comment">#  ↑ line 2 in file1 CHANGED to line 2 in file2</div>
+      <div class="line-out">&lt; banana</div>
+      <div class="comment">#  ↑ "&lt;" = lines from file1 (old)</div>
+      <div class="line-out">---</div>
+      <div class="line-out">&gt; blueberry</div>
+      <div class="comment">#  ↑ "&gt;" = lines from file2 (new)</div>
+      <div class="line-out">4a5</div>
+      <div class="comment">#  ↑ after line 4 in file1, ADD line 5 from file2</div>
+      <div class="line-out">&gt; fig</div>
+    </div>
+  </div>
+
+  <div class="callout note">
+    <div class="callout-t">Reading diff output — the action codes</div>
+    <div class="callout-b">
+      <span class="hl-opt">NcM</span> = Change line N in file1 to match line M in file2<br>
+      <span class="hl-opt">NaM</span> = After line N in file1, Add line M from file2<br>
+      <span class="hl-opt">NdM</span> = Delete line N from file1 (doesn't exist at M in file2)<br>
+      <span class="hl-opt">&lt;</span> = line from file1 &nbsp;|&nbsp; <span class="hl-opt">&gt;</span> = line from file2 &nbsp;|&nbsp; <span class="hl-opt">---</span> = separator
+    </div>
+  </div>
+
+  <div class="cmd-block">
+    <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">-u unified format (used by git)</div></div>
+    <div class="cmd-body">
+      <div><span class="prompt">$ </span><span class="cmd">diff</span> <span class="flag">-u</span> <span class="arg">file1.txt file2.txt</span></div>
+      <div class="comment"># Shows 3 lines of context around each change</div>
+      <div class="line-out">--- file1.txt	2024-01-01</div>
+      <div class="line-out">+++ file2.txt	2024-01-02</div>
+      <div class="line-out">@@ -1,5 +1,6 @@</div>
+      <div class="line-out"> apple</div>
+      <div class="line-out">-banana</div>
+      <div class="line-out">+blueberry</div>
+      <div class="line-out"> cherry</div>
+      <div class="line-out"> date</div>
+      <div class="line-out">+fig</div>
+      <div class="line-out"> elderberry</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">useful diff options</div></div>
+      <div class="cmd-body">
+        <div><span class="prompt">$ </span><span class="cmd">diff</span> <span class="flag">-i</span> <span class="arg">f1.txt f2.txt</span></div>
+        <div class="comment"># -i: ignore case differences</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">diff</span> <span class="flag">-w</span> <span class="arg">f1.txt f2.txt</span></div>
+        <div class="comment"># -w: ignore all whitespace</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">diff</span> <span class="flag">-b</span> <span class="arg">f1.txt f2.txt</span></div>
+        <div class="comment"># -b: ignore whitespace amount changes</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">diff</span> <span class="flag">-q</span> <span class="arg">f1.txt f2.txt</span></div>
+        <div class="comment"># -q: just say if files differ (no detail)</div>
+      </div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">compare directories</div></div>
+      <div class="cmd-body">
+        <div><span class="prompt">$ </span><span class="cmd">diff</span> <span class="flag">-r</span> <span class="arg">dir1/ dir2/</span></div>
+        <div class="comment"># Recursively compare two directories</div>
+        <div class="line-out">Only in dir1: oldfile.txt</div>
+        <div class="line-out">Only in dir2: newfile.txt</div>
+        <div class="line-out">diff dir1/main.py dir2/main.py</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">diff</span> <span class="flag">--side-by-side</span> <span class="arg">f1 f2</span></div>
+        <div class="comment"># -y: show files side by side</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-t">Exit Codes</div>
+    <div class="callout-b">diff returns: <span class="hl-arg">0</span> = files identical, <span class="hl-arg">1</span> = files differ, <span class="hl-arg">2</span> = error. Useful in shell scripts: <code>diff f1 f2 && echo "same" || echo "different"</code></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     7. CMP
+     ============================================================ -->
+<div class="sticky-hdr" id="cmp-sticky"><span class="shdr-cmd">cmp</span>— compare two files character by character</div>
+<section class="section reveal" id="cmp">
+  <div class="sec-num">07 / 11</div>
+  <h2 class="sec-title">The <em>cmp</em> Command</h2>
+  <p class="sec-desc">Compares files byte by byte. Unlike diff (which works line-by-line and is text-oriented), cmp works at the byte level — perfect for binary files, images, executables.</p>
+
+  <div class="callout info">
+    <div class="callout-t">cmp vs diff</div>
+    <div class="callout-b"><span class="hl-cmd">diff</span> — line-by-line, text files, shows what changed and how<br><span class="hl-cmd">cmp</span> — byte-by-byte, binary or text, reports first difference only (by default)</div>
+  </div>
+
+  <div class="cmd-block">
+    <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">basic comparison</div></div>
+    <div class="cmd-body">
+      <div><span class="prompt">$ </span><span class="cmd">cmp</span> <span class="arg">file1.txt file2.txt</span></div>
+      <div class="comment"># Files differ: reports first difference</div>
+      <div class="line-out">file1.txt file2.txt differ: char 6, line 2</div>
+      <div class="comment"># char 6 = 6th byte from start</div>
+      <div class="sep"></div>
+      <div><span class="prompt">$ </span><span class="cmd">cmp</span> <span class="arg">file1.txt file1.txt</span></div>
+      <div class="comment"># Identical files: no output, exit code 0</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">-l verbose — all differences</div></div>
+      <div class="cmd-body">
+        <div><span class="prompt">$ </span><span class="cmd">cmp</span> <span class="flag">-l</span> <span class="arg">file1.txt file2.txt</span></div>
+        <div class="comment"># List EVERY differing byte</div>
+        <div class="comment"># Format: BYTE_NUM  OCTAL1  OCTAL2</div>
+        <div class="line-out">     6  142 154</div>
+        <div class="line-out">     7  141 165</div>
+        <div class="line-out">     8  156 145</div>
+        <div class="comment"># byte 6: 'b'(142) vs 'l'(154)</div>
+      </div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">-s silent mode</div></div>
+      <div class="cmd-body">
+        <div><span class="prompt">$ </span><span class="cmd">cmp</span> <span class="flag">-s</span> <span class="arg">file1.txt file2.txt</span></div>
+        <div class="comment"># No output — only the exit code</div>
+        <div class="comment"># Use in scripts:</div>
+        <div class="sep"></div>
+        <div><span class="dim">if</span> <span class="cmd">cmp</span> <span class="flag">-s</span> <span class="arg">old.txt new.txt</span><span class="dim">; then</span></div>
+        <div class="dim">&nbsp;&nbsp;echo "No changes"</div>
+        <div class="dim">else</div>
+        <div class="dim">&nbsp;&nbsp;echo "Files changed!"</div>
+        <div class="dim">fi</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-block">
+    <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">comparing binary files</div></div>
+    <div class="cmd-body">
+      <div><span class="prompt">$ </span><span class="cmd">cmp</span> <span class="arg">image_original.jpg image_copy.jpg</span></div>
+      <div class="comment"># Works on any file type — binary, executable, etc.</div>
+      <div class="sep"></div>
+      <div><span class="prompt">$ </span><span class="cmd">cmp</span> <span class="arg">/bin/ls /usr/bin/ls</span></div>
+      <div class="comment"># Check if two binaries are identical</div>
+      <div class="sep"></div>
+      <div><span class="prompt">$ </span><span class="cmd">cmp</span> <span class="flag">-i 100</span> <span class="arg">file1 file2</span></div>
+      <div class="comment"># -i N: skip first N bytes before comparing</div>
+    </div>
+  </div>
+
+  <table class="opt-table">
+    <thead><tr><th>Option</th><th>Description</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>-l</td><td>List all differing bytes (offset, octal values)</td><td>cmp -l a b</td></tr>
+      <tr><td>-s</td><td>Silent (no output, use exit code only)</td><td>cmp -s a b && echo same</td></tr>
+      <tr><td>-i N</td><td>Skip first N bytes</td><td>cmp -i 512 a b</td></tr>
+      <tr><td>-n N</td><td>Compare only first N bytes</td><td>cmp -n 100 a b</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================
+     8. COMM
+     ============================================================ -->
+<div class="sticky-hdr" id="comm-sticky"><span class="shdr-cmd">comm</span>— compare two sorted files</div>
+<section class="section reveal" id="comm">
+  <div class="sec-num">08 / 11</div>
+  <h2 class="sec-title">The <em>comm</em> Command</h2>
+  <p class="sec-desc">Compares two SORTED files and shows lines unique to file1, lines unique to file2, and lines common to both. Think of it as a set intersection/difference tool.</p>
+
+  <div class="callout warn">
+    <div class="callout-t">Both files must be sorted first!</div>
+    <div class="callout-b">comm only works correctly on pre-sorted input. Always sort first: <code>sort file1 &gt; sorted1; sort file2 &gt; sorted2; comm sorted1 sorted2</code></div>
+  </div>
+
+  <div class="compare">
+    <div class="cmp-box">
+      <div class="cmp-hdr" style="background:rgba(41,128,185,.15);color:var(--accent4)">sorted1.txt (sorted)</div>
+      <div class="cmp-body" style="font-family:'IBM Plex Mono',monospace;font-size:12px">
+        apple<br>banana<br>cherry<br>mango
+      </div>
+    </div>
+    <div class="cmp-box">
+      <div class="cmp-hdr" style="background:rgba(39,174,96,.15);color:var(--accent3)">sorted2.txt (sorted)</div>
+      <div class="cmp-body" style="font-family:'IBM Plex Mono',monospace;font-size:12px">
+        banana<br>cherry<br>grape<br>mango<br>orange
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-block">
+    <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">default comm — 3 columns</div></div>
+    <div class="cmd-body">
+      <div><span class="prompt">$ </span><span class="cmd">comm</span> <span class="arg">sorted1.txt sorted2.txt</span></div>
+      <div class="comment"># Column 1: only in file1 | Column 2: only in file2 | Column 3: in both</div>
+      <div class="line-out">apple</div>
+      <div class="comment">#    ← only in sorted1 (col 1)</div>
+      <div class="line-out">		banana</div>
+      <div class="comment">#    ← in BOTH (col 3, double-indented)</div>
+      <div class="line-out">		cherry</div>
+      <div class="comment">#    ← in BOTH</div>
+      <div class="line-out">	grape</div>
+      <div class="comment">#    ← only in sorted2 (col 2, single-indented)</div>
+      <div class="line-out">		mango</div>
+      <div class="comment">#    ← in BOTH</div>
+      <div class="line-out">	orange</div>
+      <div class="comment">#    ← only in sorted2</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">suppress columns — set operations</div></div>
+      <div class="cmd-body">
+        <div><span class="prompt">$ </span><span class="cmd">comm</span> <span class="flag">-12</span> <span class="arg">s1.txt s2.txt</span></div>
+        <div class="comment"># -1 suppress col1, -2 suppress col2</div>
+        <div class="comment"># = INTERSECTION (lines in BOTH files)</div>
+        <div class="line-out">banana</div>
+        <div class="line-out">cherry</div>
+        <div class="line-out">mango</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">comm</span> <span class="flag">-23</span> <span class="arg">s1.txt s2.txt</span></div>
+        <div class="comment"># Lines ONLY in file1 (set difference A-B)</div>
+        <div class="line-out">apple</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">comm</span> <span class="flag">-13</span> <span class="arg">s1.txt s2.txt</span></div>
+        <div class="comment"># Lines ONLY in file2 (set difference B-A)</div>
+        <div class="line-out">grape</div>
+        <div class="line-out">orange</div>
+      </div>
+    </div>
+    <div class="card" style="align-self:start">
+      <div class="card-title">Set Operation Reference</div>
+      <div style="margin-top:.75rem;font-size:13px;font-weight:400;color:var(--ink3)">
+        <div style="margin-bottom:.5rem"><span class="badge b-blue">comm -12</span> → Lines in <strong>BOTH</strong> (intersection ∩)</div>
+        <div style="margin-bottom:.5rem"><span class="badge b-red">comm -23</span> → Only in file1 (A - B)</div>
+        <div style="margin-bottom:.5rem"><span class="badge b-green">comm -13</span> → Only in file2 (B - A)</div>
+        <div><span class="badge b-amber">comm</span> → All three columns</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-t">Practical Example — Find missing items</div>
+    <div class="callout-b">
+      <code>sort installed.txt > i_sorted.txt</code><br>
+      <code>sort required.txt > r_sorted.txt</code><br>
+      <code>comm -13 i_sorted.txt r_sorted.txt</code><br>
+      ↑ Shows packages that are REQUIRED but NOT installed
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     9. JOIN
+     ============================================================ -->
+<div class="sticky-hdr" id="join-sticky"><span class="shdr-cmd">join</span>— join two files on a common field</div>
+<section class="section reveal" id="join">
+  <div class="sec-num">09 / 11</div>
+  <h2 class="sec-title">The <em>join</em> Command</h2>
+  <p class="sec-desc">Joins lines from two files that have a common field — like an SQL JOIN operation on the command line. Both files must be sorted on the join field.</p>
+
+  <div class="compare">
+    <div class="cmp-box">
+      <div class="cmp-hdr" style="background:rgba(41,128,185,.15);color:var(--accent4)">students.txt (ID Name)</div>
+      <div class="cmp-body" style="font-family:'IBM Plex Mono',monospace;font-size:12px">
+        101 Alice<br>102 Bob<br>103 Carol<br>104 Dave
+      </div>
+    </div>
+    <div class="cmp-box">
+      <div class="cmp-hdr" style="background:rgba(39,174,96,.15);color:var(--accent3)">marks.txt (ID Marks)</div>
+      <div class="cmp-body" style="font-family:'IBM Plex Mono',monospace;font-size:12px">
+        101 92<br>102 85<br>103 78<br>105 95
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-block">
+    <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">basic join — match on field 1 (default)</div></div>
+    <div class="cmd-body">
+      <div><span class="prompt">$ </span><span class="cmd">join</span> <span class="arg">students.txt marks.txt</span></div>
+      <div class="comment"># Inner join: only IDs present in BOTH files</div>
+      <div class="line-out">101 Alice 92</div>
+      <div class="line-out">102 Bob 85</div>
+      <div class="line-out">103 Carol 78</div>
+      <div class="comment"># Dave (104) has no mark, ID 105 has no name — both excluded</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">-a outer join</div></div>
+      <div class="cmd-body">
+        <div><span class="prompt">$ </span><span class="cmd">join</span> <span class="flag">-a 1</span> <span class="arg">students.txt marks.txt</span></div>
+        <div class="comment"># Include unmatched lines from file 1</div>
+        <div class="line-out">101 Alice 92</div>
+        <div class="line-out">102 Bob 85</div>
+        <div class="line-out">103 Carol 78</div>
+        <div class="line-out">104 Dave</div>
+        <div class="comment"># Dave appears even without marks</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">join</span> <span class="flag">-a 1</span> <span class="flag">-a 2</span> <span class="arg">stu.txt marks.txt</span></div>
+        <div class="comment"># Full outer join — include ALL lines</div>
+      </div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">join on specific fields</div></div>
+      <div class="cmd-body">
+        <div><span class="comment"># dept.txt: Alice CSE  (name in col 1)</span></div>
+        <div><span class="comment"># score.txt: CSE 92  (dept in col 1)</span></div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">join</span> <span class="flag">-1 2</span> <span class="flag">-2 1</span> <span class="arg">dept.txt score.txt</span></div>
+        <div class="comment"># -1 2: join on field 2 of file1</div>
+        <div class="comment"># -2 1: join on field 1 of file2</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">join</span> <span class="flag">-t</span><span class="str">':'</span> <span class="arg">file1 file2</span></div>
+        <div class="comment"># -t: set field delimiter</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-block">
+    <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">-o format output fields</div></div>
+    <div class="cmd-body">
+      <div><span class="prompt">$ </span><span class="cmd">join</span> <span class="flag">-o 1.1,2.2,1.2</span> <span class="arg">students.txt marks.txt</span></div>
+      <div class="comment"># -o: specify output field order</div>
+      <div class="comment"># 1.1 = file1 field1, 2.2 = file2 field2, 1.2 = file1 field2</div>
+      <div class="line-out">101 92 Alice</div>
+      <div class="line-out">102 85 Bob</div>
+    </div>
+  </div>
+
+  <table class="opt-table">
+    <thead><tr><th>Option</th><th>Description</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>-1 N</td><td>Join on field N of file1</td><td>-1 2</td></tr>
+      <tr><td>-2 N</td><td>Join on field N of file2</td><td>-2 1</td></tr>
+      <tr><td>-t CHAR</td><td>Field delimiter</td><td>-t':'</td></tr>
+      <tr><td>-a N</td><td>Include unmatched from file N (outer join)</td><td>-a 1</td></tr>
+      <tr><td>-v N</td><td>Only show unmatched from file N</td><td>-v 2</td></tr>
+      <tr><td>-o LIST</td><td>Specify output fields (file.field format)</td><td>-o 1.1,2.2</td></tr>
+      <tr><td>-i</td><td>Case-insensitive join</td><td>-i</td></tr>
+      <tr><td>-e STR</td><td>Replace missing fields with STR</td><td>-e 'N/A'</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================
+     10. UNIQ
+     ============================================================ -->
+<div class="sticky-hdr" id="uniq-sticky"><span class="shdr-cmd">uniq</span>— filter duplicate adjacent lines</div>
+<section class="section reveal" id="uniq">
+  <div class="sec-num">10 / 11</div>
+  <h2 class="sec-title">The <em>uniq</em> Command</h2>
+  <p class="sec-desc">Removes or reports duplicate ADJACENT lines. Must be used after sorting for global deduplication — it only removes consecutive duplicates.</p>
+
+  <div class="callout warn">
+    <div class="callout-t">Critical: uniq only removes ADJACENT duplicates</div>
+    <div class="callout-b">If duplicates are not next to each other, uniq won't remove them. Always <span class="hl-cmd">sort</span> first: <code>sort file.txt | uniq</code></div>
+  </div>
+
+  <div class="compare">
+    <div class="cmp-box">
+      <div class="cmp-hdr" style="background:rgba(192,57,43,.15);color:var(--accent)">input.txt</div>
+      <div class="cmp-body" style="font-family:'IBM Plex Mono',monospace;font-size:12px">
+        apple<br>apple<br>banana<br>banana<br>banana<br>cherry<br>apple<br>cherry
+      </div>
+    </div>
+    <div class="cmp-box">
+      <div class="cmp-hdr" style="background:rgba(39,174,96,.15);color:var(--accent3)">after sort | uniq</div>
+      <div class="cmp-body" style="font-family:'IBM Plex Mono',monospace;font-size:12px">
+        apple<br>banana<br>cherry
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">basic deduplication</div></div>
+      <div class="cmd-body">
+        <div><span class="prompt">$ </span><span class="cmd">uniq</span> <span class="arg">input.txt</span></div>
+        <div class="comment"># Remove adjacent duplicates only</div>
+        <div class="line-out">apple</div>
+        <div class="line-out">banana</div>
+        <div class="line-out">cherry</div>
+        <div class="line-out">apple</div>
+        <div class="comment"># Last "apple" NOT removed — not adjacent to first!</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">sort</span> <span class="arg">input.txt</span> <span class="dim">|</span> <span class="cmd">uniq</span></div>
+        <div class="comment"># Sort first = global deduplication</div>
+        <div class="line-out">apple</div>
+        <div class="line-out">banana</div>
+        <div class="line-out">cherry</div>
+      </div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">-c count occurrences</div></div>
+      <div class="cmd-body">
+        <div><span class="prompt">$ </span><span class="cmd">sort</span> <span class="arg">input.txt</span> <span class="dim">|</span> <span class="cmd">uniq</span> <span class="flag">-c</span></div>
+        <div class="comment"># Count how many times each line appears</div>
+        <div class="line-out">      3 apple</div>
+        <div class="line-out">      3 banana</div>
+        <div class="line-out">      2 cherry</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">sort</span> <span class="arg">input.txt</span> <span class="dim">|</span> <span class="cmd">uniq</span> <span class="flag">-c</span> <span class="dim">|</span> <span class="cmd">sort</span> <span class="flag">-rn</span></div>
+        <div class="comment"># Most frequent items first!</div>
+        <div class="line-out">      3 apple</div>
+        <div class="line-out">      3 banana</div>
+        <div class="line-out">      2 cherry</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">-d and -u filter modes</div></div>
+      <div class="cmd-body">
+        <div><span class="prompt">$ </span><span class="cmd">sort</span> <span class="arg">input.txt</span> <span class="dim">|</span> <span class="cmd">uniq</span> <span class="flag">-d</span></div>
+        <div class="comment"># -d: print only DUPLICATE lines</div>
+        <div class="line-out">apple</div>
+        <div class="line-out">banana</div>
+        <div class="line-out">cherry</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">sort</span> <span class="arg">input.txt</span> <span class="dim">|</span> <span class="cmd">uniq</span> <span class="flag">-u</span></div>
+        <div class="comment"># -u: print only UNIQUE (non-duplicate) lines</div>
+        <div class="comment"># (nothing here since all appear 2+ times)</div>
+      </div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">-i -f -s ignore options</div></div>
+      <div class="cmd-body">
+        <div><span class="prompt">$ </span><span class="cmd">uniq</span> <span class="flag">-i</span> <span class="arg">input.txt</span></div>
+        <div class="comment"># -i: case-insensitive (Apple = apple)</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">uniq</span> <span class="flag">-f 1</span> <span class="arg">input.txt</span></div>
+        <div class="comment"># -f N: skip first N fields before comparing</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">uniq</span> <span class="flag">-s 3</span> <span class="arg">input.txt</span></div>
+        <div class="comment"># -s N: skip first N characters before comparing</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">uniq</span> <span class="flag">-w 5</span> <span class="arg">input.txt</span></div>
+        <div class="comment"># -w N: compare only first N characters</div>
+      </div>
+    </div>
+  </div>
+
+  <table class="opt-table">
+    <thead><tr><th>Option</th><th>Description</th><th>Use Case</th></tr></thead>
+    <tbody>
+      <tr><td>-c</td><td>Prefix lines by occurrence count</td><td>Word frequency analysis</td></tr>
+      <tr><td>-d</td><td>Only print duplicate lines</td><td>Find duplicates</td></tr>
+      <tr><td>-u</td><td>Only print unique (non-repeated) lines</td><td>Find one-of-a-kind entries</td></tr>
+      <tr><td>-i</td><td>Case-insensitive comparison</td><td>Mixed case input</td></tr>
+      <tr><td>-f N</td><td>Skip first N fields</td><td>Ignore ID/timestamp columns</td></tr>
+      <tr><td>-s N</td><td>Skip first N characters</td><td>Ignore fixed prefixes</td></tr>
+      <tr><td>-w N</td><td>Compare first N characters only</td><td>Partial match dedup</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================
+     11. TR
+     ============================================================ -->
+<div class="sticky-hdr" id="tr-sticky"><span class="shdr-cmd">tr</span>— translate or delete characters</div>
+<section class="section reveal" id="tr">
+  <div class="sec-num">11 / 11</div>
+  <h2 class="sec-title">The <em>tr</em> Command</h2>
+  <p class="sec-desc">Translates, squeezes, or deletes characters from stdin. Cannot read files directly — always use with pipes or redirection. The most powerful single-character transformation tool.</p>
+
+  <div class="callout info">
+    <div class="callout-t">Syntax — tr reads stdin only</div>
+    <div class="callout-b"><code>tr [OPTIONS] SET1 [SET2]</code><br>Characters in SET1 are replaced by corresponding characters in SET2. Must be used with <code>&lt;</code> or a pipe.</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tb on" onclick="tab(this,'tr','basic')">Translate</button>
+    <button class="tb" onclick="tab(this,'tr','del')">Delete</button>
+    <button class="tb" onclick="tab(this,'tr','squeeze')">Squeeze</button>
+    <button class="tb" onclick="tab(this,'tr','sets')">Character Sets</button>
+  </div>
+
+  <div class="tp on" id="tr-basic">
+    <div class="grid2">
+      <div class="cmd-block">
+        <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">uppercase to lowercase</div></div>
+        <div class="cmd-body">
+          <div><span class="prompt">$ </span><span class="cmd">echo</span> <span class="str">"Hello World"</span> <span class="dim">|</span> <span class="cmd">tr</span> <span class="arg">'A-Z' 'a-z'</span></div>
+          <div class="line-out">hello world</div>
+          <div class="sep"></div>
+          <div><span class="prompt">$ </span><span class="cmd">echo</span> <span class="str">"hello world"</span> <span class="dim">|</span> <span class="cmd">tr</span> <span class="arg">'a-z' 'A-Z'</span></div>
+          <div class="line-out">HELLO WORLD</div>
+          <div class="sep"></div>
+          <div><span class="prompt">$ </span><span class="cmd">cat</span> <span class="arg">file.txt</span> <span class="dim">|</span> <span class="cmd">tr</span> <span class="arg">'a-z' 'A-Z'</span></div>
+          <div class="comment"># Uppercase entire file</div>
+        </div>
+      </div>
+      <div class="cmd-block">
+        <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">replace specific characters</div></div>
+        <div class="cmd-body">
+          <div><span class="prompt">$ </span><span class="cmd">echo</span> <span class="str">"Alice:CSE:92"</span> <span class="dim">|</span> <span class="cmd">tr</span> <span class="arg">':' ','</span></div>
+          <div class="comment"># Replace colons with commas</div>
+          <div class="line-out">Alice,CSE,92</div>
+          <div class="sep"></div>
+          <div><span class="prompt">$ </span><span class="cmd">echo</span> <span class="str">"Hello World!"</span> <span class="dim">|</span> <span class="cmd">tr</span> <span class="arg">' ' '_'</span></div>
+          <div class="comment"># Spaces to underscores</div>
+          <div class="line-out">Hello_World!</div>
+          <div class="sep"></div>
+          <div><span class="prompt">$ </span><span class="cmd">tr</span> <span class="arg">' ' '\n'</span> <span class="dim">&lt;</span> <span class="arg">essay.txt</span></div>
+          <div class="comment"># One word per line (useful for wc -l)</div>
+        </div>
+      </div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">ROT13 encryption</div></div>
+      <div class="cmd-body">
+        <div><span class="prompt">$ </span><span class="cmd">echo</span> <span class="str">"Hello World"</span> <span class="dim">|</span> <span class="cmd">tr</span> <span class="arg">'A-Za-z' 'N-ZA-Mn-za-m'</span></div>
+        <div class="comment"># ROT13 — rotate letters by 13 positions</div>
+        <div class="line-out">Uryyb Jbeyq</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">echo</span> <span class="str">"Uryyb Jbeyq"</span> <span class="dim">|</span> <span class="cmd">tr</span> <span class="arg">'A-Za-z' 'N-ZA-Mn-za-m'</span></div>
+        <div class="comment"># ROT13 again = decoded (symmetric!)</div>
+        <div class="line-out">Hello World</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tp" id="tr-del">
+    <div class="callout note">
+      <div class="callout-t">-d option — delete characters</div>
+      <div class="callout-b">Removes all characters in SET1. SET2 is not used with -d.</div>
+    </div>
+    <div class="grid2">
+      <div class="cmd-block">
+        <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">delete digits / punctuation</div></div>
+        <div class="cmd-body">
+          <div><span class="prompt">$ </span><span class="cmd">echo</span> <span class="str">"Phone: 98-765-4321"</span> <span class="dim">|</span> <span class="cmd">tr</span> <span class="flag">-d</span> <span class="arg">'0-9'</span></div>
+          <div class="comment"># Delete all digits</div>
+          <div class="line-out">Phone: --</div>
+          <div class="sep"></div>
+          <div><span class="prompt">$ </span><span class="cmd">echo</span> <span class="str">"Hello, World!"</span> <span class="dim">|</span> <span class="cmd">tr</span> <span class="flag">-d</span> <span class="arg">'[:punct:]'</span></div>
+          <div class="comment"># Delete all punctuation</div>
+          <div class="line-out">Hello World</div>
+          <div class="sep"></div>
+          <div><span class="prompt">$ </span><span class="cmd">tr</span> <span class="flag">-d</span> <span class="arg">'\r'</span> <span class="dim">&lt;</span> <span class="arg">windows.txt</span> <span class="dim">&gt;</span> <span class="arg">unix.txt</span></div>
+          <div class="comment"># Convert Windows line endings to Unix</div>
+        </div>
+      </div>
+      <div class="cmd-block">
+        <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">-cd complement + delete</div></div>
+        <div class="cmd-body">
+          <div><span class="prompt">$ </span><span class="cmd">echo</span> <span class="str">"abc 123 !@#"</span> <span class="dim">|</span> <span class="cmd">tr</span> <span class="flag">-cd</span> <span class="arg">'0-9'</span></div>
+          <div class="comment"># Delete everything EXCEPT digits</div>
+          <div class="line-out">123</div>
+          <div class="sep"></div>
+          <div><span class="prompt">$ </span><span class="cmd">echo</span> <span class="str">"Hello World 123"</span> <span class="dim">|</span> <span class="cmd">tr</span> <span class="flag">-cd</span> <span class="arg">'a-zA-Z'</span></div>
+          <div class="comment"># Keep only alphabetic characters</div>
+          <div class="line-out">HelloWorld</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tp" id="tr-squeeze">
+    <div class="callout note">
+      <div class="callout-t">-s option — squeeze repeated characters</div>
+      <div class="callout-b">Replaces each sequence of repeated characters with a single instance. Useful for cleaning up extra spaces, newlines, etc.</div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">squeeze spaces and newlines</div></div>
+      <div class="cmd-body">
+        <div><span class="prompt">$ </span><span class="cmd">echo</span> <span class="str">"Hello     World"</span> <span class="dim">|</span> <span class="cmd">tr</span> <span class="flag">-s</span> <span class="arg">' '</span></div>
+        <div class="comment"># Multiple spaces → single space</div>
+        <div class="line-out">Hello World</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">cat</span> <span class="arg">file.txt</span> <span class="dim">|</span> <span class="cmd">tr</span> <span class="flag">-s</span> <span class="arg">'\n'</span></div>
+        <div class="comment"># Remove blank lines (consecutive newlines → one)</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">echo</span> <span class="str">"aabbccddd"</span> <span class="dim">|</span> <span class="cmd">tr</span> <span class="flag">-s</span> <span class="arg">'a-z'</span></div>
+        <div class="comment"># Squeeze all repeated lowercase letters</div>
+        <div class="line-out">abcd</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">echo</span> <span class="str">"aabbcc"</span> <span class="dim">|</span> <span class="cmd">tr</span> <span class="flag">-s</span> <span class="arg">'a-z' 'A-Z'</span></div>
+        <div class="comment"># Squeeze AND translate simultaneously</div>
+        <div class="line-out">ABC</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tp" id="tr-sets">
+    <h3 style="font-size:15px;font-weight:700;margin-bottom:.75rem">POSIX character class shortcuts</h3>
+    <div class="callout tip">
+      <div class="callout-t">Use these in SET1 or SET2</div>
+      <div class="callout-b">POSIX classes are portable and locale-aware — they handle special characters in different languages correctly.</div>
+    </div>
+    <table class="opt-table">
+      <thead><tr><th>Class</th><th>Matches</th><th>Equivalent</th></tr></thead>
+      <tbody>
+        <tr><td>[:alpha:]</td><td>All letters</td><td>a-zA-Z</td></tr>
+        <tr><td>[:digit:]</td><td>Digits 0-9</td><td>0-9</td></tr>
+        <tr><td>[:alnum:]</td><td>Letters and digits</td><td>a-zA-Z0-9</td></tr>
+        <tr><td>[:lower:]</td><td>Lowercase letters</td><td>a-z</td></tr>
+        <tr><td>[:upper:]</td><td>Uppercase letters</td><td>A-Z</td></tr>
+        <tr><td>[:space:]</td><td>Whitespace (space, tab, newline)</td><td>' \t\n\r'</td></tr>
+        <tr><td>[:blank:]</td><td>Space and tab only</td><td>' \t'</td></tr>
+        <tr><td>[:punct:]</td><td>Punctuation characters</td><td>!@#$%...etc</td></tr>
+        <tr><td>[:print:]</td><td>Printable characters</td><td>All visible chars</td></tr>
+        <tr><td>[:cntrl:]</td><td>Control characters</td><td>\t \n \r etc</td></tr>
+      </tbody>
+    </table>
+    <div class="cmd-block" style="margin-top:1rem">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">using POSIX classes</div></div>
+      <div class="cmd-body">
+        <div><span class="prompt">$ </span><span class="cmd">echo</span> <span class="str">"Hello World 123"</span> <span class="dim">|</span> <span class="cmd">tr</span> <span class="arg">'[:lower:]' '[:upper:]'</span></div>
+        <div class="line-out">HELLO WORLD 123</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">cat</span> <span class="arg">file.txt</span> <span class="dim">|</span> <span class="cmd">tr</span> <span class="flag">-d</span> <span class="arg">'[:space:]'</span></div>
+        <div class="comment"># Remove ALL whitespace from file</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">tr</span> <span class="flag">-cd</span> <span class="arg">'[:print:]\n'</span> <span class="dim">&lt;</span> <span class="arg">binary.txt</span></div>
+        <div class="comment"># Keep only printable chars (strip binary junk)</div>
+      </div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-header"><div class="cmd-dots"><span class="cmd-dot r"></span><span class="cmd-dot y"></span><span class="cmd-dot g"></span></div><div class="cmd-title">escape sequences in tr</div></div>
+      <div class="cmd-body">
+        <div class="comment">\n  = newline   \t  = tab   \r  = carriage return</div>
+        <div class="comment">\a  = alert     \b  = backspace   \f  = form feed</div>
+        <div class="comment">\NNN = octal value   \\  = backslash</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">tr</span> <span class="arg">'\t' ' '</span> <span class="dim">&lt;</span> <span class="arg">tabbed.txt</span></div>
+        <div class="comment"># Convert tabs to spaces</div>
+        <div class="sep"></div>
+        <div><span class="prompt">$ </span><span class="cmd">tr</span> <span class="arg">' ' '\n'</span> <span class="dim">&lt;</span> <span class="arg">essay.txt</span> <span class="dim">|</span> <span class="cmd">sort</span> <span class="dim">|</span> <span class="cmd">uniq</span> <span class="flag">-c</span> <span class="dim">|</span> <span class="cmd">sort</span> <span class="flag">-rn</span> <span class="dim">|</span> <span class="cmd">head</span></div>
+        <div class="comment"># Top 10 most frequent words in a file!</div>
+      </div>
+    </div>
+  </div>
+
+  <table class="opt-table" style="margin-top:1.5rem">
+    <thead><tr><th>Option</th><th>Description</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>-d</td><td>Delete characters in SET1</td><td>tr -d '0-9'</td></tr>
+      <tr><td>-s</td><td>Squeeze repeated chars in SET1 to one</td><td>tr -s ' '</td></tr>
+      <tr><td>-c</td><td>Complement SET1 (use everything NOT in SET1)</td><td>tr -cd '0-9'</td></tr>
+      <tr><td>-cd</td><td>Keep only chars in SET1 (common combo)</td><td>tr -cd 'a-z'</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================
+     QUICK REFERENCE SUMMARY
+     ============================================================ -->
+<section class="section reveal">
+  <div class="sec-num">Summary</div>
+  <h2 class="sec-title">Quick <em>Reference</em></h2>
+  <table class="opt-table">
+    <thead><tr><th>Command</th><th>What it does</th><th>Key option</th><th>Must know</th></tr></thead>
+    <tbody>
+      <tr><td>cut -c</td><td>Extract characters by position</td><td>-c1-5</td><td>Fixed-width files</td></tr>
+      <tr><td>cut -f</td><td>Extract fields by column</td><td>-d':' -f1,3</td><td>CSV/TSV files</td></tr>
+      <tr><td>paste</td><td>Merge files horizontally</td><td>-d',' -s</td><td>-s transposes</td></tr>
+      <tr><td>split</td><td>Break large file into pieces</td><td>-l -b -n</td><td>cat parts* to reassemble</td></tr>
+      <tr><td>wc</td><td>Count lines/words/chars</td><td>-l -w -c</td><td>Most used: wc -l</td></tr>
+      <tr><td>sort</td><td>Sort file content</td><td>-n -r -k -t</td><td>Always sort before comm/join/uniq</td></tr>
+      <tr><td>diff</td><td>Compare files line by line</td><td>-u -i -r</td><td>< = file1, > = file2</td></tr>
+      <tr><td>cmp</td><td>Compare files byte by byte</td><td>-l -s</td><td>Works on binary files too</td></tr>
+      <tr><td>comm</td><td>Compare two sorted files</td><td>-12 -23 -13</td><td>Files MUST be sorted first</td></tr>
+      <tr><td>join</td><td>SQL-style join on common field</td><td>-t -1 -2 -a</td><td>Files MUST be sorted on join field</td></tr>
+      <tr><td>uniq</td><td>Remove adjacent duplicates</td><td>-c -d -u</td><td>sort first! then uniq</td></tr>
+      <tr><td>tr</td><td>Translate/delete characters</td><td>-d -s -c</td><td>Reads stdin only, no file args</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout tip" style="margin-top:1.5rem">
+    <div class="callout-t">Power Pipeline — Word frequency counter</div>
+    <div class="callout-b" style="font-family:'IBM Plex Mono',monospace;font-size:13px">
+      cat essay.txt | tr -s '[:space:]' '\n' | tr '[:upper:]' '[:lower:]' | tr -d '[:punct:]' | sort | uniq -c | sort -rn | head -20
+    </div>
+  </div>
+  <div class="callout note" style="margin-top:.75rem">
+    <div class="callout-t">Power Pipeline — Extract and reformat CSV</div>
+    <div class="callout-b" style="font-family:'IBM Plex Mono',monospace;font-size:13px">
+      cut -d',' -f1,3 data.csv | sort -t',' -k2 -n -r | head -5
+    </div>
+  </div>
+</section>
+
+<div style="padding:2rem 3.5rem;border-top:1px solid var(--rule);text-align:center;font-size:12px;color:var(--ink3);font-family:'IBM Plex Mono',monospace">
+  Linux File Commands — Complete Notes &nbsp;·&nbsp; Practical & In-Depth Reference
+</div>
+
+</main>
+
+<script>
+// Tab switching
+function tab(btn, group, id) {
+  const section = btn.closest('section') || btn.closest('.section') || btn.parentElement.parentElement;
+  section.querySelectorAll('.tb').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  section.querySelectorAll('.tp').forEach(p => p.classList.remove('on'));
+  const panel = section.querySelector('#' + group + '-' + id);
+  if (panel) panel.classList.add('on');
+}
+
+// Scroll reveal
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); });
+}, { threshold: 0.07 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// Sidebar active state
+const sectionIds = ['cut','paste','split','wc','sort','diff','cmp','comm','join','uniq','tr'];
+window.addEventListener('scroll', () => {
+  let current = '';
+  sectionIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && window.scrollY >= el.offsetTop - 120) current = id;
+  });
+  document.querySelectorAll('.nav-a').forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+});
+</script>
+</body>
+</html>

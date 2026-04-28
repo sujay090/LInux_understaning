@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux Utility Commands — Complete Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f1117; --bg2:#161b27; --bg3:#1e2433; --bg4:#252d3f;
+  --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.12);
+  --text:#e8edf5; --muted:#7a8499; --dim:#4a5568;
+  --green:#22c55e; --green-dim:rgba(34,197,94,0.12); --green-border:rgba(34,197,94,0.3);
+  --blue:#3b82f6; --blue-dim:rgba(59,130,246,0.12); --blue-border:rgba(59,130,246,0.3);
+  --amber:#f59e0b; --amber-dim:rgba(245,158,11,0.12); --amber-border:rgba(245,158,11,0.3);
+  --red:#ef4444; --red-dim:rgba(239,68,68,0.1); --red-border:rgba(239,68,68,0.3);
+  --purple:#a855f7; --purple-dim:rgba(168,85,247,0.12); --purple-border:rgba(168,85,247,0.3);
+  --cyan:#06b6d4; --cyan-dim:rgba(6,182,212,0.12); --cyan-border:rgba(6,182,212,0.3);
+  --pink:#ec4899; --pink-dim:rgba(236,72,153,0.1); --pink-border:rgba(236,72,153,0.3);
+  --orange:#f97316; --orange-dim:rgba(249,115,22,0.12); --orange-border:rgba(249,115,22,0.3);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;font-size:15px}
+
+/* ── SIDEBAR ── */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:230px;background:var(--bg2);border-right:1px solid var(--border);overflow-y:auto;z-index:100;padding-bottom:2rem}
+.sb-logo{padding:1.5rem 1.25rem 1rem;border-bottom:1px solid var(--border)}
+.sb-logo .cmd{font-family:'Fira Code',monospace;font-size:11px;color:var(--green);letter-spacing:.1em;margin-bottom:4px}
+.sb-logo .title{font-size:17px;font-weight:700;color:var(--text)}
+.sb-logo .sub{font-size:11px;color:var(--muted);margin-top:2px}
+.sb-cat{padding:.75rem 1.25rem .3rem;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.sb-a{display:flex;align-items:center;gap:8px;padding:6px 1.25rem;font-size:12.5px;color:var(--muted);text-decoration:none;transition:all .12s;border-left:2px solid transparent;font-weight:400}
+.sb-a:hover{color:var(--text);background:rgba(255,255,255,.03)}
+.sb-a.on{color:var(--green);border-left-color:var(--green);background:var(--green-dim)}
+.sb-a .ic{width:18px;height:18px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0}
+
+/* ── MAIN ── */
+.main{margin-left:230px}
+
+/* ── HERO ── */
+.hero{padding:3.5rem 3rem 2.5rem;background:var(--bg2);border-bottom:1px solid var(--border);position:relative;overflow:hidden}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(34,197,94,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(34,197,94,.03) 1px,transparent 1px);background-size:32px 32px;pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:var(--green-dim);border:1px solid var(--green-border);border-radius:20px;padding:4px 12px;font-size:11px;color:var(--green);font-family:'Fira Code',monospace;margin-bottom:1.25rem}
+.hero-badge::before{content:'●';font-size:8px;animation:pulse-green 2s infinite}
+@keyframes pulse-green{0%,100%{opacity:.4}50%{opacity:1}}
+.hero h1{font-size:2.6rem;font-weight:800;line-height:1.15;margin-bottom:.75rem}
+.hero h1 .accent{color:var(--green)}
+.hero p{color:var(--muted);max-width:520px;font-size:14px;font-weight:300}
+.cmd-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:1.25rem}
+.cmd-chip{font-family:'Fira Code',monospace;font-size:12px;background:var(--bg3);border:1px solid var(--border2);padding:4px 10px;border-radius:6px;color:var(--amber)}
+
+/* ── SECTIONS ── */
+.sec{padding:2.5rem 3rem;border-bottom:1px solid var(--border)}
+.sec:last-child{border-bottom:none}
+.sticky-bar{position:sticky;top:0;z-index:50;background:rgba(15,17,23,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:.6rem 3rem;display:flex;align-items:center;gap:12px}
+.sticky-cmd{font-family:'Fira Code',monospace;font-size:18px;font-weight:600}
+.sticky-desc{font-size:13px;color:var(--muted)}
+.sec-num{font-family:'Fira Code',monospace;font-size:10px;color:var(--dim);letter-spacing:.12em;margin-bottom:.4rem}
+.sec-h{font-size:1.8rem;font-weight:800;line-height:1.2;margin-bottom:.4rem}
+.sec-sub{font-size:14px;color:var(--muted);margin-bottom:1.75rem;max-width:580px;font-weight:300}
+
+/* ── COMMAND TERMINAL ── */
+.terminal{background:#0a0c10;border:1px solid var(--border2);border-radius:10px;overflow:hidden;margin:1.1rem 0}
+.term-bar{background:#1a1e2a;padding:.5rem .9rem;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--border)}
+.tdot{width:10px;height:10px;border-radius:50%}
+.term-title{font-family:'Fira Code',monospace;font-size:11px;color:var(--dim);margin-left:6px;flex:1}
+.term-body{padding:1rem 1.1rem;font-family:'Fira Code',monospace;font-size:13px;line-height:2}
+.term-body .p{color:var(--green)}
+.term-body .cmd{color:var(--amber);font-weight:500}
+.term-body .flag{color:var(--blue)}
+.term-body .arg{color:var(--cyan)}
+.term-body .out{color:#b0b8cc;display:block;margin-left:.5rem}
+.term-body .cm{color:var(--dim);font-style:italic}
+.term-body .sep{border-top:1px solid var(--border);margin:.4rem 0}
+.term-body .hl{color:var(--green);font-weight:500}
+.term-body .err{color:var(--red)}
+.term-body .str{color:#e09f6a}
+
+/* ── CARDS ── */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.85rem;margin:1.2rem 0}
+.card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem 1.1rem;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.card-ico{font-size:1.3rem;margin-bottom:.5rem}
+.card-t{font-size:14px;font-weight:600;margin-bottom:.3rem}
+.card-d{font-size:12.5px;color:var(--muted);line-height:1.55}
+
+/* ── INFO BOXES ── */
+.box{border-left:3px solid;border-radius:0 8px 8px 0;padding:.85rem 1rem;margin:.85rem 0}
+.box-t{font-family:'Fira Code',monospace;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.3rem}
+.box-b{font-size:13px;color:var(--muted);line-height:1.65}
+.box.g{border-color:var(--green);background:var(--green-dim)}.box.g .box-t{color:var(--green)}
+.box.b{border-color:var(--blue);background:var(--blue-dim)}.box.b .box-t{color:var(--blue)}
+.box.a{border-color:var(--amber);background:var(--amber-dim)}.box.a .box-t{color:var(--amber)}
+.box.r{border-color:var(--red);background:var(--red-dim)}.box.r .box-t{color:var(--red)}
+.box.p{border-color:var(--purple);background:var(--purple-dim)}.box.p .box-t{color:var(--purple)}
+.box.c{border-color:var(--cyan);background:var(--cyan-dim)}.box.c .box-t{color:var(--cyan)}
+
+/* ── OPTION TABLE ── */
+.otbl{width:100%;border-collapse:collapse;margin:1.1rem 0;font-size:13px}
+.otbl thead{background:var(--bg3)}
+.otbl th{padding:9px 13px;text-align:left;font-family:'Fira Code',monospace;font-size:10px;letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--border)}
+.otbl td{padding:8px 13px;border-bottom:1px solid var(--border);vertical-align:top}
+.otbl td:first-child{font-family:'Fira Code',monospace;font-size:12px;color:var(--cyan);white-space:nowrap}
+.otbl td:nth-child(2){color:var(--muted)}
+.otbl td:nth-child(3){font-family:'Fira Code',monospace;font-size:11px;color:var(--green)}
+.otbl tr:hover{background:rgba(255,255,255,.015)}
+
+/* ── GRID ── */
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin:.85rem 0}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.85rem;margin:.85rem 0}
+
+/* ── VISUAL BOXES ── */
+.vis-box{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1.25rem;margin:1.1rem 0}
+.vis-title{font-family:'Fira Code',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:1rem;padding-bottom:.6rem;border-bottom:1px solid var(--border)}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:1.25rem}
+.tab{padding:7px 16px;font-family:'Fira Code',monospace;font-size:11px;cursor:pointer;background:none;border:none;color:var(--dim);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .12s;letter-spacing:.06em}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--green);border-bottom-color:var(--green)}
+.tp{display:none}.tp.on{display:block}
+
+/* ── BADGE ── */
+.bd{display:inline-block;font-family:'Fira Code',monospace;font-size:10px;padding:2px 7px;border-radius:4px;font-weight:500;margin:0 2px}
+.bd-g{background:var(--green-dim);color:var(--green);border:1px solid var(--green-border)}
+.bd-b{background:var(--blue-dim);color:var(--blue);border:1px solid var(--blue-border)}
+.bd-a{background:var(--amber-dim);color:var(--amber);border:1px solid var(--amber-border)}
+.bd-r{background:var(--red-dim);color:var(--red);border:1px solid var(--red-border)}
+.bd-p{background:var(--purple-dim);color:var(--purple);border:1px solid var(--purple-border)}
+.bd-c{background:var(--cyan-dim);color:var(--cyan);border:1px solid var(--cyan-border)}
+
+/* ── EXAM TIP ── */
+.exam{background:linear-gradient(135deg,rgba(245,158,11,.08),rgba(249,115,22,.08));border:1px solid var(--amber-border);border-radius:8px;padding:.9rem 1rem;margin:1.1rem 0}
+.exam strong{font-family:'Fira Code',monospace;font-size:10px;display:block;letter-spacing:.1em;color:var(--amber);margin-bottom:.35rem}
+.exam p{font-size:13px;color:var(--muted);line-height:1.65}
+
+/* ── FLOW DIAGRAM ── */
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:0;margin:1rem 0}
+.flow-box{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:.6rem 1rem;font-size:12.5px;text-align:center;min-width:80px}
+.flow-arrow{color:var(--dim);font-size:18px;margin:0 4px}
+
+/* ── REVEAL ── */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .5s,transform .5s}
+.reveal.vis{opacity:1;transform:none}
+
+/* ── CALENDAR VIZ ── */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font-family:'Fira Code',monospace;font-size:11px}
+.cal-cell{padding:5px;text-align:center;border-radius:4px}
+.cal-hdr{color:var(--dim);font-size:10px}
+.cal-day{color:var(--muted)}
+.cal-today{background:var(--green-dim);color:var(--green);border:1px solid var(--green-border);font-weight:600}
+.cal-sat,.cal-sun{color:var(--dim)}
+
+/* ── ARCHIVE VIZ ── */
+.archive-viz{display:flex;flex-direction:column;gap:6px}
+.arc-file{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--bg4);border-radius:6px;font-family:'Fira Code',monospace;font-size:12px;border:1px solid var(--border)}
+.arc-name{flex:1;color:var(--text)}
+.arc-size{color:var(--muted);font-size:11px}
+.arc-type{font-size:10px;padding:2px 6px;border-radius:3px}
+
+/* ── SIZE VIZ ── */
+.size-bar{height:10px;border-radius:5px;margin-bottom:6px;transition:width 1.5s ease}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--bg3)}
+@media(max-width:768px){.sidebar{display:none}.main{margin-left:0}.sec,.hero{padding:1.5rem}.sticky-bar{padding:.6rem 1.5rem}}
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<nav class="sidebar">
+  <div class="sb-logo">
+    <div class="cmd">$ utility --help</div>
+    <div class="title">Linux Utilities</div>
+    <div class="sub">Complete Notes + Practice</div>
+  </div>
+
+  <div class="sb-cat">Date & Time</div>
+  <a href="#cal-sec" class="sb-a on"><span class="ic" style="background:var(--blue-dim);color:var(--blue)">📅</span>cal</a>
+  <a href="#date-sec" class="sb-a"><span class="ic" style="background:var(--green-dim);color:var(--green)">⏰</span>date</a>
+
+  <div class="sb-cat">Text & Display</div>
+  <a href="#pr-sec" class="sb-a"><span class="ic" style="background:var(--amber-dim);color:var(--amber)">🖨</span>pr</a>
+  <a href="#echo-sec" class="sb-a"><span class="ic" style="background:var(--purple-dim);color:var(--purple)">📢</span>echo</a>
+
+  <div class="sb-cat">System Info</div>
+  <a href="#who-sec" class="sb-a"><span class="ic" style="background:var(--cyan-dim);color:var(--cyan)">👤</span>who</a>
+  <a href="#bc-sec" class="sb-a"><span class="ic" style="background:var(--pink-dim);color:var(--pink)">🧮</span>bc</a>
+
+  <div class="sb-cat">Compression</div>
+  <a href="#zip-sec" class="sb-a"><span class="ic" style="background:var(--orange-dim);color:var(--orange)">📦</span>zip / unzip</a>
+  <a href="#gzip-sec" class="sb-a"><span class="ic" style="background:var(--red-dim);color:var(--red)">🗜</span>gzip</a>
+  <a href="#archive-sec" class="sb-a"><span class="ic" style="background:var(--amber-dim);color:var(--amber)">🗃</span>Archiving (tar)</a>
+
+  <div class="sb-cat">Reference</div>
+  <a href="#summary-sec" class="sb-a"><span class="ic" style="background:var(--green-dim);color:var(--green)">⭐</span>Quick Revision</a>
+</nav>
+
+<!-- ── MAIN ── -->
+<main class="main">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-badge">$ linux utility commands</div>
+  <h1>Linux <span class="accent">Utility</span><br>Commands</h1>
+  <p>Complete exam-ready notes covering cal, date, pr, who, bc, echo, zip, gzip, and file archiving — with syntax, options, and practical examples.</p>
+  <div class="cmd-chips">
+    <span class="cmd-chip">cal</span><span class="cmd-chip">date</span><span class="cmd-chip">pr</span>
+    <span class="cmd-chip">who</span><span class="cmd-chip">bc</span><span class="cmd-chip">echo</span>
+    <span class="cmd-chip">zip</span><span class="cmd-chip">unzip</span><span class="cmd-chip">gzip</span>
+    <span class="cmd-chip">gunzip</span><span class="cmd-chip">tar</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     1. CAL
+══════════════════════════════════════════════════════ -->
+<div class="sticky-bar" id="cal-bar">
+  <span class="sticky-cmd" style="color:var(--blue)">cal</span>
+  <span class="sticky-desc">— display calendar</span>
+</div>
+<section class="sec reveal" id="cal-sec">
+  <div class="sec-num">01 / 09</div>
+  <h2 class="sec-h">The <span style="color:var(--blue)">cal</span> Command</h2>
+  <p class="sec-sub">Displays a formatted calendar in the terminal. Can show a single month, a full year, or any specific month and year you choose.</p>
+
+  <div class="box b"><div class="box-t">Syntax</div><div class="box-b"><code>cal [options] [[month] year]</code> — If no arguments given, shows current month.</div></div>
+
+  <div class="g2">
+    <div>
+      <div class="terminal">
+        <div class="term-bar"><div class="tdot" style="background:#ff5f57"></div><div class="tdot" style="background:#febc2e"></div><div class="tdot" style="background:#28c840"></div><div class="term-title">terminal</div></div>
+        <div class="term-body">
+          <div><span class="p">$ </span><span class="cmd">cal</span></div>
+          <div class="cm"># Show current month calendar</div>
+          <div class="out">   January 2025</div>
+          <div class="out">Su Mo Tu We Th Fr Sa</div>
+          <div class="out">          1  2  3  4</div>
+          <div class="out"> 5  6  7  8  9 10 11</div>
+          <div class="out">12 13 14 <span class="hl">15</span> 16 17 18</div>
+          <div class="out">19 20 21 22 23 24 25</div>
+          <div class="out">26 27 28 29 30 31</div>
+          <div class="sep"></div>
+          <div><span class="p">$ </span><span class="cmd">cal</span> <span class="arg">2025</span></div>
+          <div class="cm"># Show full year calendar</div>
+          <div class="sep"></div>
+          <div><span class="p">$ </span><span class="cmd">cal</span> <span class="arg">3 2025</span></div>
+          <div class="cm"># March 2025 specifically</div>
+          <div class="sep"></div>
+          <div><span class="p">$ </span><span class="cmd">cal</span> <span class="arg">9 1752</span></div>
+          <div class="cm"># Historical: Gregorian reform!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visual calendar -->
+    <div class="vis-box">
+      <div class="vis-title">January 2025 — Visual Output</div>
+      <div class="cal-grid">
+        <div class="cal-cell cal-hdr">Su</div><div class="cal-cell cal-hdr">Mo</div><div class="cal-cell cal-hdr">Tu</div><div class="cal-cell cal-hdr">We</div><div class="cal-cell cal-hdr">Th</div><div class="cal-cell cal-hdr">Fr</div><div class="cal-cell cal-hdr cal-sat">Sa</div>
+        <div class="cal-cell"></div><div class="cal-cell"></div><div class="cal-cell"></div><div class="cal-cell"></div><div class="cal-cell"></div><div class="cal-cell"></div><div class="cal-cell cal-sat">4</div>
+        <div class="cal-cell">5</div><div class="cal-cell">6</div><div class="cal-cell">7</div><div class="cal-cell">8</div><div class="cal-cell">9</div><div class="cal-cell">10</div><div class="cal-cell cal-sat">11</div>
+        <div class="cal-cell">12</div><div class="cal-cell">13</div><div class="cal-cell">14</div><div class="cal-cell cal-today">15</div><div class="cal-cell">16</div><div class="cal-cell">17</div><div class="cal-cell cal-sat">18</div>
+        <div class="cal-cell">19</div><div class="cal-cell">20</div><div class="cal-cell">21</div><div class="cal-cell">22</div><div class="cal-cell">23</div><div class="cal-cell">24</div><div class="cal-cell cal-sat">25</div>
+        <div class="cal-cell">26</div><div class="cal-cell">27</div><div class="cal-cell">28</div><div class="cal-cell">29</div><div class="cal-cell">30</div><div class="cal-cell">31</div><div class="cal-cell"></div>
+      </div>
+      <div style="font-size:11px;color:var(--dim);margin-top:.75rem;font-family:'Fira Code',monospace">Today is highlighted in green</div>
+    </div>
+  </div>
+
+  <table class="otbl">
+    <thead><tr><th>Option</th><th>Description</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>(none)</td><td>Display current month</td><td>cal</td></tr>
+      <tr><td>YEAR</td><td>Display full year (all 12 months)</td><td>cal 2025</td></tr>
+      <tr><td>MONTH YEAR</td><td>Display specific month of year</td><td>cal 6 2025</td></tr>
+      <tr><td>-j</td><td>Julian date (day number of year, 1-365)</td><td>cal -j</td></tr>
+      <tr><td>-3</td><td>Show previous, current, and next month</td><td>cal -3</td></tr>
+      <tr><td>-y</td><td>Display current year's full calendar</td><td>cal -y</td></tr>
+      <tr><td>-m MONTH</td><td>Monday as first day of week</td><td>cal -m</td></tr>
+      <tr><td>-1</td><td>Show only one month (default)</td><td>cal -1</td></tr>
+    </tbody>
+  </table>
+
+  <div class="exam"><strong>⭐ Exam Tip</strong><p>cal without arguments → current month. cal 2025 → full year. cal 9 1752 → famous Gregorian calendar reform month (11 days removed: Sep 3-13 never existed!). Today's date is highlighted/underlined in the output.</p></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     2. DATE
+══════════════════════════════════════════════════════ -->
+<div class="sticky-bar" id="date-bar"><span class="sticky-cmd" style="color:var(--green)">date</span><span class="sticky-desc">— display or set system date and time</span></div>
+<section class="sec reveal" id="date-sec">
+  <div class="sec-num">02 / 09</div>
+  <h2 class="sec-h">The <span style="color:var(--green)">date</span> Command</h2>
+  <p class="sec-sub">Displays the current date and time, or sets the system clock (requires root). Most powerful feature: custom format strings using % specifiers.</p>
+
+  <div class="box g"><div class="box-t">Syntax</div><div class="box-b"><code>date [options] [+FORMAT]</code> — FORMAT starts with + and uses % codes to control output.</div></div>
+
+  <div class="g2">
+    <div>
+      <div class="terminal">
+        <div class="term-bar"><div class="tdot" style="background:#ff5f57"></div><div class="tdot" style="background:#febc2e"></div><div class="tdot" style="background:#28c840"></div><div class="term-title">terminal — date examples</div></div>
+        <div class="term-body">
+          <div><span class="p">$ </span><span class="cmd">date</span></div>
+          <div class="out">Wed Jan 15 14:32:07 IST 2025</div>
+          <div class="sep"></div>
+          <div><span class="p">$ </span><span class="cmd">date</span> <span class="str">+"%d/%m/%Y"</span></div>
+          <div class="out">15/01/2025</div>
+          <div class="sep"></div>
+          <div><span class="p">$ </span><span class="cmd">date</span> <span class="str">+"%H:%M:%S"</span></div>
+          <div class="out">14:32:07</div>
+          <div class="sep"></div>
+          <div><span class="p">$ </span><span class="cmd">date</span> <span class="str">+"%A, %B %d %Y"</span></div>
+          <div class="out">Wednesday, January 15 2025</div>
+          <div class="sep"></div>
+          <div><span class="p">$ </span><span class="cmd">date</span> <span class="str">+"%s"</span></div>
+          <div class="out">1736945527</div>
+          <div class="cm"># Unix timestamp (seconds since 1970)</div>
+          <div class="sep"></div>
+          <div><span class="p">$ </span><span class="cmd">date</span> <span class="flag">-d</span> <span class="str">"2025-12-31"</span> <span class="str">+"%A"</span></div>
+          <div class="out">Wednesday</div>
+          <div class="cm"># What day is Dec 31 2025?</div>
+          <div class="sep"></div>
+          <div class="cm"># Set date (root only)</div>
+          <div><span class="p">$ </span><span class="cmd">sudo date</span> <span class="flag">-s</span> <span class="str">"2025-01-15 15:00:00"</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="vis-box">
+      <div class="vis-title">Format specifiers — % codes</div>
+      <table class="otbl" style="margin:0;font-size:12px">
+        <thead><tr><th>Code</th><th>Output</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>%d</td><td>Day (01-31)</td><td>15</td></tr>
+          <tr><td>%m</td><td>Month (01-12)</td><td>01</td></tr>
+          <tr><td>%Y</td><td>Year (4-digit)</td><td>2025</td></tr>
+          <tr><td>%y</td><td>Year (2-digit)</td><td>25</td></tr>
+          <tr><td>%H</td><td>Hour 24h (00-23)</td><td>14</td></tr>
+          <tr><td>%I</td><td>Hour 12h (01-12)</td><td>02</td></tr>
+          <tr><td>%M</td><td>Minutes (00-59)</td><td>32</td></tr>
+          <tr><td>%S</td><td>Seconds (00-59)</td><td>07</td></tr>
+          <tr><td>%A</td><td>Full weekday name</td><td>Wednesday</td></tr>
+          <tr><td>%a</td><td>Short weekday</td><td>Wed</td></tr>
+          <tr><td>%B</td><td>Full month name</td><td>January</td></tr>
+          <tr><td>%b</td><td>Short month</td><td>Jan</td></tr>
+          <tr><td>%s</td><td>Unix timestamp</td><td>1736945527</td></tr>
+          <tr><td>%n</td><td>Newline character</td><td>(newline)</td></tr>
+          <tr><td>%t</td><td>Tab character</td><td>(tab)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="terminal">
+    <div class="term-bar"><div class="tdot" style="background:#ff5f57"></div><div class="tdot" style="background:#febc2e"></div><div class="tdot" style="background:#28c840"></div><div class="term-title">practical uses in scripts</div></div>
+    <div class="term-body">
+      <div class="cm"># Create backup file with timestamp in filename</div>
+      <div><span class="p">$ </span><span class="cmd">cp</span> <span class="arg">data.txt</span> <span class="arg">data_$(date +"%Y%m%d_%H%M%S").bak</span></div>
+      <div class="out">→ Creates: data_20250115_143207.bak</div>
+      <div class="sep"></div>
+      <div class="cm"># Log with timestamp</div>
+      <div><span class="p">$ </span><span class="cmd">echo</span> <span class="str">"[$(date +"%T")] Server started"</span> <span class="flag">&gt;&gt;</span> <span class="arg">log.txt</span></div>
+      <div class="out">→ Adds: [14:32:07] Server started</div>
+      <div class="sep"></div>
+      <div class="cm"># Calculate future date</div>
+      <div><span class="p">$ </span><span class="cmd">date</span> <span class="flag">-d</span> <span class="str">"30 days"</span> <span class="str">+"%d %B %Y"</span></div>
+      <div class="out">14 February 2025</div>
+      <div class="sep"></div>
+      <div class="cm"># Date arithmetic — yesterday</div>
+      <div><span class="p">$ </span><span class="cmd">date</span> <span class="flag">-d</span> <span class="str">"yesterday"</span> <span class="str">+"%Y-%m-%d"</span></div>
+      <div class="out">2025-01-14</div>
+    </div>
+  </div>
+  <div class="exam"><strong>⭐ Exam Tip</strong><p>date +FORMAT → custom output. %d=day, %m=month, %Y=4-digit year, %H=hour, %M=minute. -d option = work with specific dates. -s sets the date (needs sudo). Unix timestamp = %s (seconds from Jan 1, 1970).</p></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     3. PR
+══════════════════════════════════════════════════════ -->
+<div class="sticky-bar" id="pr-bar"><span class="sticky-cmd" style="color:var(--amber)">pr</span><span class="sticky-desc">— format files for printing</span></div>
+<section class="sec reveal" id="pr-sec">
+  <div class="sec-num">03 / 09</div>
+  <h2 class="sec-h">The <span style="color:var(--amber)">pr</span> Command</h2>
+  <p class="sec-sub">Converts text files for printing. Adds headers (filename, date, page number), creates multiple columns, and formats output for paginated printing.</p>
+
+  <div class="box a"><div class="box-t">Syntax</div><div class="box-b"><code>pr [options] [file...]</code> — Default: 66 lines per page, 5-line header, 5-line footer.</div></div>
+
+  <div class="g2">
+    <div>
+      <div class="terminal">
+        <div class="term-bar"><div class="tdot" style="background:#ff5f57"></div><div class="tdot" style="background:#febc2e"></div><div class="tdot" style="background:#28c840"></div><div class="term-title">pr examples</div></div>
+        <div class="term-body">
+          <div><span class="p">$ </span><span class="cmd">pr</span> <span class="arg">students.txt</span></div>
+          <div class="cm"># Format with default header</div>
+          <div class="out">2025-01-15 14:32  students.txt  Page 1</div>
+          <div class="out"></div>
+          <div class="out">Alice CSE 92</div>
+          <div class="out">Bob   ECE 85</div>
+          <div class="sep"></div>
+          <div><span class="p">$ </span><span class="cmd">pr</span> <span class="flag">-2</span> <span class="arg">names.txt</span></div>
+          <div class="cm"># Two-column output</div>
+          <div class="out">Alice          Dave</div>
+          <div class="out">Bob            Eve</div>
+          <div class="out">Carol</div>
+          <div class="sep"></div>
+          <div><span class="p">$ </span><span class="cmd">pr</span> <span class="flag">-h</span> <span class="str">"Student List"</span> <span class="arg">students.txt</span></div>
+          <div class="cm"># Custom header title</div>
+          <div class="sep"></div>
+          <div><span class="p">$ </span><span class="cmd">pr</span> <span class="flag">-n</span> <span class="arg">students.txt</span></div>
+          <div class="cm"># Add line numbers</div>
+          <div class="out">     1  Alice CSE 92</div>
+          <div class="out">     2  Bob   ECE 85</div>
+          <div class="sep"></div>
+          <div><span class="p">$ </span><span class="cmd">pr</span> <span class="flag">-l 40</span> <span class="arg">file.txt</span></div>
+          <div class="cm"># 40 lines per page</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PR Page layout visual -->
+    <div class="vis-box">
+      <div class="vis-title">pr — default page layout structure</div>
+      <div style="border:1px solid var(--border2);border-radius:6px;overflow:hidden;font-family:'Fira Code',monospace;font-size:11px">
+        <div style="background:var(--bg4);padding:6px 10px;border-bottom:1px solid var(--border);color:var(--amber)">← 5 lines header →</div>
+        <div style="padding:6px 10px;color:var(--dim)">2025-01-15 14:32    students.txt    Page 1</div>
+        <div style="padding:2px 10px;color:var(--dim)">&nbsp;</div>
+        <div style="padding:2px 10px;color:var(--dim)">&nbsp;</div>
+        <div style="background:var(--blue-dim);padding:6px 10px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);color:var(--blue)">← 56 lines body content →</div>
+        <div style="padding:3px 10px;color:var(--muted)">Alice:CSE:92:Mumbai</div>
+        <div style="padding:3px 10px;color:var(--muted)">Bob:ECE:85:Delhi</div>
+        <div style="padding:3px 10px;color:var(--muted)">Carol:MECH:78:Pune</div>
+        <div style="padding:3px 10px;color:var(--dim)">... (more lines)</div>
+        <div style="background:var(--bg4);padding:6px 10px;border-top:1px solid var(--border);color:var(--amber)">← 5 lines footer →</div>
+      </div>
+      <div style="font-size:11px;color:var(--dim);margin-top:.6rem;font-family:'Fira Code',monospace">Total: 66 lines = 5 header + 56 body + 5 footer</div>
+    </div>
+  </div>
+
+  <table class="otbl">
+    <thead><tr><th>Option</th><th>Description</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>-N</td><td>Print in N columns side by side</td><td>pr -2 file.txt</td></tr>
+      <tr><td>-h HEADER</td><td>Replace filename in header with custom text</td><td>pr -h "My Report" file</td></tr>
+      <tr><td>-l N</td><td>Set page length to N lines (default 66)</td><td>pr -l 40 file.txt</td></tr>
+      <tr><td>-n</td><td>Add line numbers to each line</td><td>pr -n file.txt</td></tr>
+      <tr><td>-t</td><td>Suppress header and footer (no header/trailer)</td><td>pr -t file.txt</td></tr>
+      <tr><td>-d</td><td>Double space the output</td><td>pr -d file.txt</td></tr>
+      <tr><td>-w N</td><td>Set page width to N characters (default 72)</td><td>pr -w 80 file.txt</td></tr>
+      <tr><td>-m</td><td>Merge multiple files side by side (one per column)</td><td>pr -m f1 f2 f3</td></tr>
+      <tr><td>-o N</td><td>Offset each line by N spaces (left margin)</td><td>pr -o 5 file.txt</td></tr>
+    </tbody>
+  </table>
+  <div class="exam"><strong>⭐ Exam Tip</strong><p>pr adds a 5-line header (date, filename, page no) and 5-line footer to each page. Default = 66 lines/page, 72 chars width. -t suppresses header. -2 makes 2 columns. -m merges files side by side. Used with lpr to send to printer.</p></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     4. WHO
+══════════════════════════════════════════════════════ -->
+<div class="sticky-bar" id="who-bar"><span class="sticky-cmd" style="color:var(--cyan)">who</span><span class="sticky-desc">— show who is logged into the system</span></div>
+<section class="sec reveal" id="who-sec">
+  <div class="sec-num">04 / 09</div>
+  <h2 class="sec-h">The <span style="color:var(--cyan)">who</span> Command</h2>
+  <p class="sec-sub">Shows information about users currently logged into the system — username, terminal (tty), login time, and remote host/IP address.</p>
+
+  <div class="box c"><div class="box-t">Syntax</div><div class="box-b"><code>who [options] [file]</code> — Reads from /var/run/utmp (or wtmp for history).</div></div>
+
+  <div class="g2">
+    <div>
+      <div class="terminal">
+        <div class="term-bar"><div class="tdot" style="background:#ff5f57"></div><div class="tdot" style="background:#febc2e"></div><div class="tdot" style="background:#28c840"></div><div class="term-title">who examples</div></div>
+        <div class="term-body">
+          <div><span class="p">$ </span><span class="cmd">who</span></div>
+          <div class="out"><span class="hl">alice</span>   tty1     2025-01-15 09:00</div>
+          <div class="out"><span class="hl">bob</span>     pts/0    2025-01-15 11:30 (192.168.1.5)</div>
+          <div class="out"><span class="hl">carol</span>   pts/1    2025-01-15 13:45 (laptop.local)</div>
+          <div class="sep"></div>
+          <div><span class="p">$ </span><span class="cmd">who</span> <span class="flag">-H</span></div>
+          <div class="cm"># With column headers</div>
+          <div class="out">NAME     LINE     TIME             COMMENT</div>
+          <div class="out">alice    tty1     2025-01-15 09:00</div>
+          <div class="out">bob      pts/0    2025-01-15 11:30 (192.168.1.5)</div>
+          <div class="sep"></div>
+          <div><span class="p">$ </span><span class="cmd">who</span> <span class="flag">-q</span></div>
+          <div class="cm"># Quick: just usernames + count</div>
+          <div class="out">alice bob carol</div>
+          <div class="out"># users=3</div>
+          <div class="sep"></div>
+          <div><span class="p">$ </span><span class="cmd">who</span> <span class="flag">am i</span></div>
+          <div class="cm"># Who am I? (current user)</div>
+          <div class="out">alice    pts/2    2025-01-15 14:00</div>
+          <div class="sep"></div>
+          <div><span class="p">$ </span><span class="cmd">who</span> <span class="flag">-b</span></div>
+          <div class="cm"># Last system boot time</div>
+          <div class="out">         system boot  2025-01-15 08:30</div>
+          <div class="sep"></div>
+          <div><span class="p">$ </span><span class="cmd">whoami</span></div>
+          <div class="cm"># Print current username only</div>
+          <div class="out">alice</div>
+          <div class="sep"></div>
+          <div><span class="p">$ </span><span class="cmd">w</span></div>
+          <div class="cm"># who + what they're doing</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="vis-box">
+        <div class="vis-title">who output — column meaning</div>
+        <div style="font-family:'Fira Code',monospace;font-size:12px">
+          <div style="display:grid;grid-template-columns:60px 60px 130px auto;gap:4px;margin-bottom:.5rem;color:var(--amber)">
+            <span>alice</span><span>pts/0</span><span>2025-01-15 09:00</span><span>(192.168.1.5)</span>
+          </div>
+          <div style="display:grid;grid-template-columns:60px 60px 130px auto;gap:4px;margin-bottom:1rem">
+            <span style="color:var(--cyan);font-size:10px">username</span>
+            <span style="color:var(--green);font-size:10px">terminal</span>
+            <span style="color:var(--blue);font-size:10px">login time</span>
+            <span style="color:var(--muted);font-size:10px">from (IP/host)</span>
+          </div>
+          <div style="border-top:1px solid var(--border);padding-top:.75rem">
+            <div style="color:var(--muted);font-size:11px;margin-bottom:.4rem">Terminal types:</div>
+            <div style="margin-bottom:3px"><span class="bd bd-b">tty1..ttyN</span> <span style="color:var(--muted);font-size:11px">= physical console login</span></div>
+            <div style="margin-bottom:3px"><span class="bd bd-g">pts/0..pts/N</span> <span style="color:var(--muted);font-size:11px">= pseudo-terminal (SSH/remote)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <table class="otbl" style="font-size:12px">
+        <thead><tr><th>Option</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>-H</td><td>Show column headers (NAME LINE TIME COMMENT)</td></tr>
+          <tr><td>-q</td><td>Quick — usernames and count only</td></tr>
+          <tr><td>-b</td><td>Last system boot time</td></tr>
+          <tr><td>-m / am i</td><td>Info about current user only</td></tr>
+          <tr><td>-u</td><td>Show idle time for each user</td></tr>
+          <tr><td>-a</td><td>Show all information (-b -d -l -p -r -t -T -u)</td></tr>
+          <tr><td>-T</td><td>Mesg status (+ write OK, - no write, ? unknown)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="box c"><div class="box-t">Related Commands</div><div class="box-b">
+    <span class="bd bd-c">whoami</span> → print only current username &nbsp;|&nbsp;
+    <span class="bd bd-c">w</span> → like who but shows what user is running &nbsp;|&nbsp;
+    <span class="bd bd-c">last</span> → history of logins from /var/log/wtmp &nbsp;|&nbsp;
+    <span class="bd bd-c">users</span> → one-line list of logged-in users
+  </div></div>
+  <div class="exam"><strong>⭐ Exam Tip</strong><p>who reads /var/run/utmp file. Output = username, terminal, login time, remote host. tty = physical console. pts = SSH/remote terminal. "who am i" = who am I (current session). "whoami" = just the username. -H adds headers. -q = quick count.</p></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     5. BC
+══════════════════════════════════════════════════════ -->
+<div class="sticky-bar" id="bc-bar"><span class="sticky-cmd" style="color:var(--pink)">bc</span><span class="sticky-desc">— basic calculator (arbitrary precision)</span></div>
+<section class="sec reveal" id="bc-sec">
+  <div class="sec-num">05 / 09</div>
+  <h2 class="sec-h">The <span style="color:var(--pink)">bc</span> Command</h2>
+  <p class="sec-sub">A full-featured command-line calculator. Supports arbitrary precision arithmetic, variables, loops, functions, and different number bases. bc = "Basic Calculator" (actually quite advanced!).</p>
+
+  <div class="box p"><div class="box-t">Syntax</div><div class="box-b"><code>bc [options] [file]</code> — Interactive mode OR pipe expressions. Uses -l for math library (sqrt, sin, cos, etc.).</div></div>
+
+  <div class="tabs">
+    <button class="tab on" onclick="doTab(this,'bc','basic')">Basic Math</button>
+    <button class="tab" onclick="doTab(this,'bc','precision')">Precision & Scale</button>
+    <button class="tab" onclick="doTab(this,'bc','bases')">Number Bases</button>
+    <button class="tab" onclick="doTab(this,'bc','advanced')">Advanced</button>
+  </div>
+
+  <div class="tp on" id="bc-basic">
+    <div class="g2">
+      <div class="terminal">
+        <div class="term-bar"><div class="tdot" style="background:#ff5f57"></div><div class="tdot" style="background:#febc2e"></div><div class="tdot" style="background:#28c840"></div><div class="term-title">bc — interactive mode</div></div>
+        <div class="term-body">
+          <div><span class="p">$ </span><span class="cmd">bc</span></div>
+          <div class="cm"># Enters interactive mode. Type expressions:</div>
+          <div class="out">5 + 3</div><div class="out hl">8</div>
+          <div class="out">10 - 4</div><div class="out hl">6</div>
+          <div class="out">6 * 7</div><div class="out hl">42</div>
+          <div class="out">10 / 3</div><div class="out hl">3</div>
+          <div class="cm"># Integer division! Set scale for decimals</div>
+          <div class="out">15 % 4</div><div class="out hl">3</div>
+          <div class="out">2 ^ 10</div><div class="out hl">1024</div>
+          <div class="out">quit</div>
+          <div class="sep"></div>
+          <div class="cm"># Pipe expression directly (non-interactive)</div>
+          <div><span class="p">$ </span><span class="cmd">echo</span> <span class="str">"5 + 3"</span> <span class="flag">|</span> <span class="cmd">bc</span></div>
+          <div class="out">8</div>
+          <div class="sep"></div>
+          <div><span class="p">$ </span><span class="cmd">echo</span> <span class="str">"2^32"</span> <span class="flag">|</span> <span class="cmd">bc</span></div>
+          <div class="out">4294967296</div>
+        </div>
+      </div>
+      <div class="vis-box" style="align-self:start">
+        <div class="vis-title">bc operators</div>
+        <table class="otbl" style="margin:0;font-size:12px">
+          <thead><tr><th>Operator</th><th>Meaning</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td>+</td><td>Addition</td><td>5+3 → 8</td></tr>
+            <tr><td>-</td><td>Subtraction</td><td>10-4 → 6</td></tr>
+            <tr><td>*</td><td>Multiplication</td><td>6*7 → 42</td></tr>
+            <tr><td>/</td><td>Division</td><td>10/3 → 3</td></tr>
+            <tr><td>%</td><td>Modulo (remainder)</td><td>15%4 → 3</td></tr>
+            <tr><td>^</td><td>Power/Exponent</td><td>2^10 → 1024</td></tr>
+            <tr><td>sqrt()</td><td>Square root (-l)</td><td>sqrt(16) → 4</td></tr>
+            <tr><td>s(), c()</td><td>sin, cos (-l)</td><td>s(0) → 0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="tp" id="bc-precision">
+    <div class="terminal">
+      <div class="term-bar"><div class="tdot" style="background:#ff5f57"></div><div class="tdot" style="background:#febc2e"></div><div class="tdot" style="background:#28c840"></div><div class="term-title">scale = decimal places</div></div>
+      <div class="term-body">
+        <div class="cm"># scale = number of decimal places (default 0)</div>
+        <div><span class="p">$ </span><span class="cmd">echo</span> <span class="str">"10/3"</span> <span class="flag">|</span> <span class="cmd">bc</span></div>
+        <div class="out">3</div>
+        <div class="cm"># Integer result (scale=0 by default)</div>
+        <div class="sep"></div>
+        <div><span class="p">$ </span><span class="cmd">echo</span> <span class="str">"scale=2; 10/3"</span> <span class="flag">|</span> <span class="cmd">bc</span></div>
+        <div class="out">3.33</div>
+        <div class="sep"></div>
+        <div><span class="p">$ </span><span class="cmd">echo</span> <span class="str">"scale=10; 22/7"</span> <span class="flag">|</span> <span class="cmd">bc</span></div>
+        <div class="out">3.1428571428</div>
+        <div class="cm"># Pi approximation with 10 decimal places!</div>
+        <div class="sep"></div>
+        <div><span class="p">$ </span><span class="cmd">echo</span> <span class="str">"scale=5; sqrt(2)"</span> <span class="flag">|</span> <span class="cmd">bc</span> <span class="flag">-l</span></div>
+        <div class="out">1.41421</div>
+        <div class="cm"># -l loads math library for sqrt, sin, cos, etc.</div>
+        <div class="sep"></div>
+        <div class="cm"># Variables work too</div>
+        <div><span class="p">$ </span><span class="cmd">bc</span> <span class="flag">&lt;&lt;&lt;</span> <span class="str">"x=5; y=3; x*y + x/y"</span></div>
+        <div class="out">16</div>
+      </div>
+    </div>
+    <div class="box p"><div class="box-t">Key Insight</div><div class="box-b">scale sets how many decimal places. Default is 0 (integer division). Always set scale before performing division. bc has ARBITRARY precision — it can handle numbers with thousands of digits!</div></div>
+  </div>
+
+  <div class="tp" id="bc-bases">
+    <div class="terminal">
+      <div class="term-bar"><div class="tdot" style="background:#ff5f57"></div><div class="tdot" style="background:#febc2e"></div><div class="tdot" style="background:#28c840"></div><div class="term-title">number base conversion</div></div>
+      <div class="term-body">
+        <div class="cm"># ibase = input base, obase = output base</div>
+        <div class="cm"># Default: both base 10</div>
+        <div class="sep"></div>
+        <div class="cm"># Decimal to Binary</div>
+        <div><span class="p">$ </span><span class="cmd">echo</span> <span class="str">"obase=2; 255"</span> <span class="flag">|</span> <span class="cmd">bc</span></div>
+        <div class="out">11111111</div>
+        <div class="sep"></div>
+        <div class="cm"># Decimal to Hexadecimal</div>
+        <div><span class="p">$ </span><span class="cmd">echo</span> <span class="str">"obase=16; 255"</span> <span class="flag">|</span> <span class="cmd">bc</span></div>
+        <div class="out">FF</div>
+        <div class="sep"></div>
+        <div class="cm"># Binary to Decimal</div>
+        <div><span class="p">$ </span><span class="cmd">echo</span> <span class="str">"ibase=2; 11111111"</span> <span class="flag">|</span> <span class="cmd">bc</span></div>
+        <div class="out">255</div>
+        <div class="sep"></div>
+        <div class="cm"># Hex to Decimal</div>
+        <div><span class="p">$ </span><span class="cmd">echo</span> <span class="str">"ibase=16; FF"</span> <span class="flag">|</span> <span class="cmd">bc</span></div>
+        <div class="out">255</div>
+        <div class="sep"></div>
+        <div class="cm"># Octal to Hex</div>
+        <div><span class="p">$ </span><span class="cmd">echo</span> <span class="str">"ibase=8; obase=16; 377"</span> <span class="flag">|</span> <span class="cmd">bc</span></div>
+        <div class="out">FF</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tp" id="bc-advanced">
+    <div class="terminal">
+      <div class="term-bar"><div class="tdot" style="background:#ff5f57"></div><div class="tdot" style="background:#febc2e"></div><div class="tdot" style="background:#28c840"></div><div class="term-title">loops, conditions, functions in bc</div></div>
+      <div class="term-body">
+        <div class="cm"># Factorial using for loop</div>
+        <div><span class="p">$ </span><span class="cmd">echo</span> <span class="str">"result=1; for(i=1;i&lt;=5;i++){result*=i}; result"</span> <span class="flag">|</span> <span class="cmd">bc</span></div>
+        <div class="out">120</div>
+        <div class="cm"># 5! = 120</div>
+        <div class="sep"></div>
+        <div class="cm"># Define functions</div>
+        <div><span class="p">$ </span><span class="cmd">bc</span> <span class="flag">&lt;&lt;&lt;</span> <span class="str">'define square(n){return n*n}; square(7)'</span></div>
+        <div class="out">49</div>
+        <div class="sep"></div>
+        <div class="cm"># Shell script using bc for calculations</div>
+        <div><span class="p">$ </span><span class="cmd">radius</span>=5</div>
+        <div><span class="p">$ </span><span class="cmd">area</span>=$(echo <span class="str">"scale=2; 3.14159 * $radius * $radius"</span> | bc)</div>
+        <div><span class="p">$ </span><span class="cmd">echo</span> <span class="str">"Area = $area"</span></div>
+        <div class="out">Area = 78.53</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exam"><strong>⭐ Exam Tip</strong><p>bc = arbitrary precision calculator. Default scale=0 (integer). Set scale=N for N decimal places. -l loads math library (sqrt, sin, cos, log). ibase=input base, obase=output base (use for number conversion: dec↔bin↔hex). echo "expr" | bc for scripting.</p></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     6. ECHO
+══════════════════════════════════════════════════════ -->
+<div class="sticky-bar" id="echo-bar"><span class="sticky-cmd" style="color:var(--purple)">echo</span><span class="sticky-desc">— display text / print to terminal</span></div>
+<section class="sec reveal" id="echo-sec">
+  <div class="sec-num">06 / 09</div>
+  <h2 class="sec-h">The <span style="color:var(--purple)">echo</span> Command</h2>
+  <p class="sec-sub">Prints text to standard output (terminal). Fundamental for shell scripting — display messages, variable values, output to files, and terminal coloring.</p>
+
+  <div class="box p"><div class="box-t">Syntax</div><div class="box-b"><code>echo [options] [string...]</code></div></div>
+
+  <div class="g2">
+    <div>
+      <div class="terminal">
+        <div class="term-bar"><div class="tdot" style="background:#ff5f57"></div><div class="tdot" style="background:#febc2e"></div><div class="tdot" style="background:#28c840"></div><div class="term-title">echo — all forms</div></div>
+        <div class="term-body">
+          <div><span class="p">$ </span><span class="cmd">echo</span> <span class="str">Hello World</span></div>
+          <div class="out">Hello World</div>
+          <div class="sep"></div>
+          <div class="cm"># Variables</div>
+          <div><span class="p">$ </span><span class="cmd">name</span>=Alice</div>
+          <div><span class="p">$ </span><span class="cmd">echo</span> <span class="str">"Hello $name"</span></div>
+          <div class="out">Hello Alice</div>
+          <div class="sep"></div>
+          <div class="cm"># -n: no newline at end</div>
+          <div><span class="p">$ </span><span class="cmd">echo</span> <span class="flag">-n</span> <span class="str">"Enter name: "</span></div>
+          <div class="out">Enter name: _</div>
+          <div class="cm"># Cursor stays on same line</div>
+          <div class="sep"></div>
+          <div class="cm"># -e: enable escape sequences</div>
+          <div><span class="p">$ </span><span class="cmd">echo</span> <span class="flag">-e</span> <span class="str">"Line1\nLine2\nLine3"</span></div>
+          <div class="out">Line1</div>
+          <div class="out">Line2</div>
+          <div class="out">Line3</div>
+          <div class="sep"></div>
+          <div><span class="p">$ </span><span class="cmd">echo</span> <span class="flag">-e</span> <span class="str">"Col1\tCol2\tCol3"</span></div>
+          <div class="out">Col1    Col2    Col3</div>
+          <div class="sep"></div>
+          <div class="cm"># Redirect to file</div>
+          <div><span class="p">$ </span><span class="cmd">echo</span> <span class="str">"Hello"</span> <span class="flag">&gt;</span> <span class="arg">output.txt</span></div>
+          <div><span class="p">$ </span><span class="cmd">echo</span> <span class="str">"World"</span> <span class="flag">&gt;&gt;</span> <span class="arg">output.txt</span></div>
+          <div class="cm"># &gt; overwrites | &gt;&gt; appends</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="vis-box">
+        <div class="vis-title">escape sequences (with echo -e)</div>
+        <table class="otbl" style="margin:0;font-size:12px">
+          <thead><tr><th>Sequence</th><th>Effect</th></tr></thead>
+          <tbody>
+            <tr><td>\n</td><td>New line</td></tr>
+            <tr><td>\t</td><td>Horizontal tab</td></tr>
+            <tr><td>\r</td><td>Carriage return</td></tr>
+            <tr><td>\b</td><td>Backspace</td></tr>
+            <tr><td>\a</td><td>Alert (bell sound)</td></tr>
+            <tr><td>\\</td><td>Backslash itself</td></tr>
+            <tr><td>\0NNN</td><td>Octal value character</td></tr>
+            <tr><td>\xNN</td><td>Hex value character</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="terminal" style="margin-top:.75rem">
+        <div class="term-bar"><div class="tdot" style="background:#ff5f57"></div><div class="tdot" style="background:#febc2e"></div><div class="tdot" style="background:#28c840"></div><div class="term-title">terminal colors with echo</div></div>
+        <div class="term-body">
+          <div class="cm"># ANSI color codes</div>
+          <div><span class="p">$ </span><span class="cmd">echo</span> <span class="flag">-e</span> <span class="str">"\e[31mRed Text\e[0m"</span></div>
+          <div class="out" style="color:#ef4444">Red Text</div>
+          <div><span class="p">$ </span><span class="cmd">echo</span> <span class="flag">-e</span> <span class="str">"\e[32mGreen Text\e[0m"</span></div>
+          <div class="out" style="color:#22c55e">Green Text</div>
+          <div><span class="p">$ </span><span class="cmd">echo</span> <span class="flag">-e</span> <span class="str">"\e[1mBold Text\e[0m"</span></div>
+          <div class="out" style="font-weight:700">Bold Text</div>
+          <div class="cm"># \e[0m = reset color</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exam"><strong>⭐ Exam Tip</strong><p>echo options: -n = no trailing newline, -e = enable \n \t escape sequences, -E = disable escapes (default). Single quotes → no variable expansion. Double quotes → variable $var is expanded. Use &gt; to write to file, &gt;&gt; to append.</p></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     7. ZIP / UNZIP
+══════════════════════════════════════════════════════ -->
+<div class="sticky-bar" id="zip-bar"><span class="sticky-cmd" style="color:var(--orange)">zip</span><span class="sticky-desc">/ unzip — compress and extract ZIP archives</span></div>
+<section class="sec reveal" id="zip-sec">
+  <div class="sec-num">07 / 09</div>
+  <h2 class="sec-h">The <span style="color:var(--orange)">zip</span> / <span style="color:var(--orange)">unzip</span> Commands</h2>
+  <p class="sec-sub">Create and extract ZIP format archives. ZIP is cross-platform (works on Windows, Mac, Linux). Each file is compressed individually inside the archive.</p>
+
+  <div class="g2">
+    <div class="box a"><div class="box-t">zip Syntax</div><div class="box-b"><code>zip [options] archive.zip file1 file2 ...</code> — Creates archive.zip containing the specified files.</div></div>
+    <div class="box g"><div class="box-t">unzip Syntax</div><div class="box-b"><code>unzip [options] archive.zip [files] [-d dir]</code> — Extracts files from archive.</div></div>
+  </div>
+
+  <!-- Compression visual -->
+  <div class="vis-box">
+    <div class="vis-title">how zip compression works — before and after</div>
+    <div id="zip-visual" style="display:flex;gap:2rem;align-items:flex-start;flex-wrap:wrap">
+      <div style="flex:1;min-width:200px">
+        <div style="font-family:'Fira Code',monospace;font-size:11px;color:var(--muted);margin-bottom:.6rem">Before compression</div>
+        <div class="archive-viz" id="zip-before"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:2rem">
+        <div style="color:var(--orange);font-size:1.5rem">→</div>
+        <div style="font-family:'Fira Code',monospace;font-size:10px;color:var(--orange);margin-top:4px">zip -r</div>
+      </div>
+      <div style="flex:1;min-width:200px">
+        <div style="font-family:'Fira Code',monospace;font-size:11px;color:var(--muted);margin-bottom:.6rem">After compression</div>
+        <div class="archive-viz">
+          <div class="arc-file"><span style="color:var(--orange)">📦</span><span class="arc-name">project.zip</span><span class="arc-size">~40% smaller</span><span class="arc-type" style="background:var(--orange-dim);color:var(--orange)">ZIP</span></div>
+        </div>
+        <div style="margin-top:.75rem">
+          <div style="font-family:'Fira Code',monospace;font-size:11px;color:var(--muted);margin-bottom:.4rem">Contains inside:</div>
+          <div style="font-family:'Fira Code',monospace;font-size:11px;color:var(--dim);padding-left:1rem">
+            <div>📄 main.py (deflate)</div>
+            <div>📄 README.md (deflate)</div>
+            <div>📁 src/utils.py (deflate)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" onclick="doTab(this,'zip','create')">Creating ZIP</button>
+    <button class="tab" onclick="doTab(this,'zip','extract')">Extracting</button>
+    <button class="tab" onclick="doTab(this,'zip','opts')">Options</button>
+  </div>
+
+  <div class="tp on" id="zip-create">
+    <div class="terminal">
+      <div class="term-bar"><div class="tdot" style="background:#ff5f57"></div><div class="tdot" style="background:#febc2e"></div><div class="tdot" style="background:#28c840"></div><div class="term-title">zip — creating archives</div></div>
+      <div class="term-body">
+        <div class="cm"># Basic: compress specific files</div>
+        <div><span class="p">$ </span><span class="cmd">zip</span> <span class="arg">archive.zip</span> <span class="arg">file1.txt file2.txt</span></div>
+        <div class="out">  adding: file1.txt (deflated 42%)</div>
+        <div class="out">  adding: file2.txt (deflated 38%)</div>
+        <div class="sep"></div>
+        <div class="cm"># -r: recursive (include directories)</div>
+        <div><span class="p">$ </span><span class="cmd">zip</span> <span class="flag">-r</span> <span class="arg">project.zip</span> <span class="arg">project/</span></div>
+        <div class="out">  adding: project/ (stored 0%)</div>
+        <div class="out">  adding: project/main.py (deflated 55%)</div>
+        <div class="out">  adding: project/src/ (stored 0%)</div>
+        <div class="sep"></div>
+        <div class="cm"># Compress everything in current directory</div>
+        <div><span class="p">$ </span><span class="cmd">zip</span> <span class="flag">-r</span> <span class="arg">backup.zip</span> <span class="arg">.</span></div>
+        <div class="sep"></div>
+        <div class="cm"># -9: maximum compression (slow but smallest)</div>
+        <div><span class="p">$ </span><span class="cmd">zip</span> <span class="flag">-9 -r</span> <span class="arg">best.zip</span> <span class="arg">project/</span></div>
+        <div class="sep"></div>
+        <div class="cm"># Password protected zip</div>
+        <div><span class="p">$ </span><span class="cmd">zip</span> <span class="flag">-e</span> <span class="arg">secure.zip</span> <span class="arg">private.txt</span></div>
+        <div class="out">Enter password: ****</div>
+        <div class="sep"></div>
+        <div class="cm"># Split into parts (100MB each)</div>
+        <div><span class="p">$ </span><span class="cmd">zip</span> <span class="flag">-s 100m -r</span> <span class="arg">split.zip</span> <span class="arg">largedir/</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tp" id="zip-extract">
+    <div class="terminal">
+      <div class="term-bar"><div class="tdot" style="background:#ff5f57"></div><div class="tdot" style="background:#febc2e"></div><div class="tdot" style="background:#28c840"></div><div class="term-title">unzip — extracting</div></div>
+      <div class="term-body">
+        <div class="cm"># Extract to current directory</div>
+        <div><span class="p">$ </span><span class="cmd">unzip</span> <span class="arg">archive.zip</span></div>
+        <div class="out">Archive:  archive.zip</div>
+        <div class="out">  inflating: file1.txt</div>
+        <div class="out">  inflating: file2.txt</div>
+        <div class="sep"></div>
+        <div class="cm"># -d: extract to specific directory</div>
+        <div><span class="p">$ </span><span class="cmd">unzip</span> <span class="arg">archive.zip</span> <span class="flag">-d</span> <span class="arg">/home/alice/output/</span></div>
+        <div class="sep"></div>
+        <div class="cm"># -l: list contents WITHOUT extracting</div>
+        <div><span class="p">$ </span><span class="cmd">unzip</span> <span class="flag">-l</span> <span class="arg">archive.zip</span></div>
+        <div class="out">  Length      Date    Time    Name</div>
+        <div class="out">  --------  ---------- -----   ----</div>
+        <div class="out">      1024  01-15-2025 14:32   file1.txt</div>
+        <div class="out">       512  01-15-2025 14:30   file2.txt</div>
+        <div class="sep"></div>
+        <div class="cm"># Extract specific file only</div>
+        <div><span class="p">$ </span><span class="cmd">unzip</span> <span class="arg">archive.zip</span> <span class="arg">file1.txt</span></div>
+        <div class="sep"></div>
+        <div class="cm"># -o: overwrite without asking</div>
+        <div><span class="p">$ </span><span class="cmd">unzip</span> <span class="flag">-o</span> <span class="arg">archive.zip</span></div>
+        <div class="sep"></div>
+        <div class="cm"># -n: never overwrite existing files</div>
+        <div><span class="p">$ </span><span class="cmd">unzip</span> <span class="flag">-n</span> <span class="arg">archive.zip</span></div>
+        <div class="sep"></div>
+        <div class="cm"># Test integrity without extracting</div>
+        <div><span class="p">$ </span><span class="cmd">unzip</span> <span class="flag">-t</span> <span class="arg">archive.zip</span></div>
+        <div class="out">No errors detected in compressed data.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tp" id="zip-opts">
+    <table class="otbl">
+      <thead><tr><th>zip option</th><th>Description</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>-r</td><td>Recursive — include subdirectories</td><td>zip -r out.zip dir/</td></tr>
+        <tr><td>-0 to -9</td><td>Compression level (0=store, 9=best)</td><td>zip -9 small.zip files</td></tr>
+        <tr><td>-e</td><td>Encrypt with password</td><td>zip -e secret.zip file</td></tr>
+        <tr><td>-u</td><td>Update — add only newer files</td><td>zip -u archive.zip new.txt</td></tr>
+        <tr><td>-d</td><td>Delete file from archive</td><td>zip -d archive.zip old.txt</td></tr>
+        <tr><td>-v</td><td>Verbose output</td><td>zip -rv out.zip dir/</td></tr>
+        <tr><td>-s SIZE</td><td>Split into parts of SIZE</td><td>zip -s 10m big.zip dir/</td></tr>
+      </tbody>
+    </table>
+    <table class="otbl" style="margin-top:.75rem">
+      <thead><tr><th>unzip option</th><th>Description</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>-l</td><td>List contents without extracting</td><td>unzip -l arch.zip</td></tr>
+        <tr><td>-d DIR</td><td>Extract to specified directory</td><td>unzip arch.zip -d /tmp/</td></tr>
+        <tr><td>-o</td><td>Overwrite files without prompt</td><td>unzip -o arch.zip</td></tr>
+        <tr><td>-n</td><td>Never overwrite existing files</td><td>unzip -n arch.zip</td></tr>
+        <tr><td>-t</td><td>Test archive integrity</td><td>unzip -t arch.zip</td></tr>
+        <tr><td>-v</td><td>Verbose listing with details</td><td>unzip -v arch.zip</td></tr>
+        <tr><td>-P PASS</td><td>Provide password for encrypted zip</td><td>unzip -P pass secret.zip</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="exam"><strong>⭐ Exam Tip</strong><p>zip -r = recursive (folders). zip -9 = best compression. zip -e = encrypt. unzip -l = list only. unzip -d DIR = extract to dir. unzip -t = test. ZIP compresses each file separately (unlike tar+gzip which compresses together).</p></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     8. GZIP
+══════════════════════════════════════════════════════ -->
+<div class="sticky-bar" id="gzip-bar"><span class="sticky-cmd" style="color:var(--red)">gzip</span><span class="sticky-desc">/ gunzip — GNU zip compression</span></div>
+<section class="sec reveal" id="gzip-sec">
+  <div class="sec-num">08 / 09</div>
+  <h2 class="sec-h">The <span style="color:var(--red)">gzip</span> / <span style="color:var(--red)">gunzip</span> Commands</h2>
+  <p class="sec-sub">gzip compresses a SINGLE file using LZ77 algorithm. It REPLACES the original file with a .gz compressed version. Typically used with tar to compress archives.</p>
+
+  <div class="g2">
+    <div class="box r"><div class="box-t">Key Difference from zip</div><div class="box-b">gzip works on ONE file at a time and REPLACES the original. zip works on MULTIPLE files and keeps originals. gzip is faster and better compression ratio. Used with tar for directories.</div></div>
+    <div class="box g"><div class="box-t">Syntax</div><div class="box-b"><code>gzip [options] file...</code><br><code>gunzip [options] file.gz...</code> (= gzip -d)</div></div>
+  </div>
+
+  <div class="g2">
+    <div>
+      <div class="terminal">
+        <div class="term-bar"><div class="tdot" style="background:#ff5f57"></div><div class="tdot" style="background:#febc2e"></div><div class="tdot" style="background:#28c840"></div><div class="term-title">gzip / gunzip examples</div></div>
+        <div class="term-body">
+          <div class="cm"># Compress a file (original DELETED)</div>
+          <div><span class="p">$ </span><span class="cmd">gzip</span> <span class="arg">largefile.txt</span></div>
+          <div class="cm"># largefile.txt → largefile.txt.gz</div>
+          <div class="out">→ largefile.txt.gz created, original removed</div>
+          <div class="sep"></div>
+          <div class="cm"># -k: keep original file</div>
+          <div><span class="p">$ </span><span class="cmd">gzip</span> <span class="flag">-k</span> <span class="arg">largefile.txt</span></div>
+          <div class="out">→ Both largefile.txt and largefile.txt.gz exist</div>
+          <div class="sep"></div>
+          <div class="cm"># Decompress (= gunzip)</div>
+          <div><span class="p">$ </span><span class="cmd">gzip</span> <span class="flag">-d</span> <span class="arg">largefile.txt.gz</span></div>
+          <div class="cm"># OR equivalently:</div>
+          <div><span class="p">$ </span><span class="cmd">gunzip</span> <span class="arg">largefile.txt.gz</span></div>
+          <div class="sep"></div>
+          <div class="cm"># -l: list compression statistics</div>
+          <div><span class="p">$ </span><span class="cmd">gzip</span> <span class="flag">-l</span> <span class="arg">largefile.txt.gz</span></div>
+          <div class="out">  compressed  uncompressed  ratio  name</div>
+          <div class="out">      35842        100000   64.2% largefile.txt</div>
+          <div class="sep"></div>
+          <div class="cm"># -v: verbose (show compression ratio)</div>
+          <div><span class="p">$ </span><span class="cmd">gzip</span> <span class="flag">-v</span> <span class="arg">file.txt</span></div>
+          <div class="out">file.txt:      64.15% -- replaced with file.txt.gz</div>
+          <div class="sep"></div>
+          <div class="cm"># -9: max compression (slower)</div>
+          <div><span class="p">$ </span><span class="cmd">gzip</span> <span class="flag">-9</span> <span class="arg">file.txt</span></div>
+          <div class="sep"></div>
+          <div class="cm"># Read compressed file without extracting</div>
+          <div><span class="p">$ </span><span class="cmd">zcat</span> <span class="arg">file.txt.gz</span></div>
+          <div><span class="p">$ </span><span class="cmd">zgrep</span> <span class="str">"error"</span> <span class="arg">log.gz</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <!-- Size comparison visual -->
+      <div class="vis-box">
+        <div class="vis-title">compression ratio visualization</div>
+        <div style="margin-bottom:1rem">
+          <div style="display:flex;justify-content:space-between;font-family:'Fira Code',monospace;font-size:11px;margin-bottom:4px">
+            <span style="color:var(--muted)">original file.txt</span>
+            <span style="color:var(--red)">100 KB</span>
+          </div>
+          <div class="size-bar" style="width:100%;background:var(--red-dim);border:1px solid var(--red-border)"></div>
+        </div>
+        <div style="margin-bottom:1rem">
+          <div style="display:flex;justify-content:space-between;font-family:'Fira Code',monospace;font-size:11px;margin-bottom:4px">
+            <span style="color:var(--muted)">file.txt.gz (-1 fast)</span>
+            <span style="color:var(--amber)">~40 KB</span>
+          </div>
+          <div class="size-bar" id="bar1" style="width:0%;background:var(--amber-dim);border:1px solid var(--amber-border)"></div>
+        </div>
+        <div style="margin-bottom:1rem">
+          <div style="display:flex;justify-content:space-between;font-family:'Fira Code',monospace;font-size:11px;margin-bottom:4px">
+            <span style="color:var(--muted)">file.txt.gz (-6 default)</span>
+            <span style="color:var(--green)">~36 KB</span>
+          </div>
+          <div class="size-bar" id="bar2" style="width:0%;background:var(--green-dim);border:1px solid var(--green-border)"></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-family:'Fira Code',monospace;font-size:11px;margin-bottom:4px">
+            <span style="color:var(--muted)">file.txt.gz (-9 best)</span>
+            <span style="color:var(--blue)">~34 KB</span>
+          </div>
+          <div class="size-bar" id="bar3" style="width:0%;background:var(--blue-dim);border:1px solid var(--blue-border)"></div>
+        </div>
+      </div>
+
+      <table class="otbl" style="font-size:12px">
+        <thead><tr><th>Option</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>-d</td><td>Decompress (same as gunzip)</td></tr>
+          <tr><td>-k</td><td>Keep original file after compression</td></tr>
+          <tr><td>-l</td><td>List compression statistics</td></tr>
+          <tr><td>-v</td><td>Verbose — show compression ratio</td></tr>
+          <tr><td>-1 to -9</td><td>Speed(-1) to best compression(-9)</td></tr>
+          <tr><td>-r</td><td>Recursive — compress directory files</td></tr>
+          <tr><td>-t</td><td>Test file integrity</td></tr>
+          <tr><td>-c</td><td>Write to stdout (keep original)</td></tr>
+          <tr><td>-f</td><td>Force compress even if file.gz exists</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="box c"><div class="box-t">zcat, zgrep, zless — work with .gz without decompressing</div><div class="box-b">
+    <span class="bd bd-c">zcat file.gz</span> = view content &nbsp;|&nbsp;
+    <span class="bd bd-c">zgrep "pattern" file.gz</span> = search inside &nbsp;|&nbsp;
+    <span class="bd bd-c">zless file.gz</span> = page through content &nbsp;|&nbsp;
+    <span class="bd bd-c">zdiff f1.gz f2.gz</span> = compare two gz files
+  </div></div>
+  <div class="exam"><strong>⭐ Exam Tip</strong><p>gzip compresses ONE file. Original is DELETED (use -k to keep). Creates .gz file. gunzip = gzip -d. -1 = fastest, -9 = best compression. zcat reads .gz without extracting. gzip cannot compress directories directly — use tar first!</p></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     9. TAR / ARCHIVING
+══════════════════════════════════════════════════════ -->
+<div class="sticky-bar" id="archive-bar"><span class="sticky-cmd" style="color:var(--amber)">tar</span><span class="sticky-desc">— tape archive / file archiving</span></div>
+<section class="sec reveal" id="archive-sec">
+  <div class="sec-num">09 / 09</div>
+  <h2 class="sec-h">Archiving Files with <span style="color:var(--amber)">tar</span></h2>
+  <p class="sec-sub">tar (Tape ARchive) combines multiple files into one file. By itself tar does NOT compress — it just bundles. Combine with gzip (-z) or bzip2 (-j) for compression. The most important archiving tool in Linux.</p>
+
+  <!-- Flow diagram -->
+  <div class="vis-box">
+    <div class="vis-title">archiving vs compression — the difference</div>
+    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;font-family:'Fira Code',monospace;font-size:12px">
+      <div style="text-align:center">
+        <div style="display:flex;gap:4px;margin-bottom:4px">
+          <div style="background:var(--bg4);border:1px solid var(--border2);padding:4px 8px;border-radius:4px;color:var(--text)">file1.txt</div>
+          <div style="background:var(--bg4);border:1px solid var(--border2);padding:4px 8px;border-radius:4px;color:var(--text)">file2.txt</div>
+          <div style="background:var(--bg4);border:1px solid var(--border2);padding:4px 8px;border-radius:4px;color:var(--text)">dir/</div>
+        </div>
+        <div style="color:var(--dim);font-size:10px">separate files</div>
+      </div>
+      <div style="color:var(--amber);font-size:1.2rem">→</div>
+      <div style="text-align:center">
+        <div style="background:var(--amber-dim);border:1px solid var(--amber-border);padding:4px 12px;border-radius:4px;color:var(--amber);margin-bottom:4px">archive.tar</div>
+        <div style="color:var(--dim);font-size:10px">tar only (no compression)</div>
+      </div>
+      <div style="color:var(--green);font-size:1.2rem">→</div>
+      <div style="text-align:center">
+        <div style="background:var(--green-dim);border:1px solid var(--green-border);padding:4px 12px;border-radius:4px;color:var(--green);margin-bottom:4px">archive.tar.gz</div>
+        <div style="color:var(--dim);font-size:10px">tar + gzip (compressed)</div>
+      </div>
+    </div>
+    <div style="margin-top:1rem;display:flex;gap:1rem;flex-wrap:wrap">
+      <div style="flex:1;min-width:200px">
+        <div style="font-family:'Fira Code',monospace;font-size:10px;color:var(--muted);margin-bottom:.4rem">Common extensions:</div>
+        <div style="font-family:'Fira Code',monospace;font-size:11px">
+          <div style="margin-bottom:3px"><span class="bd bd-a">.tar</span> <span style="color:var(--muted)">→ just archived, not compressed</span></div>
+          <div style="margin-bottom:3px"><span class="bd bd-g">.tar.gz</span> <span style="color:var(--muted)">→ archived + gzip compressed</span></div>
+          <div style="margin-bottom:3px"><span class="bd bd-g">.tgz</span> <span style="color:var(--muted)">→ same as .tar.gz (shorthand)</span></div>
+          <div style="margin-bottom:3px"><span class="bd bd-b">.tar.bz2</span> <span style="color:var(--muted)">→ archived + bzip2 (better compression)</span></div>
+          <div style="margin-bottom:3px"><span class="bd bd-p">.tar.xz</span> <span style="color:var(--muted)">→ archived + xz (best compression)</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" onclick="doTab(this,'tar','create')">Create Archive</button>
+    <button class="tab" onclick="doTab(this,'tar','extract')">Extract</button>
+    <button class="tab" onclick="doTab(this,'tar','view')">View / Update</button>
+    <button class="tab" onclick="doTab(this,'tar','opts')">All Options</button>
+  </div>
+
+  <div class="tp on" id="tar-create">
+    <div class="box b"><div class="box-t">The CZTF Rule — remember tar flags</div><div class="box-b"><strong>c</strong>=Create, <strong>z</strong>=gzip, <strong>t</strong>=lisT, <strong>x</strong>=eXtract, <strong>f</strong>=File (filename), <strong>v</strong>=Verbose. f must be last flag followed by filename!</div></div>
+    <div class="terminal">
+      <div class="term-bar"><div class="tdot" style="background:#ff5f57"></div><div class="tdot" style="background:#febc2e"></div><div class="tdot" style="background:#28c840"></div><div class="term-title">tar — creating archives</div></div>
+      <div class="term-body">
+        <div class="cm"># Create tar (no compression)</div>
+        <div><span class="p">$ </span><span class="cmd">tar</span> <span class="flag">-cf</span> <span class="arg">archive.tar</span> <span class="arg">files/</span></div>
+        <div class="cm"># c=create, f=filename</div>
+        <div class="sep"></div>
+        <div class="cm"># Create tar.gz (most common!)</div>
+        <div><span class="p">$ </span><span class="cmd">tar</span> <span class="flag">-czf</span> <span class="arg">archive.tar.gz</span> <span class="arg">project/</span></div>
+        <div class="cm"># c=create, z=gzip, f=filename</div>
+        <div class="sep"></div>
+        <div class="cm"># Verbose — see files being added</div>
+        <div><span class="p">$ </span><span class="cmd">tar</span> <span class="flag">-czvf</span> <span class="arg">archive.tar.gz</span> <span class="arg">project/</span></div>
+        <div class="out">project/</div>
+        <div class="out">project/main.py</div>
+        <div class="out">project/README.md</div>
+        <div class="sep"></div>
+        <div class="cm"># Multiple files and directories</div>
+        <div><span class="p">$ </span><span class="cmd">tar</span> <span class="flag">-czf</span> <span class="arg">backup.tar.gz</span> <span class="arg">docs/ src/ config.txt</span></div>
+        <div class="sep"></div>
+        <div class="cm"># bzip2 compression (better but slower)</div>
+        <div><span class="p">$ </span><span class="cmd">tar</span> <span class="flag">-cjf</span> <span class="arg">archive.tar.bz2</span> <span class="arg">project/</span></div>
+        <div class="sep"></div>
+        <div class="cm"># xz compression (best compression)</div>
+        <div><span class="p">$ </span><span class="cmd">tar</span> <span class="flag">-cJf</span> <span class="arg">archive.tar.xz</span> <span class="arg">project/</span></div>
+        <div class="sep"></div>
+        <div class="cm"># Exclude specific files/patterns</div>
+        <div><span class="p">$ </span><span class="cmd">tar</span> <span class="flag">-czf</span> <span class="arg">backup.tar.gz</span> <span class="flag">--exclude='*.log'</span> <span class="arg">project/</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tp" id="tar-extract">
+    <div class="terminal">
+      <div class="term-bar"><div class="tdot" style="background:#ff5f57"></div><div class="tdot" style="background:#febc2e"></div><div class="tdot" style="background:#28c840"></div><div class="term-title">tar — extracting archives</div></div>
+      <div class="term-body">
+        <div class="cm"># Extract tar.gz to current directory</div>
+        <div><span class="p">$ </span><span class="cmd">tar</span> <span class="flag">-xzf</span> <span class="arg">archive.tar.gz</span></div>
+        <div class="cm"># x=extract, z=gzip, f=filename</div>
+        <div class="sep"></div>
+        <div class="cm"># Extract with verbose (see files)</div>
+        <div><span class="p">$ </span><span class="cmd">tar</span> <span class="flag">-xzvf</span> <span class="arg">archive.tar.gz</span></div>
+        <div class="out">project/</div>
+        <div class="out">project/main.py</div>
+        <div class="out">project/README.md</div>
+        <div class="sep"></div>
+        <div class="cm"># Extract to specific directory</div>
+        <div><span class="p">$ </span><span class="cmd">tar</span> <span class="flag">-xzvf</span> <span class="arg">archive.tar.gz</span> <span class="flag">-C</span> <span class="arg">/home/alice/restore/</span></div>
+        <div class="cm"># -C = change to directory before extracting</div>
+        <div class="sep"></div>
+        <div class="cm"># Extract specific file from archive</div>
+        <div><span class="p">$ </span><span class="cmd">tar</span> <span class="flag">-xzf</span> <span class="arg">archive.tar.gz</span> <span class="arg">project/main.py</span></div>
+        <div class="sep"></div>
+        <div class="cm"># Extract tar.bz2</div>
+        <div><span class="p">$ </span><span class="cmd">tar</span> <span class="flag">-xjf</span> <span class="arg">archive.tar.bz2</span></div>
+        <div class="sep"></div>
+        <div class="cm"># Auto-detect format (modern tar)</div>
+        <div><span class="p">$ </span><span class="cmd">tar</span> <span class="flag">-xf</span> <span class="arg">archive.tar.gz</span></div>
+        <div class="cm"># Modern tar auto-detects compression</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tp" id="tar-view">
+    <div class="terminal">
+      <div class="term-bar"><div class="tdot" style="background:#ff5f57"></div><div class="tdot" style="background:#febc2e"></div><div class="tdot" style="background:#28c840"></div><div class="term-title">list, update, append</div></div>
+      <div class="term-body">
+        <div class="cm"># List contents of archive (no extract)</div>
+        <div><span class="p">$ </span><span class="cmd">tar</span> <span class="flag">-tzf</span> <span class="arg">archive.tar.gz</span></div>
+        <div class="out">project/</div>
+        <div class="out">project/main.py</div>
+        <div class="out">project/README.md</div>
+        <div class="sep"></div>
+        <div class="cm"># Verbose list with details</div>
+        <div><span class="p">$ </span><span class="cmd">tar</span> <span class="flag">-tzvf</span> <span class="arg">archive.tar.gz</span></div>
+        <div class="out">-rw-r--r-- 0 alice alice 2048 Jan 15 14:32 project/main.py</div>
+        <div class="sep"></div>
+        <div class="cm"># Append file to existing tar (NOT .tar.gz)</div>
+        <div><span class="p">$ </span><span class="cmd">tar</span> <span class="flag">-rf</span> <span class="arg">archive.tar</span> <span class="arg">newfile.txt</span></div>
+        <div class="cm"># NOTE: append only works on uncompressed .tar</div>
+        <div class="sep"></div>
+        <div class="cm"># Update — only add if newer</div>
+        <div><span class="p">$ </span><span class="cmd">tar</span> <span class="flag">-uf</span> <span class="arg">archive.tar</span> <span class="arg">project/</span></div>
+        <div class="sep"></div>
+        <div class="cm"># Exclude pattern when creating</div>
+        <div><span class="p">$ </span><span class="cmd">tar</span> <span class="flag">-czf</span> <span class="arg">src.tar.gz</span> <span class="flag">--exclude='__pycache__'</span> <span class="flag">--exclude='*.pyc'</span> <span class="arg">project/</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tp" id="tar-opts">
+    <table class="otbl">
+      <thead><tr><th>Flag</th><th>Meaning</th><th>Usage</th></tr></thead>
+      <tbody>
+        <tr><td>-c</td><td>Create new archive</td><td>tar -cf out.tar files/</td></tr>
+        <tr><td>-x</td><td>Extract from archive</td><td>tar -xf arch.tar</td></tr>
+        <tr><td>-t</td><td>List contents (don't extract)</td><td>tar -tf arch.tar</td></tr>
+        <tr><td>-f FILE</td><td>Archive filename (MUST be last flag)</td><td>tar -czf name.tar.gz</td></tr>
+        <tr><td>-v</td><td>Verbose — show file names</td><td>tar -czvf arch.tar.gz</td></tr>
+        <tr><td>-z</td><td>gzip compression (.tar.gz)</td><td>tar -czf arch.tar.gz</td></tr>
+        <tr><td>-j</td><td>bzip2 compression (.tar.bz2)</td><td>tar -cjf arch.tar.bz2</td></tr>
+        <tr><td>-J</td><td>xz compression (.tar.xz)</td><td>tar -cJf arch.tar.xz</td></tr>
+        <tr><td>-C DIR</td><td>Extract to specific directory</td><td>tar -xzf a.tgz -C /tmp/</td></tr>
+        <tr><td>-r</td><td>Append to existing archive</td><td>tar -rf arch.tar newfile</td></tr>
+        <tr><td>-u</td><td>Update (only newer files)</td><td>tar -uf arch.tar dir/</td></tr>
+        <tr><td>--exclude</td><td>Exclude pattern from archive</td><td>--exclude='*.log'</td></tr>
+        <tr><td>-p</td><td>Preserve file permissions</td><td>tar -czpf arch.tar dir/</td></tr>
+        <tr><td>-P</td><td>Use absolute paths (dangerous!)</td><td>tar -cPf arch.tar /etc/</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Cheat sheet visual -->
+  <div class="vis-box" style="margin-top:1.5rem">
+    <div class="vis-title">⭐ tar cheat sheet — most used commands</div>
+    <div class="g2">
+      <div>
+        <div style="font-family:'Fira Code',monospace;font-size:12px">
+          <div style="color:var(--amber);margin-bottom:.5rem;font-weight:600">CREATE</div>
+          <div style="margin-bottom:4px"><span class="bd bd-a">tar -czf</span> <span style="color:var(--muted)">archive.tar.gz dir/</span></div>
+          <div style="margin-bottom:4px"><span class="bd bd-a">tar -cjf</span> <span style="color:var(--muted)">archive.tar.bz2 dir/</span></div>
+          <div style="margin-bottom:4px"><span class="bd bd-a">tar -cf</span>  <span style="color:var(--muted)">archive.tar dir/</span></div>
+        </div>
+      </div>
+      <div>
+        <div style="font-family:'Fira Code',monospace;font-size:12px">
+          <div style="color:var(--green);margin-bottom:.5rem;font-weight:600">EXTRACT</div>
+          <div style="margin-bottom:4px"><span class="bd bd-g">tar -xzf</span> <span style="color:var(--muted)">archive.tar.gz</span></div>
+          <div style="margin-bottom:4px"><span class="bd bd-g">tar -xjf</span> <span style="color:var(--muted)">archive.tar.bz2</span></div>
+          <div style="margin-bottom:4px"><span class="bd bd-g">tar -xf</span>  <span style="color:var(--muted)">archive.tar</span></div>
+        </div>
+      </div>
+      <div>
+        <div style="font-family:'Fira Code',monospace;font-size:12px">
+          <div style="color:var(--blue);margin-bottom:.5rem;font-weight:600">LIST</div>
+          <div style="margin-bottom:4px"><span class="bd bd-b">tar -tzf</span> <span style="color:var(--muted)">archive.tar.gz</span></div>
+          <div style="margin-bottom:4px"><span class="bd bd-b">tar -tf</span>  <span style="color:var(--muted)">archive.tar</span></div>
+        </div>
+      </div>
+      <div>
+        <div style="font-family:'Fira Code',monospace;font-size:12px">
+          <div style="color:var(--cyan);margin-bottom:.5rem;font-weight:600">TO DIRECTORY</div>
+          <div style="margin-bottom:4px"><span class="bd bd-c">tar -xzf</span> <span style="color:var(--muted)">arch.tar.gz -C /dir/</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exam"><strong>⭐ Exam Tip</strong><p>tar flags: c=create, x=extract, t=list, f=filename, z=gzip, j=bzip2, J=xz, v=verbose, C=destination dir. Order: always put -f LAST before filename. .tar = archived only. .tar.gz/.tgz = archived + gzip. .tar.bz2 = better compression. .tar.xz = best compression.</p></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     QUICK REVISION
+══════════════════════════════════════════════════════ -->
+<section class="sec reveal" id="summary-sec">
+  <h2 class="sec-h" style="margin-bottom:1.5rem">⭐ Quick <span style="color:var(--green)">Revision</span> — All Commands</h2>
+  <table class="otbl">
+    <thead><tr><th>Command</th><th>What it does</th><th>Key option</th><th>Exam must-know</th></tr></thead>
+    <tbody>
+      <tr><td>cal</td><td>Display calendar</td><td>-3, -y, -j</td><td>cal 9 1752 = historic reform. Today highlighted.</td></tr>
+      <tr><td>date</td><td>Show/set date & time</td><td>+FORMAT, -d, -s</td><td>%d=day, %m=month, %Y=year, %H=hour, %M=min, %s=timestamp</td></tr>
+      <tr><td>pr</td><td>Format for printing</td><td>-N, -h, -l, -n, -t, -m</td><td>5-line header, 66 lines/page. -t removes header. -2 = 2 cols.</td></tr>
+      <tr><td>who</td><td>Show logged-in users</td><td>-H, -q, -b, am i</td><td>Reads /var/run/utmp. tty=console, pts=SSH. whoami=just name.</td></tr>
+      <tr><td>bc</td><td>Arbitrary precision calculator</td><td>-l, scale, ibase, obase</td><td>scale=decimal places. -l for math funcs. ibase/obase for conversion.</td></tr>
+      <tr><td>echo</td><td>Print text to terminal</td><td>-n, -e, -E</td><td>-n=no newline, -e=enable \n \t. &gt; write, &gt;&gt; append.</td></tr>
+      <tr><td>zip</td><td>Create ZIP archive (multi-file)</td><td>-r, -9, -e, -l</td><td>-r=recursive. Keeps original. Cross-platform. unzip -l to list.</td></tr>
+      <tr><td>unzip</td><td>Extract ZIP archive</td><td>-l, -d, -o, -t</td><td>-l=list only. -d=destination dir. -t=test integrity.</td></tr>
+      <tr><td>gzip</td><td>Compress single file</td><td>-k, -d, -l, -v, -1 to -9</td><td>REPLACES original. -k=keep. gunzip=gzip -d. Cannot do directories.</td></tr>
+      <tr><td>tar</td><td>Bundle files into archive</td><td>-czf, -xzf, -tzf, -C</td><td>c=create, x=extract, t=list, z=gzip, f=filename (last!), v=verbose.</td></tr>
+    </tbody>
+  </table>
+
+  <div style="margin-top:1.5rem">
+    <div class="vis-box">
+      <div class="vis-title">compression format comparison</div>
+      <table class="otbl" style="margin:0">
+        <thead><tr><th>Format</th><th>Command</th><th>Extension</th><th>Cross-platform</th><th>Compresses dirs?</th><th>Ratio</th></tr></thead>
+        <tbody>
+          <tr><td>zip</td><td>zip / unzip</td><td>.zip</td><td><span class="bd bd-g">Yes</span></td><td><span class="bd bd-g">Yes (-r)</span></td><td>Good</td></tr>
+          <tr><td>gzip</td><td>gzip / gunzip</td><td>.gz</td><td>Linux/Mac</td><td><span class="bd bd-r">No (tar first)</span></td><td>Good</td></tr>
+          <tr><td>tar+gzip</td><td>tar -czf</td><td>.tar.gz/.tgz</td><td>Linux/Mac</td><td><span class="bd bd-g">Yes</span></td><td>Good</td></tr>
+          <tr><td>tar+bzip2</td><td>tar -cjf</td><td>.tar.bz2</td><td>Linux/Mac</td><td><span class="bd bd-g">Yes</span></td><td>Better</td></tr>
+          <tr><td>tar+xz</td><td>tar -cJf</td><td>.tar.xz</td><td>Linux/Mac</td><td><span class="bd bd-g">Yes</span></td><td>Best</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div style="padding:1.5rem 3rem;border-top:1px solid var(--border);font-family:'Fira Code',monospace;font-size:11px;color:var(--dim);text-align:center">
+  Linux Utility Commands — Complete Exam Notes · Practice & Reference
+</div>
+</main>
+
+<script>
+// Tab switching
+function doTab(btn,group,id){
+  const sec=btn.closest('section')||btn.parentElement.parentElement;
+  sec.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  sec.querySelectorAll('.tp').forEach(p=>p.classList.remove('on'));
+  const panel=sec.querySelector('#'+group+'-'+id);
+  if(panel)panel.classList.add('on');
+}
+
+// Scroll reveal
+const ro=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('vis')}),{threshold:.06});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+// Sidebar active
+const ids=['cal-sec','date-sec','pr-sec','who-sec','bc-sec','echo-sec','zip-sec','gzip-sec','archive-sec','summary-sec'];
+window.addEventListener('scroll',()=>{
+  let cur='';
+  ids.forEach(id=>{const el=document.getElementById(id);if(el&&window.scrollY>=el.offsetTop-160)cur=id});
+  const map={'cal-sec':'#cal-sec','date-sec':'#date-sec','pr-sec':'#pr-sec','who-sec':'#who-sec','bc-sec':'#bc-sec','echo-sec':'#echo-sec','zip-sec':'#zip-sec','gzip-sec':'#gzip-sec','archive-sec':'#archive-sec','summary-sec':'#summary-sec'};
+  document.querySelectorAll('.sb-a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===map[cur]));
+});
+
+// ZIP before visual
+const files=[
+  {name:'main.py',size:'12 KB',type:'PY',color:'#3b82f6'},
+  {name:'README.md',size:'4 KB',type:'MD',color:'#22c55e'},
+  {name:'utils.py',size:'8 KB',type:'PY',color:'#3b82f6'},
+  {name:'config.json',size:'2 KB',type:'JSON',color:'#f59e0b'},
+  {name:'data.csv',size:'45 KB',type:'CSV',color:'#a855f7'},
+];
+const bef=document.getElementById('zip-before');
+if(bef){
+  bef.innerHTML=files.map(f=>`
+    <div class="arc-file">
+      <span style="color:${f.color}">📄</span>
+      <span class="arc-name">${f.name}</span>
+      <span class="arc-size">${f.size}</span>
+      <span class="arc-type" style="background:${f.color}22;color:${f.color}">${f.type}</span>
+    </div>
+  `).join('');
+}
+
+// Size bars animation
+setTimeout(()=>{
+  const b1=document.getElementById('bar1');
+  const b2=document.getElementById('bar2');
+  const b3=document.getElementById('bar3');
+  if(b1)b1.style.width='40%';
+  if(b2)b2.style.width='36%';
+  if(b3)b3.style.width='34%';
+},600);
+</script>
+</body>
+</html>

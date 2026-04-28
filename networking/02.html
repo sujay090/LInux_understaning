@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Link Layer — Complete Exam Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0d0d0d; --paper:#faf9f6; --paper2:#f2f0eb; --paper3:#e8e4db;
+  --red:#c0392b; --blue:#1a4a8a; --green:#1a6b3c; --amber:#b8620a; --purple:#5b2c8a;
+  --cyan:#0e6b7a; --border:#c8c4bb; --muted:#6b675e;
+  --code-bg:#1a1917; --code-txt:#e8e4dc;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);line-height:1.7;font-size:15px}
+/* SIDEBAR */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:250px;background:var(--ink);overflow-y:auto;z-index:100;padding:0}
+.sb-brand{padding:1.5rem 1.25rem 1rem;border-bottom:1px solid rgba(255,255,255,.1)}
+.sb-brand .title{font-family:'Playfair Display',serif;font-size:16px;color:#fff;font-weight:900;line-height:1.2}
+.sb-brand .sub{font-family:'DM Mono',monospace;font-size:10px;color:rgba(255,255,255,.4);margin-top:3px;letter-spacing:.1em}
+.sb-section{padding:.75rem 1.25rem .25rem;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.25)}
+.sb-link{display:block;padding:6px 1.25rem;font-size:12px;color:rgba(255,255,255,.5);text-decoration:none;border-left:2px solid transparent;transition:all .12s;font-family:'DM Mono',monospace}
+.sb-link:hover{color:#fff;background:rgba(255,255,255,.05)}
+.sb-link.active{color:#f5c842;border-left-color:#f5c842;background:rgba(245,200,66,.06)}
+/* MAIN */
+.main{margin-left:250px}
+/* HERO */
+.hero{background:var(--ink);color:#fff;padding:4rem 3.5rem 3rem;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-60px;right:-60px;width:400px;height:400px;border:1px solid rgba(255,255,255,.04);border-radius:50%}
+.hero::after{content:'';position:absolute;top:20px;right:20px;width:250px;height:250px;border:1px solid rgba(255,255,255,.06);border-radius:50%}
+.hero-layer{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.15em;color:rgba(255,255,255,.4);margin-bottom:1rem}
+.hero h1{font-family:'Playfair Display',serif;font-size:3rem;font-weight:900;line-height:1.1;margin-bottom:.75rem}
+.hero h1 em{color:#f5c842;font-style:normal}
+.hero-desc{color:rgba(255,255,255,.55);max-width:520px;font-size:14px;font-weight:300}
+.hero-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:1.5rem}
+.htag{font-family:'DM Mono',monospace;font-size:10px;padding:3px 10px;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.5)}
+/* SECTIONS */
+.section{padding:3rem 3.5rem;border-bottom:1px solid var(--border)}
+.section:last-child{border-bottom:none}
+.sticky-top{position:sticky;top:0;z-index:40;background:var(--paper);border-bottom:2px solid var(--ink);padding:.6rem 3.5rem;display:flex;align-items:center;gap:12px}
+.sticky-top .snum{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)}
+.sticky-top .stitle{font-family:'Playfair Display',serif;font-size:18px;font-weight:700}
+.sec-num{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.1em;margin-bottom:.5rem}
+.sec-title{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;line-height:1.2;margin-bottom:.5rem}
+.sec-title em{color:var(--red);font-style:normal}
+.sec-desc{font-size:14px;color:var(--muted);max-width:620px;margin-bottom:2rem;font-weight:300;line-height:1.7}
+/* CALLOUTS */
+.box{border:1px solid;border-radius:4px;padding:.9rem 1.1rem;margin:1rem 0}
+.box-title{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem}
+.box-body{font-size:13px;line-height:1.65;color:var(--ink)}
+.box.blue{border-color:#1a4a8a;background:rgba(26,74,138,.06)}.box.blue .box-title{color:#1a4a8a}
+.box.green{border-color:#1a6b3c;background:rgba(26,107,60,.06)}.box.green .box-title{color:#1a6b3c}
+.box.red{border-color:#c0392b;background:rgba(192,57,43,.06)}.box.red .box-title{color:#c0392b}
+.box.amber{border-color:#b8620a;background:rgba(184,98,10,.06)}.box.amber .box-title{color:#b8620a}
+.box.purple{border-color:#5b2c8a;background:rgba(91,44,138,.06)}.box.purple .box-title{color:#5b2c8a}
+.box.cyan{border-color:#0e6b7a;background:rgba(14,107,122,.06)}.box.cyan .box-title{color:#0e6b7a}
+/* CARDS */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.25rem 0}
+.card{border:1px solid var(--border);padding:1.1rem 1.25rem;background:var(--paper2);transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--ink);transform:translateY(-2px)}
+.card-icon{font-size:1.4rem;margin-bottom:.5rem}
+.card-title{font-size:14px;font-weight:600;margin-bottom:.3rem}
+.card-desc{font-size:12px;color:var(--muted);line-height:1.55}
+/* TABLES */
+.tbl-wrap{overflow-x:auto;margin:1.25rem 0;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead{background:var(--ink);color:#fff}
+th{padding:9px 14px;text-align:left;font-family:'DM Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.04em}
+td{padding:9px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tbody tr:hover{background:var(--paper2)}
+/* CODE */
+.code{background:var(--code-bg);color:var(--code-txt);font-family:'DM Mono',monospace;font-size:12.5px;padding:1rem 1.25rem;border-radius:3px;overflow-x:auto;line-height:1.8;margin:.75rem 0}
+.ck{color:#f5c842}.cv{color:#81c995}.cc{color:#5f8fad;font-style:italic}.cm{color:#c792ea}
+/* ANIMATIONS */
+@keyframes slide-r{0%{transform:translateX(0)}100%{transform:translateX(100%)}}
+@keyframes pulse-dot{0%,100%{opacity:.4;transform:scale(1)}50%{opacity:1;transform:scale(1.3)}}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes flow-bit{0%{left:-40px}100%{left:100%}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes move-frame{0%{left:0}100%{left:calc(100% - 120px)}}
+@keyframes fill-bar{from{width:0}to{width:100%}}
+@keyframes ack-blink{0%,49%{background:#1a6b3c}50%,100%{background:#c0392b}}
+/* ANIM BOXES */
+.anim-wrap{background:var(--paper2);border:1px solid var(--border);padding:1.25rem;margin:1.25rem 0}
+.anim-title{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem;padding-bottom:.5rem;border-bottom:1px solid var(--border)}
+/* BADGES */
+.badge{display:inline-block;font-family:'DM Mono',monospace;font-size:10px;padding:2px 7px;font-weight:500;margin:0 2px}
+.b-red{background:rgba(192,57,43,.15);color:#c0392b}.b-green{background:rgba(26,107,60,.15);color:#1a6b3c}
+.b-blue{background:rgba(26,74,138,.15);color:#1a4a8a}.b-amber{background:rgba(184,98,10,.15);color:#b8620a}
+.b-purple{background:rgba(91,44,138,.15);color:#5b2c8a}.b-cyan{background:rgba(14,107,122,.15);color:#0e6b7a}
+/* TABS */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:1.25rem}
+.tab{padding:7px 16px;font-family:'DM Mono',monospace;font-size:11px;cursor:pointer;background:none;border:none;color:var(--muted);letter-spacing:.06em;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .12s}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--red);border-bottom-color:var(--red)}
+.tp{display:none}.tp.on{display:block}
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .55s,transform .55s}
+.reveal.vis{opacity:1;transform:none}
+/* GRID */
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin:1rem 0}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin:1rem 0}
+/* FORMULA */
+.formula{font-family:'DM Mono',monospace;font-size:13px;background:var(--paper3);border-left:3px solid var(--ink);padding:.6rem 1rem;margin:.75rem 0;display:inline-block}
+/* STEP */
+.steps{display:flex;flex-direction:column;gap:0;margin:1.25rem 0}
+.step-row{display:flex;gap:12px;padding:.75rem 0;border-bottom:1px solid var(--border)}
+.step-row:last-child{border-bottom:none}
+.step-n{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:11px;font-weight:600;font-family:'DM Mono',monospace;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.step-body{flex:1}
+.step-title{font-size:14px;font-weight:600;margin-bottom:2px}
+.step-desc{font-size:13px;color:var(--muted);line-height:1.55}
+/* Exam tip */
+.exam-tip{background:var(--ink);color:#f5c842;padding:.9rem 1.1rem;margin:1.25rem 0;border-radius:2px;font-size:13px;line-height:1.6}
+.exam-tip strong{font-family:'DM Mono',monospace;font-size:10px;display:block;letter-spacing:.1em;margin-bottom:.35rem;color:rgba(245,200,66,.7)}
+/* Scrollbar */
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--border)}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12)}
+@media(max-width:768px){.sidebar{display:none}.main{margin-left:0}.section,.hero{padding:1.5rem}.sticky-top{padding:.6rem 1.5rem}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sb-brand"><div class="title">Data Link Layer</div><div class="sub">Complete Exam Notes</div></div>
+  <div class="sb-section">Basics</div>
+  <a href="#issues" class="sb-link active">DLL Issues</a>
+  <div class="sb-section">Flow Control</div>
+  <a href="#stopwait" class="sb-link">Stop & Wait</a>
+  <a href="#sliding" class="sb-link">Sliding Window</a>
+  <div class="sb-section">Error Detection</div>
+  <a href="#parity" class="sb-link">Parity Check</a>
+  <a href="#crc" class="sb-link">CRC</a>
+  <a href="#checksum" class="sb-link">Checksum</a>
+  <div class="sb-section">Error Correction</div>
+  <a href="#hamming" class="sb-link">Hamming Code</a>
+  <div class="sb-section">Error Control</div>
+  <a href="#arq" class="sb-link">ARQ Protocols</a>
+  <div class="sb-section">Protocols</div>
+  <a href="#hdlc" class="sb-link">HDLC</a>
+  <a href="#aloha" class="sb-link">ALOHA / MAC</a>
+  <div class="sb-section">IEEE Standards</div>
+  <a href="#ieee" class="sb-link">802.3 / 802.4 / 802.5</a>
+</nav>
+
+<main class="main">
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-layer">OSI Model — Layer 2 / Data Link Layer</div>
+  <h1>Data Link<br><em>Layer</em> — Complete Notes</h1>
+  <p class="hero-desc">Flow control, error detection & correction, ARQ protocols, HDLC, ALOHA, and IEEE 802 LAN standards. Exam-ready with animations.</p>
+  <div class="hero-tags">
+    <span class="htag">Stop &amp; Wait</span><span class="htag">Sliding Window</span>
+    <span class="htag">CRC</span><span class="htag">Hamming Code</span>
+    <span class="htag">Go-Back-N</span><span class="htag">Selective Reject</span>
+    <span class="htag">HDLC</span><span class="htag">ALOHA</span>
+    <span class="htag">IEEE 802.3/4/5</span>
+  </div>
+</div>
+
+<!-- ===== 1. DLL ISSUES ===== -->
+<div class="sticky-top" id="issues-top"><span class="snum">01</span><span class="stitle">Data Link Layer Issues</span></div>
+<section class="section reveal" id="issues">
+  <div class="sec-num">01 / 09</div>
+  <h2 class="sec-title">Data Link Layer <em>Issues</em></h2>
+  <p class="sec-desc">The Data Link Layer (Layer 2) sits between the Physical layer (raw bits) and the Network layer (IP packets). Its job is to create a reliable link between two directly connected nodes.</p>
+
+  <div class="box blue">
+    <div class="box-title">Simple Analogy</div>
+    <div class="box-body">Think of the Physical Layer as a road. The Data Link Layer is the traffic rules — lane discipline, signals, no-collision rules — that make cars (data frames) flow correctly on that road.</div>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="card-icon">📦</div><div class="card-title">Framing</div><div class="card-desc">Breaking raw bits into manageable frames with start/end markers so receiver knows where each frame begins and ends.</div></div>
+    <div class="card"><div class="card-icon">⚠️</div><div class="card-title">Error Control</div><div class="card-desc">Detecting and correcting errors introduced by noisy physical medium during transmission.</div></div>
+    <div class="card"><div class="card-icon">🚦</div><div class="card-title">Flow Control</div><div class="card-desc">Preventing fast sender from overwhelming a slow receiver. Synchronizing speeds between sender and receiver.</div></div>
+    <div class="card"><div class="card-icon">🔀</div><div class="card-title">Multiple Access</div><div class="card-desc">Controlling who gets to transmit on a shared medium to avoid frame collisions.</div></div>
+    <div class="card"><div class="card-icon">🏷️</div><div class="card-title">Addressing</div><div class="card-desc">MAC addresses uniquely identify each device on the local network segment (48-bit hardware address).</div></div>
+    <div class="card"><div class="card-icon">🔗</div><div class="card-title">Link Management</div><div class="card-desc">Establishing, maintaining, and releasing data link connections between nodes.</div></div>
+  </div>
+
+  <!-- Frame structure -->
+  <div class="anim-wrap">
+    <div class="anim-title">Frame Structure — What a DLL Frame Looks Like</div>
+    <canvas id="frameCanvas" width="680" height="80" style="width:100%;max-width:680px"></canvas>
+    <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:.5rem;font-family:'DM Mono',monospace">Each field serves a specific purpose in reliable data delivery</div>
+  </div>
+
+  <div class="exam-tip"><strong>⭐ Exam Tip</strong>DLL provides node-to-node delivery (hop by hop). Network Layer provides end-to-end delivery. DLL uses MAC addresses; Network Layer uses IP addresses.</div>
+</section>
+
+<!-- ===== 2. STOP AND WAIT ===== -->
+<div class="sticky-top" id="stopwait-top"><span class="snum">02</span><span class="stitle">Stop &amp; Wait Flow Control</span></div>
+<section class="section reveal" id="stopwait">
+  <div class="sec-num">02 / 09</div>
+  <h2 class="sec-title">Flow Control: <em>Stop &amp; Wait</em></h2>
+  <p class="sec-desc">Simplest flow control protocol. Sender sends ONE frame, then stops and waits for an acknowledgement (ACK) before sending the next frame.</p>
+
+  <div class="g2">
+    <div class="box green">
+      <div class="box-title">How It Works</div>
+      <div class="box-body">
+        <div class="steps">
+          <div class="step-row"><div class="step-n">1</div><div class="step-body"><div class="step-title">Send Frame 0</div><div class="step-desc">Sender transmits frame and starts a timer.</div></div></div>
+          <div class="step-row"><div class="step-n">2</div><div class="step-body"><div class="step-title">Wait for ACK</div><div class="step-desc">Sender does nothing — just waits for receiver acknowledgement.</div></div></div>
+          <div class="step-row"><div class="step-n">3</div><div class="step-body"><div class="step-title">ACK Received</div><div class="step-desc">Sender stops timer. Sends next frame.</div></div></div>
+          <div class="step-row"><div class="step-n">4</div><div class="step-body"><div class="step-title">Timer Expires</div><div class="step-desc">If no ACK arrives in time → retransmit same frame (timeout = error).</div></div></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="box amber">
+        <div class="box-title">Efficiency Formula</div>
+        <div class="box-body">
+          <div class="formula">η = T<sub>t</sub> / (T<sub>t</sub> + 2T<sub>p</sub>)</div><br>
+          <div class="formula">η = 1 / (1 + 2a) &nbsp;&nbsp; where a = T<sub>p</sub>/T<sub>t</sub></div>
+          <div style="font-size:12px;margin-top:.5rem;color:var(--muted)">
+            T<sub>t</sub> = Transmission time &nbsp;|&nbsp; T<sub>p</sub> = Propagation delay<br>
+            a = T<sub>p</sub>/T<sub>t</sub> (bandwidth-delay product ratio)
+          </div>
+        </div>
+      </div>
+      <div class="box red" style="margin-top:.75rem">
+        <div class="box-title">Problem</div>
+        <div class="box-body">Sender is idle for 2×T<sub>p</sub> time waiting for ACK. When propagation delay is large (satellite links), efficiency drops to nearly 0%. <strong>Very inefficient!</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Animation -->
+  <div class="anim-wrap">
+    <div class="anim-title">Stop &amp; Wait — Live Animation</div>
+    <canvas id="swCanvas" width="640" height="220" style="width:100%;max-width:640px"></canvas>
+    <div style="display:flex;gap:12px;justify-content:center;margin-top:.75rem">
+      <button onclick="resetSW()" style="padding:5px 16px;background:var(--ink);color:#fff;border:none;cursor:pointer;font-family:'DM Mono',monospace;font-size:11px">▶ Restart</button>
+    </div>
+  </div>
+
+  <div class="exam-tip"><strong>⭐ Exam Tip</strong>Stop &amp; Wait efficiency = 1/(1+2a). If a=5 then efficiency = 1/11 ≈ 9%. Only 1 frame in transit at a time. Window size = 1. Sequence numbers needed = 2 (0 and 1 only).</div>
+</section>
+
+<!-- ===== 3. SLIDING WINDOW ===== -->
+<div class="sticky-top" id="sliding-top"><span class="snum">03</span><span class="stitle">Sliding Window Flow Control</span></div>
+<section class="section reveal" id="sliding">
+  <div class="sec-num">03 / 09</div>
+  <h2 class="sec-title">Flow Control: <em>Sliding Window</em></h2>
+  <p class="sec-desc">Instead of waiting for each ACK, sender can have multiple frames "in flight" simultaneously. A window defines how many unacknowledged frames can exist at once. Window slides forward as ACKs arrive.</p>
+
+  <div class="box blue">
+    <div class="box-title">Key Concepts</div>
+    <div class="box-body">
+      <strong>Window Size (W)</strong> = max unACKed frames in transit<br>
+      <strong>Sequence Numbers</strong> = 2<sup>n</sup> where n = bits in sequence number field<br>
+      <strong>Efficiency</strong>: η = W / (1+2a) when W &lt; (1+2a) &nbsp;|&nbsp; η = 1 when W ≥ (1+2a)
+    </div>
+  </div>
+
+  <!-- Sliding window animation -->
+  <div class="anim-wrap">
+    <div class="anim-title">Sliding Window — Window advances as ACKs arrive</div>
+    <canvas id="slidingCanvas" width="640" height="120" style="width:100%;max-width:640px"></canvas>
+    <div style="display:flex;gap:12px;justify-content:center;margin-top:.75rem">
+      <button onclick="stepSliding()" style="padding:5px 16px;background:var(--ink);color:#fff;border:none;cursor:pointer;font-family:'DM Mono',monospace;font-size:11px">▶ Next Step</button>
+      <button onclick="resetSliding()" style="padding:5px 16px;background:var(--paper3);color:var(--ink);border:1px solid var(--border);cursor:pointer;font-family:'DM Mono',monospace;font-size:11px">↺ Reset</button>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="box green">
+      <div class="box-title">Sender Window</div>
+      <div class="box-body">Sender maintains a list of frames it CAN send without waiting. As each ACK arrives, the window slides forward by one, allowing a new frame to enter the window.</div>
+    </div>
+    <div class="box amber">
+      <div class="box-title">Receiver Window</div>
+      <div class="box-body">Receiver maintains a buffer for out-of-order frames. Window size = 1 means receiver only accepts in-order frames (Go-Back-N). Larger window = accepts out-of-order (Selective Repeat).</div>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Protocol</th><th>Sender Window</th><th>Receiver Window</th><th>Seq. Numbers Needed</th><th>Max Efficiency</th></tr></thead>
+      <tbody>
+        <tr><td>Stop &amp; Wait</td><td>1</td><td>1</td><td>2</td><td>1/(1+2a)</td></tr>
+        <tr><td>Go-Back-N</td><td>2<sup>n</sup> − 1</td><td>1</td><td>2<sup>n</sup></td><td>(2<sup>n</sup>−1)/(1+2a)</td></tr>
+        <tr><td>Selective Repeat</td><td>2<sup>n−1</sup></td><td>2<sup>n−1</sup></td><td>2<sup>n</sup></td><td>2<sup>n−1</sup>/(1+2a)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== 4. PARITY ===== -->
+<div class="sticky-top" id="parity-top"><span class="snum">04</span><span class="stitle">Error Detection: Parity Check</span></div>
+<section class="section reveal" id="parity">
+  <div class="sec-num">04 / 09</div>
+  <h2 class="sec-title">Error Detection: <em>Parity Check</em></h2>
+  <p class="sec-desc">Simplest error detection method. An extra bit (parity bit) is added to make the total number of 1s either even (even parity) or odd (odd parity).</p>
+
+  <div class="g2">
+    <div>
+      <div class="box green"><div class="box-title">Even Parity</div><div class="box-body">Add a bit so total number of 1s is EVEN.<br><br>Data: <span class="badge b-blue">1 0 1 1 0 1 0</span> → Five 1s<br>Parity bit: <span class="badge b-red">1</span> (to make it 6 = even)<br>Transmitted: <span class="badge b-blue">1 0 1 1 0 1 0</span><span class="badge b-red">1</span></div></div>
+      <div class="box amber" style="margin-top:.75rem"><div class="box-title">Odd Parity</div><div class="box-body">Add a bit so total number of 1s is ODD.<br><br>Data: <span class="badge b-blue">1 0 1 1 0 1 0</span> → Five 1s (already odd)<br>Parity bit: <span class="badge b-green">0</span> (keep it 5 = odd)<br>Transmitted: <span class="badge b-blue">1 0 1 1 0 1 0</span><span class="badge b-green">0</span></div></div>
+    </div>
+    <div>
+      <div class="box blue"><div class="box-title">2D Parity (VRC + LRC)</div><div class="box-body">
+        Also called Longitudinal Redundancy Check + Vertical RC.<br><br>
+        Arrange data in a matrix. Add parity for each ROW (LRC) and each COLUMN (VRC). Can <strong>detect AND correct single-bit errors</strong>!
+      </div></div>
+      <div class="box red" style="margin-top:.75rem"><div class="box-title">Limitation</div><div class="box-body">Simple parity <strong>cannot detect even-number of bit errors</strong>. If 2 bits flip, the parity count stays the same → error goes undetected!</div></div>
+    </div>
+  </div>
+
+  <!-- 2D Parity visualization -->
+  <div class="anim-wrap">
+    <div class="anim-title">2D Parity — Error Detection &amp; Correction Grid</div>
+    <canvas id="parityCanvas" width="480" height="200" style="width:100%;max-width:480px;display:block;margin:0 auto"></canvas>
+  </div>
+
+  <div class="exam-tip"><strong>⭐ Exam Tip</strong>Simple parity detects ODD number of errors only. 2D parity can detect and correct single bit errors. Parity overhead = 1 bit per codeword (very small overhead).</div>
+</section>
+
+<!-- ===== 5. CRC ===== -->
+<div class="sticky-top" id="crc-top"><span class="snum">05</span><span class="stitle">Error Detection: CRC</span></div>
+<section class="section reveal" id="crc">
+  <div class="sec-num">05 / 09</div>
+  <h2 class="sec-title">Error Detection: <em>CRC</em></h2>
+  <p class="sec-desc">Cyclic Redundancy Check — most powerful and widely used error detection technique. Uses polynomial division. The remainder of division becomes the CRC (appended to data).</p>
+
+  <div class="box blue"><div class="box-title">Core Idea</div><div class="box-body">Treat the data as a polynomial. Divide it by a generator polynomial using modulo-2 arithmetic (XOR, no carries). The remainder = CRC checksum. Receiver performs same division — if remainder is 0, no error.</div></div>
+
+  <div class="tabs">
+    <button class="tab on" onclick="doTab(this,'crc','algo')">Algorithm</button>
+    <button class="tab" onclick="doTab(this,'crc','example')">Worked Example</button>
+    <button class="tab" onclick="doTab(this,'crc','properties')">Properties</button>
+  </div>
+
+  <div class="tp on" id="crc-algo">
+    <div class="steps">
+      <div class="step-row"><div class="step-n">1</div><div class="step-body"><div class="step-title">Append zeros</div><div class="step-desc">Append (n-1) zeros to the data, where n = number of bits in the generator polynomial (divisor).</div></div></div>
+      <div class="step-row"><div class="step-n">2</div><div class="step-body"><div class="step-title">XOR Division</div><div class="step-desc">Perform binary division of (data + zeros) by generator using XOR operations (modulo-2 division). No borrows, no carries — just XOR.</div></div></div>
+      <div class="step-row"><div class="step-n">3</div><div class="step-body"><div class="step-title">Get Remainder</div><div class="step-desc">The final remainder from division is the CRC. It has exactly (n-1) bits.</div></div></div>
+      <div class="step-row"><div class="step-n">4</div><div class="step-body"><div class="step-title">Transmit</div><div class="step-desc">Append the CRC remainder to the original data. Send: Data + CRC.</div></div></div>
+      <div class="step-row"><div class="step-n">5</div><div class="step-body"><div class="step-title">Receiver Checks</div><div class="step-desc">Receiver divides received (Data + CRC) by same generator. If remainder = 0 → No error. If remainder ≠ 0 → Error detected!</div></div></div>
+    </div>
+  </div>
+
+  <div class="tp" id="crc-example">
+    <div class="box amber"><div class="box-title">Worked Example</div><div class="box-body">
+      Data: <strong>1101011011</strong> &nbsp; Generator: <strong>10011</strong> (= x⁴+x+1)
+    </div></div>
+    <div class="code">
+<span class="cc"># Step 1: Append 4 zeros (generator has 5 bits, so n-1=4)</span>
+Data + zeros = <span class="ck">11010110110000</span>
+Generator =    <span class="cv">10011</span>
+
+<span class="cc"># Step 2: Modulo-2 Division (XOR at each step)</span>
+11010110110000
+<span class="cv">10011</span>
+─────────────
+ 1001110110000
+ <span class="cv">10011</span>
+ ────────────
+  0000 01110000   <span class="cc">← prefix zeros, shift to next 1</span>
+       <span class="cv">10011</span>
+       ─────
+       01101 000
+        <span class="cv">10011</span>
+        ─────
+        01110 00
+         <span class="cv">10011</span>
+         ─────
+         01101
+          <span class="cv">10011</span>
+          ─────
+          01110  ← <span class="cm">This is the remainder!</span>
+
+<span class="cc"># Remainder = 1110 (4 bits = n-1 ✓)</span>
+<span class="cc"># Transmitted = Data + CRC = 1101011011 + 1110 = 11010110111110</span>
+    </div>
+    <div class="box green"><div class="box-title">Verification at Receiver</div><div class="box-body">Receiver divides <strong>11010110111110</strong> by <strong>10011</strong>. Remainder = <strong>0000</strong> → No error!</div></div>
+  </div>
+
+  <div class="tp" id="crc-properties">
+    <div class="cards">
+      <div class="card"><div class="card-icon">✅</div><div class="card-title">Single-bit errors</div><div class="card-desc">Always detected if generator has at least 2 terms (x⁰ and xⁿ both present).</div></div>
+      <div class="card"><div class="card-icon">✅</div><div class="card-title">Odd number of errors</div><div class="card-desc">Detected if generator contains (x+1) as a factor.</div></div>
+      <div class="card"><div class="card-icon">✅</div><div class="card-title">Burst errors</div><div class="card-desc">All burst errors of length ≤ n-1 detected (n = degree of generator).</div></div>
+      <div class="card"><div class="card-icon">⚡</div><div class="card-title">Standard generators</div><div class="card-desc">CRC-8 (ATM), CRC-16 (HDLC), CRC-32 (Ethernet, ZIP, PNG).</div></div>
+    </div>
+  </div>
+
+  <div class="exam-tip"><strong>⭐ Exam Tip</strong>CRC uses MOD-2 arithmetic (XOR — no carry/borrow). Append (n-1) zeros where n = bits in generator. Remainder = CRC bits. If final remainder at receiver = 0, data is error-free.</div>
+</section>
+
+<!-- ===== 6. CHECKSUM ===== -->
+<div class="sticky-top" id="checksum-top"><span class="snum">06</span><span class="stitle">Error Detection: Checksum</span></div>
+<section class="section reveal" id="checksum">
+  <div class="sec-num">06 / 09</div>
+  <h2 class="sec-title">Error Detection: <em>Checksum</em></h2>
+  <p class="sec-desc">Used in TCP/IP. Add all data words together, take the 1's complement of the sum. That complement is the checksum. Receiver adds all words including checksum — result should be all 1s.</p>
+
+  <div class="g2">
+    <div>
+      <div class="box blue"><div class="box-title">Sender Steps</div><div class="box-body">
+        <div class="steps">
+          <div class="step-row"><div class="step-n">1</div><div class="step-body"><div class="step-title">Divide into 16-bit words</div><div class="step-desc">Split data into 16-bit segments.</div></div></div>
+          <div class="step-row"><div class="step-n">2</div><div class="step-body"><div class="step-title">Add all words</div><div class="step-desc">Sum all segments using 1's complement addition (wrap carry around).</div></div></div>
+          <div class="step-row"><div class="step-n">3</div><div class="step-body"><div class="step-title">Complement the sum</div><div class="step-desc">Flip all bits (0→1, 1→0) → this is the CHECKSUM.</div></div></div>
+          <div class="step-row"><div class="step-n">4</div><div class="step-body"><div class="step-title">Append and Send</div><div class="step-desc">Send data + checksum together.</div></div></div>
+        </div>
+      </div></div>
+      <div class="box green" style="margin-top:.75rem"><div class="box-title">Receiver Steps</div><div class="box-body">Add all received words (including checksum). If sum = all 1s (0xFFFF) → No error. If any bit is 0 → Error detected!</div></div>
+    </div>
+    <div>
+      <div class="box amber"><div class="box-title">Worked Example</div><div class="box-body">
+        <div class="code" style="font-size:11.5px;padding:.75rem">
+Word 1:  <span class="ck">1001100110010110</span>
+Word 2:  <span class="ck">0110011001101001</span>
+         ────────────────
+Sum:     <span class="cv">1111111111111111</span>
+<span class="cc"># No overflow here. Sum = 1111...1</span>
+Checksum: <span class="cm">0000000000000000</span>
+<span class="cc"># (1's complement of all-1s = all-0s)</span>
+
+<span class="cc"># Receiver adds all 3:</span>
+1001100110010110
++ 0110011001101001
++ 0000000000000000
+= <span class="cv">1111111111111111</span> ✓ No error!
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Overhead</th><th>Detection Capability</th><th>Used In</th></tr></thead>
+      <tbody>
+        <tr><td>Parity</td><td>1 bit</td><td>Single bit errors only</td><td>Simple hardware links</td></tr>
+        <tr><td>Checksum</td><td>16 bits</td><td>Most errors (not reordering)</td><td>TCP, UDP, IP headers</td></tr>
+        <tr><td>CRC</td><td>n-1 bits</td><td>Burst errors, single bit</td><td>Ethernet, HDLC, WiFi</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== 7. HAMMING CODE ===== -->
+<div class="sticky-top" id="hamming-top"><span class="snum">07</span><span class="stitle">Error Correction: Hamming Code</span></div>
+<section class="section reveal" id="hamming">
+  <div class="sec-num">07 / 09</div>
+  <h2 class="sec-title">Error Correction: <em>Hamming Code</em></h2>
+  <p class="sec-desc">Invented by Richard Hamming (1950). Can DETECT and CORRECT single-bit errors, and DETECT (not correct) double-bit errors. Uses redundant parity bits placed at power-of-2 positions.</p>
+
+  <div class="box blue"><div class="box-title">Key Formula</div><div class="box-body">
+    To transmit <strong>m data bits</strong>, we need <strong>r redundant (parity) bits</strong> such that:<br>
+    <div class="formula">2<sup>r</sup> ≥ m + r + 1</div>
+    Example: m=4 data bits → 2<sup>r</sup> ≥ 4+r+1 → r=3 works (2³=8 ≥ 8 ✓)<br>Total codeword = m + r = 4 + 3 = 7 bits
+  </div></div>
+
+  <div class="tabs">
+    <button class="tab on" onclick="doTab(this,'hamming','encode')">Encoding Steps</button>
+    <button class="tab" onclick="doTab(this,'hamming','example')">Full Example</button>
+    <button class="tab" onclick="doTab(this,'hamming','correct')">Error Correction</button>
+  </div>
+
+  <div class="tp on" id="hamming-encode">
+    <div class="steps">
+      <div class="step-row"><div class="step-n">1</div><div class="step-body"><div class="step-title">Find r (number of parity bits)</div><div class="step-desc">Use: 2<sup>r</sup> ≥ m+r+1. Try r=1,2,3... until condition is satisfied.</div></div></div>
+      <div class="step-row"><div class="step-n">2</div><div class="step-body"><div class="step-title">Place parity bits at positions 2⁰, 2¹, 2², ... (1, 2, 4, 8...)</div><div class="step-desc">P1 at position 1, P2 at position 2, P4 at position 4, P8 at position 8... Data bits fill remaining positions.</div></div></div>
+      <div class="step-row"><div class="step-n">3</div><div class="step-body"><div class="step-title">Calculate each parity bit</div><div class="step-desc">P1 covers positions: 1,3,5,7,9,11... (where bit 1 of position number = 1)<br>P2 covers positions: 2,3,6,7,10,11... (where bit 2 of position number = 1)<br>P4 covers positions: 4,5,6,7,12,13... (where bit 3 of position number = 1)</div></div></div>
+      <div class="step-row"><div class="step-n">4</div><div class="step-body"><div class="step-title">Set parity bit value</div><div class="step-desc">For EVEN parity: parity bit = XOR of all data bits it covers. For ODD parity: complement of that XOR.</div></div></div>
+    </div>
+  </div>
+
+  <div class="tp" id="hamming-example">
+    <div class="box amber"><div class="box-title">Example: Encode data 1011</div><div class="box-body">m=4, r=3, Total bits=7. Positions: P1=1, P2=2, D1=3, P4=4, D2=5, D3=6, D4=7</div></div>
+    <div class="code">
+<span class="cc"># Data bits: 1 0 1 1 (m1=1, m2=0, m3=1, m4=1)</span>
+
+Position:  1  2  3  4  5  6  7
+           P1 P2 m1 P4 m2 m3 m4
+           P1 P2  1 P4  0  1  1
+
+<span class="cc"># Calculate P1 (covers positions 1,3,5,7):</span>
+P1 = m1 XOR m2 XOR m4 = 1 XOR 0 XOR 1 = <span class="ck">0</span>
+
+<span class="cc"># Calculate P2 (covers positions 2,3,6,7):</span>
+P2 = m1 XOR m3 XOR m4 = 1 XOR 1 XOR 1 = <span class="ck">1</span>
+
+<span class="cc"># Calculate P4 (covers positions 4,5,6,7):</span>
+P4 = m2 XOR m3 XOR m4 = 0 XOR 1 XOR 1 = <span class="ck">0</span>
+
+Position:  1  2  3  4  5  6  7
+Codeword: <span class="cv"> 0  1  1  0  0  1  1</span>
+<span class="cc">#          P1 P2 D1 P4 D2 D3 D4</span>
+    </div>
+  </div>
+
+  <div class="tp" id="hamming-correct">
+    <div class="box green"><div class="box-title">Error Detection &amp; Correction at Receiver</div><div class="box-body">Receiver recalculates all parity bits. The binary number formed by (P4,P2,P1) of the syndrome gives the ERROR POSITION.</div></div>
+    <div class="code">
+<span class="cc"># Received codeword: 0 1 1 0 0 1 1 (no error case)</span>
+<span class="cc"># Receiver recalculates:</span>
+S1 (P1 check) = P1 XOR D1 XOR D2 XOR D4 = 0 XOR 1 XOR 0 XOR 1 = 0
+S2 (P2 check) = P2 XOR D1 XOR D3 XOR D4 = 1 XOR 1 XOR 1 XOR 1 = 0
+S4 (P4 check) = P4 XOR D2 XOR D3 XOR D4 = 0 XOR 0 XOR 1 XOR 1 = 0
+
+Syndrome = <span class="cv">S4 S2 S1 = 000</span> → No error! ✓
+
+<span class="cc"># If bit 5 is flipped: Received = 0 1 1 0 1 1 1</span>
+S1 = 0 XOR 1 XOR 1 XOR 1 = 1  ← S1=1
+S2 = 1 XOR 1 XOR 1 XOR 1 = 0  ← S2=0
+S4 = 0 XOR 1 XOR 1 XOR 1 = 1  ← S4=1
+
+Syndrome = <span class="cm">S4 S2 S1 = 101 = 5</span> → Error at position 5! → Flip bit 5 to correct!
+    </div>
+    <div class="exam-tip"><strong>⭐ Exam Tip</strong>Syndrome = 0 → No error. Syndrome ≠ 0 → Syndrome value gives exact error position. Flip that bit to correct. Hamming code corrects single-bit, detects double-bit errors.</div>
+  </div>
+
+  <!-- Visual positions -->
+  <div class="anim-wrap">
+    <div class="anim-title">Hamming Code — Position Coverage Visualization</div>
+    <canvas id="hammingCanvas" width="640" height="180" style="width:100%;max-width:640px"></canvas>
+  </div>
+</section>
+
+<!-- ===== 8. ARQ ===== -->
+<div class="sticky-top" id="arq-top"><span class="snum">08</span><span class="stitle">Error Control: ARQ Protocols</span></div>
+<section class="section reveal" id="arq">
+  <div class="sec-num">08 / 09</div>
+  <h2 class="sec-title">Error Control: <em>ARQ Protocols</em></h2>
+  <p class="sec-desc">Automatic Repeat reQuest (ARQ) = error control using retransmission. Combines error detection + acknowledgements + timeouts + retransmission to ensure reliable delivery.</p>
+
+  <div class="tabs">
+    <button class="tab on" onclick="doTab(this,'arq','sw')">Stop &amp; Wait ARQ</button>
+    <button class="tab" onclick="doTab(this,'arq','gbn')">Go-Back-N ARQ</button>
+    <button class="tab" onclick="doTab(this,'arq','sr')">Selective Reject ARQ</button>
+    <button class="tab" onclick="doTab(this,'arq','compare')">Comparison</button>
+  </div>
+
+  <!-- STOP WAIT ARQ -->
+  <div class="tp on" id="arq-sw">
+    <div class="g2">
+      <div class="box blue"><div class="box-title">Stop &amp; Wait ARQ</div><div class="box-body">
+        Sender sends ONE frame and waits for ACK or NAK.<br><br>
+        <strong>ACK received</strong> → Send next frame<br>
+        <strong>NAK received</strong> → Retransmit current frame<br>
+        <strong>Timer expires</strong> → Assume lost → Retransmit<br><br>
+        <strong>Sequence numbers:</strong> Only 0 and 1 (alternating)<br>
+        <strong>Issue:</strong> If ACK is lost → sender retransmits → receiver gets duplicate!<br>
+        <strong>Solution:</strong> Alternate seq numbers 0,1,0,1 so receiver knows if it's a new frame or duplicate.
+      </div></div>
+      <div>
+        <div class="box red"><div class="box-title">Problems</div><div class="box-body">
+          1. <strong>Lost frame:</strong> Timer expires → retransmit<br>
+          2. <strong>Lost ACK:</strong> Timer expires → retransmit same frame → receiver discards duplicate (same seq no.)<br>
+          3. <strong>Delayed ACK:</strong> Timer expires → retransmit → receiver gets 2 copies → discards 2nd
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GO BACK N -->
+  <div class="tp" id="arq-gbn">
+    <div class="box green"><div class="box-title">Go-Back-N ARQ</div><div class="box-body">
+      Sender can have up to W frames outstanding. If frame i is lost/corrupted:<br>
+      → Receiver discards frame i AND all subsequent frames (i+1, i+2...)<br>
+      → Sender must go back and retransmit frame i AND ALL frames after it<br><br>
+      <strong>Window size:</strong> W = 2<sup>n</sup>-1 (where n = seq. bits)<br>
+      <strong>Receiver window:</strong> 1 (only accepts in-order frames)
+    </div></div>
+    <div class="anim-wrap">
+      <div class="anim-title">Go-Back-N — Frame 2 is lost, frames 2,3,4,5 all retransmitted</div>
+      <canvas id="gbnCanvas" width="640" height="220" style="width:100%;max-width:640px"></canvas>
+    </div>
+    <div class="box amber"><div class="box-title">Why W = 2ⁿ - 1 and not 2ⁿ?</div><div class="box-body">If window = 2ⁿ: After full window sent and all ACKs lost, sender retransmits from 0. Receiver expects a NEW frame 0 but gets a RETRANSMISSION. Can't distinguish! Limiting to 2ⁿ-1 avoids this ambiguity.</div></div>
+    <div class="exam-tip"><strong>⭐ Exam Tip</strong>GBN: If error in frame N, retransmit N, N+1, N+2... up to window end. Receiver window = 1. Wasted bandwidth when error rate is high. Throughput = W/(1+2a) when W &lt; 1+2a.</div>
+  </div>
+
+  <!-- SELECTIVE REJECT -->
+  <div class="tp" id="arq-sr">
+    <div class="box purple"><div class="box-title">Selective Reject (Selective Repeat) ARQ</div><div class="box-body">
+      Only the specific errored/lost frame is retransmitted. Out-of-order frames are BUFFERED (not discarded) at receiver.<br><br>
+      <strong>Window size:</strong> W = 2<sup>n-1</sup><br>
+      <strong>Receiver window:</strong> 2<sup>n-1</sup> (can buffer out-of-order frames)<br><br>
+      More efficient than GBN. But requires larger receiver buffer.
+    </div></div>
+    <div class="anim-wrap">
+      <div class="anim-title">Selective Repeat — Only frame 2 retransmitted; frames 3,4,5 buffered</div>
+      <canvas id="srCanvas" width="640" height="220" style="width:100%;max-width:640px"></canvas>
+    </div>
+    <div class="box red"><div class="box-title">Why W = 2ⁿ⁻¹ for Selective Repeat?</div><div class="box-body">SR window must be ≤ half the sequence number space. Otherwise during retransmission, old and new frames could have the same sequence number, causing confusion at the receiver which has a large buffer.</div></div>
+  </div>
+
+  <!-- COMPARISON -->
+  <div class="tp" id="arq-compare">
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Feature</th><th>Stop &amp; Wait ARQ</th><th>Go-Back-N ARQ</th><th>Selective Repeat ARQ</th></tr></thead>
+        <tbody>
+          <tr><td>Sender Window</td><td>1</td><td>2ⁿ−1</td><td>2ⁿ⁻¹</td></tr>
+          <tr><td>Receiver Window</td><td>1</td><td>1</td><td>2ⁿ⁻¹</td></tr>
+          <tr><td>On error</td><td>Retransmit 1 frame</td><td>Retransmit N frames</td><td>Retransmit 1 frame</td></tr>
+          <tr><td>Receiver buffer</td><td>None needed</td><td>None needed</td><td>Large buffer needed</td></tr>
+          <tr><td>Complexity</td><td>Simple</td><td>Moderate</td><td>Complex</td></tr>
+          <tr><td>Efficiency</td><td>Low</td><td>Medium</td><td>Highest</td></tr>
+          <tr><td>Bandwidth used</td><td>Worst</td><td>Medium (retransmits many)</td><td>Best (retransmits few)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="exam-tip"><strong>⭐ Exam Tip</strong>GBN: only good frames after error are wasted. SR: only the bad frame is retransmitted. SR is more efficient but needs more memory (buffer). GBN receiver window = 1. SR receiver window = sender window = 2ⁿ⁻¹.</div>
+  </div>
+</section>
+
+<!-- ===== 9. HDLC ===== -->
+<div class="sticky-top" id="hdlc-top"><span class="snum">09</span><span class="stitle">HDLC Protocol</span></div>
+<section class="section reveal" id="hdlc">
+  <div class="sec-num">09 / 09</div>
+  <h2 class="sec-title">HDLC — <em>High-Level Data Link Control</em></h2>
+  <p class="sec-desc">Bit-oriented protocol for data link layer communication. Used in WAN links, X.25, Frame Relay. Provides sliding window, error detection via CRC, and three types of frames.</p>
+
+  <div class="g2">
+    <div class="box blue"><div class="box-title">HDLC Frame Structure</div><div class="box-body">
+      <div class="anim-wrap" style="margin:0;padding:.75rem">
+        <canvas id="hdlcCanvas" width="420" height="70" style="width:100%;max-width:420px"></canvas>
+      </div>
+      <small style="color:var(--muted);font-family:'DM Mono',monospace;font-size:11px">
+        Flag=01111110 | Addr=8bits | Ctrl=8/16bits | Data=variable | FCS=16/32bits | Flag=01111110
+      </small>
+    </div></div>
+    <div class="box green"><div class="box-title">Three Frame Types</div><div class="box-body">
+      <span class="badge b-blue">I-frames</span> <strong>Information frames</strong><br>
+      Carry user data. Also carry ACK in N(R) field (piggybacking).<br><br>
+      <span class="badge b-amber">S-frames</span> <strong>Supervisory frames</strong><br>
+      Flow &amp; error control: RR (Receive Ready), RNR, REJ, SREJ<br><br>
+      <span class="badge b-red">U-frames</span> <strong>Unnumbered frames</strong><br>
+      Link setup/teardown commands: SABM, UA, DISC, DM
+    </div></div>
+  </div>
+
+  <div class="g2">
+    <div class="box amber"><div class="box-title">HDLC Modes</div><div class="box-body">
+      <strong>NRM — Normal Response Mode:</strong> Primary device controls link. Secondaries only respond. Point-to-multipoint.<br><br>
+      <strong>ABM — Asynchronous Balanced Mode:</strong> Both stations = combined (can initiate/respond). Used in X.25, most WAN links.<br><br>
+      <strong>ARM — Asynchronous Response Mode:</strong> Secondary can initiate transmission without permission.
+    </div></div>
+    <div class="box cyan"><div class="box-title">Bit Stuffing</div><div class="box-body">
+      HDLC uses 01111110 as frame delimiter flag. Problem: what if data contains 01111110?<br><br>
+      <strong>Solution — Bit Stuffing:</strong> After every 5 consecutive 1s in data, sender inserts a 0. Receiver removes the stuffed 0 after every five 1s.<br><br>
+      Example: Data <code>0111110</code> → Transmitted <code>01111<span style="color:var(--red)">0</span>10</code>
+    </div></div>
+  </div>
+
+  <div class="exam-tip"><strong>⭐ Exam Tip</strong>HDLC uses bit stuffing to handle flag pattern in data. Three frames: I (data), S (control), U (management). Uses CRC-16 or CRC-32 for error detection. ABM is the most common mode (used in X.25).</div>
+</section>
+
+<!-- ===== 10. ALOHA / MAC ===== -->
+<div class="sticky-top" id="aloha-top"><span class="snum">10</span><span class="stitle">Multiple Access Protocols</span></div>
+<section class="section reveal" id="aloha">
+  <div class="sec-num">10 / 09</div>
+  <h2 class="sec-title">Multiple Access: <em>ALOHA &amp; MAC</em></h2>
+  <p class="sec-desc">When multiple devices share a single communication channel, we need rules for who transmits when. These protocols control access to prevent or handle collisions.</p>
+
+  <div class="tabs">
+    <button class="tab on" onclick="doTab(this,'mac','aloha')">ALOHA</button>
+    <button class="tab" onclick="doTab(this,'mac','csma')">CSMA</button>
+    <button class="tab" onclick="doTab(this,'mac','collision')">Collision-Free</button>
+  </div>
+
+  <!-- ALOHA -->
+  <div class="tp on" id="mac-aloha">
+    <div class="g2">
+      <div class="box blue"><div class="box-title">Pure ALOHA</div><div class="box-body">
+        <strong>Rule:</strong> Transmit whenever you have data. If collision (no ACK in time) → wait random time → retransmit.<br><br>
+        <div class="formula">Throughput S = G·e<sup>−2G</sup></div>
+        <strong>Maximum throughput:</strong> 18.4% (at G=0.5)<br><br>
+        Very simple, very inefficient. Any frame can collide with any other. Vulnerable period = 2×T<sub>t</sub>.
+      </div></div>
+      <div class="box green"><div class="box-title">Slotted ALOHA</div><div class="box-body">
+        <strong>Rule:</strong> Time is divided into slots = one frame time. Stations can ONLY transmit at the START of a slot.<br><br>
+        <div class="formula">Throughput S = G·e<sup>−G</sup></div>
+        <strong>Maximum throughput:</strong> 36.8% (at G=1)<br><br>
+        Exactly TWICE as efficient as Pure ALOHA! Vulnerable period = T<sub>t</sub> (halved). Requires clock synchronization.
+      </div></div>
+    </div>
+    <!-- ALOHA Animation -->
+    <div class="anim-wrap">
+      <div class="anim-title">Pure ALOHA vs Slotted ALOHA — Transmission Timeline</div>
+      <canvas id="alohaCanvas" width="640" height="200" style="width:100%;max-width:640px"></canvas>
+    </div>
+    <div class="exam-tip"><strong>⭐ Exam Tip</strong>Pure ALOHA: max 18.4% efficiency. Slotted ALOHA: max 36.8% efficiency (exactly 2×). Formula: Pure = Ge⁻²ᴳ, Slotted = Ge⁻ᴳ. Vulnerable period: Pure=2T, Slotted=T.</div>
+  </div>
+
+  <!-- CSMA -->
+  <div class="tp" id="mac-csma">
+    <div class="box blue"><div class="box-title">CSMA — Carrier Sense Multiple Access</div><div class="box-body">
+      Before transmitting, listen to the channel. If idle → transmit. If busy → use a specific strategy. Reduces (but doesn't eliminate) collisions.
+    </div></div>
+    <div class="cards">
+      <div class="card"><div class="card-icon">1️⃣</div><div class="card-title">1-persistent CSMA</div><div class="card-desc">If channel idle → transmit immediately (probability 1). If busy → keep sensing until idle, then transmit. HIGH collision risk when multiple stations waiting.</div></div>
+      <div class="card"><div class="card-icon">🎲</div><div class="card-title">p-persistent CSMA</div><div class="card-desc">If channel idle → transmit with probability p. With probability (1-p) → wait one slot. Reduces collisions. Used in slotted channels.</div></div>
+      <div class="card"><div class="card-icon">⏸️</div><div class="card-title">Non-persistent CSMA</div><div class="card-desc">If channel busy → wait RANDOM time, then sense again (don't keep sensing). Less aggressive, better channel utilization.</div></div>
+      <div class="card"><div class="card-icon">⚡</div><div class="card-title">CSMA/CD</div><div class="card-desc">With Collision Detection. While transmitting, listen. If collision detected → stop immediately → send jam signal → backoff. Used in Ethernet (IEEE 802.3).</div></div>
+      <div class="card"><div class="card-icon">🚫</div><div class="card-title">CSMA/CA</div><div class="card-desc">With Collision Avoidance. Can't detect collision (wireless). Use RTS/CTS handshake to AVOID collision before transmitting. Used in WiFi (IEEE 802.11).</div></div>
+    </div>
+    <div class="box amber"><div class="box-title">Binary Exponential Backoff (CSMA/CD)</div><div class="box-body">
+      After collision, wait random number of slot times.<br>
+      After 1st collision: wait 0 or 1 slot (range 0 to 2¹-1)<br>
+      After 2nd collision: wait 0,1,2, or 3 slots (range 0 to 2²-1)<br>
+      After kth collision: range 0 to 2<sup>k</sup>-1 (max k=10)<br>
+      After 16 attempts: report failure.
+    </div></div>
+  </div>
+
+  <!-- COLLISION FREE -->
+  <div class="tp" id="mac-collision">
+    <div class="box purple"><div class="box-title">Collision-Free Protocols</div><div class="box-body">These protocols guarantee that collisions NEVER happen. Used when zero-collision is required (real-time systems).</div></div>
+    <div class="g2">
+      <div>
+        <div class="box blue"><div class="box-title">Bitmap Protocol (Basic Bit-Map)</div><div class="box-body">
+          Before transmission round, each station announces if it has data (sets its bit in a reservation bitmap). Stations transmit in order of their bit being set. No collisions possible.<br><br>
+          Overhead: N bits per frame for N stations. Works well under heavy load. Inefficient when load is light.
+        </div></div>
+      </div>
+      <div>
+        <div class="box green"><div class="box-title">Token Passing</div><div class="box-body">
+          A special frame called a "token" circulates around a ring (or logical ring). Only the station holding the token may transmit. After transmitting, pass the token to the next station.<br><br>
+          <strong>Used in:</strong> IEEE 802.4 (Token Bus) and IEEE 802.5 (Token Ring).<br>
+          <strong>Advantage:</strong> Guaranteed access time (deterministic). Zero collisions.<br>
+          <strong>Problem:</strong> Token loss/corruption needs recovery protocol.
+        </div></div>
+      </div>
+    </div>
+    <div class="box amber"><div class="box-title">Binary Countdown</div><div class="box-body">
+      Stations send their address bits simultaneously when they want to transmit (MSB first). If a 1 is sent and a 0 is seen on the wire, that station drops out. Station with highest address wins! No collision, highest address always wins. Biased but collision-free.
+    </div></div>
+  </div>
+</section>
+
+<!-- ===== 11. IEEE STANDARDS ===== -->
+<div class="sticky-top" id="ieee-top"><span class="snum">11</span><span class="stitle">IEEE 802 LAN Standards</span></div>
+<section class="section reveal" id="ieee">
+  <div class="sec-num">11 / 09</div>
+  <h2 class="sec-title">IEEE 802 <em>LAN Standards</em></h2>
+  <p class="sec-desc">The IEEE 802 committee defined standards for LAN technologies. The three most important for exams: 802.3 (Ethernet), 802.4 (Token Bus), 802.5 (Token Ring).</p>
+
+  <!-- Architecture -->
+  <div class="anim-wrap">
+    <div class="anim-title">IEEE 802 Reference Model — Relationship to OSI</div>
+    <canvas id="ieeeCanvas" width="640" height="140" style="width:100%;max-width:640px"></canvas>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" onclick="doTab(this,'ieee','8023')">IEEE 802.3 (Ethernet)</button>
+    <button class="tab" onclick="doTab(this,'ieee','8024')">IEEE 802.4 (Token Bus)</button>
+    <button class="tab" onclick="doTab(this,'ieee','8025')">IEEE 802.5 (Token Ring)</button>
+  </div>
+
+  <!-- 802.3 -->
+  <div class="tp on" id="ieee-8023">
+    <div class="box blue"><div class="box-title">IEEE 802.3 — Ethernet (CSMA/CD)</div><div class="box-body">The most widely used LAN standard in the world. Uses bus topology (originally) with CSMA/CD access method.</div></div>
+    <div class="g2">
+      <div>
+        <div class="box green"><div class="box-title">Frame Format</div><div class="box-body">
+          <div class="anim-wrap" style="margin:0;padding:.75rem">
+            <canvas id="etherCanvas" width="420" height="75" style="width:100%;max-width:420px"></canvas>
+          </div>
+          Preamble(7B) + SFD(1B) + Dest MAC(6B) + Src MAC(6B) + Type/Len(2B) + Data(46-1500B) + FCS(4B)
+        </div></div>
+        <div class="box amber" style="margin-top:.75rem"><div class="box-title">Key Parameters</div><div class="box-body">
+          <div class="tbl-wrap" style="margin:0">
+            <table>
+              <thead><tr><th>Standard</th><th>Speed</th><th>Medium</th><th>Distance</th></tr></thead>
+              <tbody>
+                <tr><td>10Base5</td><td>10 Mbps</td><td>Thick coax</td><td>500m</td></tr>
+                <tr><td>10Base2</td><td>10 Mbps</td><td>Thin coax</td><td>185m</td></tr>
+                <tr><td>10BaseT</td><td>10 Mbps</td><td>UTP</td><td>100m</td></tr>
+                <tr><td>100BaseT</td><td>100 Mbps</td><td>UTP</td><td>100m</td></tr>
+                <tr><td>1000BaseT</td><td>1 Gbps</td><td>UTP Cat5</td><td>100m</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div></div>
+      </div>
+      <div>
+        <div class="box purple"><div class="box-title">CSMA/CD Operation</div><div class="box-body">
+          <div class="steps">
+            <div class="step-row"><div class="step-n">1</div><div class="step-body"><div class="step-title">Sense channel</div><div class="step-desc">If idle → transmit. If busy → wait.</div></div></div>
+            <div class="step-row"><div class="step-n">2</div><div class="step-body"><div class="step-title">While transmitting</div><div class="step-desc">Keep listening to detect collision.</div></div></div>
+            <div class="step-row"><div class="step-n">3</div><div class="step-body"><div class="step-title">Collision detected</div><div class="step-desc">Stop. Send 32-bit jam signal to warn all stations.</div></div></div>
+            <div class="step-row"><div class="step-n">4</div><div class="step-body"><div class="step-title">Backoff</div><div class="step-desc">Wait random time (binary exponential backoff). Retry.</div></div></div>
+          </div>
+        </div></div>
+        <div class="box red" style="margin-top:.75rem"><div class="box-title">Minimum Frame Size</div><div class="box-body">Must be long enough so that sender is still transmitting when collision signal arrives back. Min frame = 64 bytes. If data &lt;46 bytes → padded to 46 bytes.</div></div>
+      </div>
+    </div>
+    <div class="exam-tip"><strong>⭐ Exam Tip</strong>802.3 = Ethernet = CSMA/CD. Minimum frame size = 64 bytes (512 bits). Max data = 1500 bytes. Preamble = 10101010 × 7 bytes. SFD = 10101011. MAC address = 48 bits (6 bytes).</div>
+  </div>
+
+  <!-- 802.4 -->
+  <div class="tp" id="ieee-8024">
+    <div class="box green"><div class="box-title">IEEE 802.4 — Token Bus</div><div class="box-body">Physically a BUS topology, but logically operates as a RING using token passing. Stations are assigned a logical order; token passes in that order regardless of physical position.</div></div>
+    <div class="g2">
+      <div class="box blue"><div class="box-title">How It Works</div><div class="box-body">
+        <div class="steps">
+          <div class="step-row"><div class="step-n">1</div><div class="step-body"><div class="step-title">Token circulates</div><div class="step-desc">A token frame circulates through the logical ring (though physically on a bus).</div></div></div>
+          <div class="step-row"><div class="step-n">2</div><div class="step-body"><div class="step-title">Token received</div><div class="step-desc">Station receives token → transmits up to a maximum amount → passes token to next station.</div></div></div>
+          <div class="step-row"><div class="step-n">3</div><div class="step-body"><div class="step-title">Token passed on</div><div class="step-desc">After transmission (or if nothing to send), station passes token to next in logical ring.</div></div></div>
+        </div>
+      </div></div>
+      <div>
+        <div class="box amber"><div class="box-title">Characteristics</div><div class="box-body">
+          <strong>Access:</strong> Token passing<br>
+          <strong>Topology:</strong> Physical bus, logical ring<br>
+          <strong>Speed:</strong> 1, 5, 10 Mbps<br>
+          <strong>Deterministic:</strong> Yes (bounded latency)<br>
+          <strong>Use:</strong> Factory automation, industrial control<br>
+          <strong>Standard:</strong> MAP (Manufacturing Automation Protocol)
+        </div></div>
+        <div class="box red" style="margin-top:.75rem"><div class="box-title">Problems</div><div class="box-body">
+          Token loss requires regeneration protocol.<br>
+          Station failure can disrupt the logical ring.<br>
+          More complex than 802.3. Rarely used today.
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 802.5 -->
+  <div class="tp" id="ieee-8025">
+    <div class="box purple"><div class="box-title">IEEE 802.5 — Token Ring</div><div class="box-body">Physically AND logically a ring. Token passes from station to station around the ring. Only token holder can transmit. Defined by IBM, standardized by IEEE.</div></div>
+    <div class="g2">
+      <div class="box blue"><div class="box-title">Token Ring Frame</div><div class="box-body">
+        SD | AC | FC | Dest(6B) | Src(6B) | Data | FCS | ED | FS<br><br>
+        <strong>SD</strong> = Start delimiter<br>
+        <strong>AC</strong> = Access Control (Token bit T, Priority P, Monitor M, Reservation R)<br>
+        <strong>FC</strong> = Frame Control (LLC or MAC frame)<br>
+        <strong>ED</strong> = End delimiter<br>
+        <strong>FS</strong> = Frame Status (A bit = address recognized, C bit = frame copied)
+      </div></div>
+      <div>
+        <div class="box green"><div class="box-title">Priority System</div><div class="box-body">
+          8 priority levels (0-7). Higher priority stations can reserve the token using reservation bits. Prevents starvation.<br><br>
+          Station with data at priority P waits for token with priority ≤ P, then raises token priority to P after use.
+        </div></div>
+        <div class="box amber" style="margin-top:.75rem"><div class="box-title">Characteristics</div><div class="box-body">
+          <strong>Access:</strong> Token passing<br>
+          <strong>Topology:</strong> Physical &amp; logical ring<br>
+          <strong>Speed:</strong> 4 Mbps or 16 Mbps<br>
+          <strong>Deterministic:</strong> Yes<br>
+          <strong>Monitor Station:</strong> One station is active monitor to handle token errors.
+        </div></div>
+      </div>
+    </div>
+    <div class="exam-tip"><strong>⭐ Exam Tip</strong>802.3=Ethernet (CSMA/CD, bus). 802.4=Token Bus (bus+token, industrial). 802.5=Token Ring (ring+token, IBM). Token Ring uses priority. Ethernet uses backoff. Both 802.4 and 802.5 are deterministic (no collisions).</div>
+  </div>
+
+  <!-- Final comparison -->
+  <div class="tbl-wrap" style="margin-top:1.5rem">
+    <table>
+      <thead><tr><th>Feature</th><th>IEEE 802.3 (Ethernet)</th><th>IEEE 802.4 (Token Bus)</th><th>IEEE 802.5 (Token Ring)</th></tr></thead>
+      <tbody>
+        <tr><td>Access Method</td><td>CSMA/CD</td><td>Token Passing</td><td>Token Passing</td></tr>
+        <tr><td>Physical Topology</td><td>Bus/Star</td><td>Bus</td><td>Ring</td></tr>
+        <tr><td>Logical Topology</td><td>Bus</td><td>Ring</td><td>Ring</td></tr>
+        <tr><td>Speed</td><td>10M/100M/1G/10G bps</td><td>1/5/10 Mbps</td><td>4/16 Mbps</td></tr>
+        <tr><td>Collision?</td><td>Yes (handled by CD)</td><td>No</td><td>No</td></tr>
+        <tr><td>Deterministic?</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Complexity</td><td>Simple</td><td>Moderate</td><td>Complex</td></tr>
+        <tr><td>Common Use?</td><td>Very common today</td><td>Industrial (rare)</td><td>Legacy IBM networks</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- QUICK REVISION -->
+<section class="section reveal">
+  <h2 class="sec-title">⭐ <em>Quick Revision</em> — All Formulas</h2>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Concept</th><th>Formula / Key Point</th><th>Remember</th></tr></thead>
+      <tbody>
+        <tr><td>Stop &amp; Wait efficiency</td><td>η = 1/(1+2a), a=Tp/Tt</td><td>Window=1, always</td></tr>
+        <tr><td>Sliding window efficiency</td><td>η = W/(1+2a) if W &lt; 1+2a</td><td>η=1 when W≥1+2a</td></tr>
+        <tr><td>Go-Back-N window</td><td>Ws = 2ⁿ−1</td><td>Wr=1 (only in-order)</td></tr>
+        <tr><td>Selective Repeat window</td><td>Ws = Wr = 2ⁿ⁻¹</td><td>Both windows equal</td></tr>
+        <tr><td>Hamming code parity bits</td><td>2ʳ ≥ m+r+1</td><td>Place at powers of 2</td></tr>
+        <tr><td>CRC remainder check</td><td>Remainder=0 → no error</td><td>Append n-1 zeros first</td></tr>
+        <tr><td>Pure ALOHA throughput</td><td>S = Ge⁻²ᴳ, max=18.4%</td><td>Vulnerable = 2T</td></tr>
+        <tr><td>Slotted ALOHA throughput</td><td>S = Ge⁻ᴳ, max=36.8%</td><td>Exactly 2× Pure</td></tr>
+        <tr><td>Ethernet min frame</td><td>64 bytes (512 bits)</td><td>Data min = 46 bytes</td></tr>
+        <tr><td>MAC address size</td><td>48 bits = 6 bytes</td><td>First 24 bits = OUI</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div style="padding:2rem 3.5rem;border-top:1px solid var(--border);font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);text-align:center">
+  Data Link Layer — Complete Exam Notes · OSI Layer 2 Reference
+</div>
+</main>
+
+<script>
+// ─── SCROLL REVEAL ───
+const ro = new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('vis')}),{threshold:.07});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+// ─── SIDEBAR ACTIVE ───
+const secIds=['issues','stopwait','sliding','parity','crc','checksum','hamming','arq','hdlc','aloha','ieee'];
+window.addEventListener('scroll',()=>{
+  let cur='';
+  secIds.forEach(id=>{const el=document.getElementById(id);if(el&&window.scrollY>=el.offsetTop-140)cur=id});
+  document.querySelectorAll('.sb-link').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));
+});
+
+// ─── TABS ───
+function doTab(btn,group,id){
+  const sec=btn.closest('section')||btn.closest('.tp')?.closest('section')||btn.parentElement.parentElement;
+  sec.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  sec.querySelectorAll('.tp').forEach(p=>p.classList.remove('on'));
+  const panel=sec.querySelector('#'+group+'-'+id);
+  if(panel)panel.classList.add('on');
+}
+
+// ─── CANVAS HELPERS ───
+function rect(ctx,x,y,w,h,fill,stroke){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h);if(stroke){ctx.strokeStyle=stroke;ctx.strokeRect(x,y,w,h)}}
+function text(ctx,t,x,y,size=12,color='#0d0d0d',align='center',font='DM Mono'){ctx.fillStyle=color;ctx.font=`${size}px "${font}", monospace`;ctx.textAlign=align;ctx.fillText(t,x,y)}
+function line(ctx,x1,y1,x2,y2,color='#0d0d0d',width=1.5){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+function arrow(ctx,x1,y1,x2,y2,color='#0d0d0d'){
+  line(ctx,x1,y1,x2,y2,color);
+  const angle=Math.atan2(y2-y1,x2-x1);
+  ctx.fillStyle=color;ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-10*Math.cos(angle-0.35),y2-10*Math.sin(angle-0.35));
+  ctx.lineTo(x2-10*Math.cos(angle+0.35),y2-10*Math.sin(angle+0.35));
+  ctx.closePath();ctx.fill();
+}
+
+// ─── FRAME STRUCTURE ───
+(function(){
+  const c=document.getElementById('frameCanvas');if(!c)return;
+  const ctx=c.getContext('2d');const w=c.width,h=c.height;
+  const fields=[
+    {l:'Flag',w:.07,bg:'#1a4a8a',tc:'#fff'},
+    {l:'Address',w:.12,bg:'#1a6b3c',tc:'#fff'},
+    {l:'Control',w:.1,bg:'#5b2c8a',tc:'#fff'},
+    {l:'Data / Payload',w:.35,bg:'#f2f0eb',tc:'#0d0d0d'},
+    {l:'FCS (CRC)',w:.12,bg:'#c0392b',tc:'#fff'},
+    {l:'Flag',w:.07,bg:'#1a4a8a',tc:'#fff'},
+  ];
+  let px=10;
+  fields.forEach(f=>{
+    const fw=(w-20)*f.w;
+    rect(ctx,px,10,fw-2,h-20,f.bg,'rgba(0,0,0,.1)');
+    ctx.fillStyle=f.tc;ctx.font='bold 11px "DM Mono", monospace';ctx.textAlign='center';
+    ctx.fillText(f.l,px+fw/2-1,h/2+4);
+    px+=fw;
+  });
+})();
+
+// ─── STOP & WAIT ANIMATION ───
+let swT=0,swState=0;
+function drawSW(){
+  const c=document.getElementById('swCanvas');if(!c)return;
+  const ctx=c.getContext('2d');const w=c.width,h=c.height;
+  ctx.clearRect(0,0,w,h);
+  // sender/receiver
+  rect(ctx,10,10,90,200,'#1a1917');
+  text(ctx,'SENDER',55,30,11,'#f5c842','center','DM Mono');
+  rect(ctx,540,10,90,200,'#1a1917');
+  text(ctx,'RECEIVER',585,30,11,'#f5c842','center','DM Mono');
+  line(ctx,55,35,55,210,'#333');
+  line(ctx,585,35,585,210,'#333');
+
+  const frames=[
+    {label:'Frame 0',sy:50,ry:90,dir:1,color:'#1a4a8a'},
+    {label:'ACK 0',sy:110,ry:70,dir:-1,color:'#1a6b3c'},
+    {label:'Frame 1',sy:130,ry:170,dir:1,color:'#1a4a8a'},
+    {label:'ACK 1',sy:190,ry:150,dir:-1,color:'#1a6b3c'},
+  ];
+
+  frames.forEach((fr,i)=>{
+    if(swState<=i*2)return;
+    const sx=fr.dir===1?55:585,ex=fr.dir===1?585:55;
+    const prog=Math.min((swState-(i*2+1))/1,1);
+    const px2=sx+(ex-sx)*prog;
+    const py=fr.sy+(fr.ry-fr.sy)*prog;
+    // draw line trail
+    line(ctx,sx,fr.sy,px2,py,fr.color,1.5);
+    // moving packet
+    ctx.fillStyle=fr.color;ctx.beginPath();
+    ctx.roundRect(px2-25,py-10,50,20,3);ctx.fill();
+    text(ctx,fr.label,px2,py+4,10,'#fff','center','DM Mono');
+  });
+
+  // Timing labels
+  text(ctx,'Transmit',130,65,10,'#1a4a8a','left');
+  text(ctx,'Waiting for ACK',130,95,10,'#b8620a','left');
+  text(ctx,'ACK received',130,115,10,'#1a6b3c','left');
+}
+function animSW(){swDrawing=requestAnimationFrame(animSW);swT+=0.5;if(swT>=1){swT=0;swState=Math.min(swState+1,8);}drawSW();}
+let swDrawing=requestAnimationFrame(animSW);
+function resetSW(){swState=0;swT=0}
+
+// ─── SLIDING WINDOW ───
+let slStep=0;
+const slColors=['#1a4a8a','#1a6b3c','#b8620a','#5b2c8a','#c0392b','#0e6b7a','#1a1917','#3d3a34'];
+function drawSliding(){
+  const c=document.getElementById('slidingCanvas');if(!c)return;
+  const ctx=c.getContext('2d');const w=c.width,h=c.height;
+  ctx.clearRect(0,0,w,h);
+  const total=10,bw=52,startX=20,by=20,bh=40;
+  // All frames
+  for(let i=0;i<total;i++){
+    const x=startX+i*bw;
+    const inWin=i>=slStep&&i<slStep+4;
+    const acked=i<slStep;
+    rect(ctx,x,by,bw-2,bh,acked?'#1a6b3c':(inWin?slColors[i%8]:'var(--paper3)'),acked?'#1a6b3c':(inWin?slColors[i%8]:'#c8c4bb'));
+    text(ctx,i+'',x+bw/2-1,by+bh/2+5,14,acked?'#fff':(inWin?'#fff':'#6b675e'),'center','DM Mono');
+  }
+  // Window bracket
+  const wx=startX+slStep*bw;
+  ctx.strokeStyle='#c0392b';ctx.lineWidth=2.5;
+  ctx.strokeRect(wx,by-4,4*bw-2,bh+8);
+  text(ctx,'← Window (size=4) →',wx+2*bw-1,by+bh+22,11,'#c0392b','center','DM Mono');
+  text(ctx,slStep>0?'✓ Frames 0..'+(slStep-1)+' ACKed':'Start','',by+bh+42,10,'#1a6b3c','left');
+  // Legend
+  text(ctx,'ACKed',530,by+16,10,'#1a6b3c','left');rect(ctx,520,by+4,14,14,'#1a6b3c');
+  text(ctx,'In window',530,by+36,10,'#1a4a8a','left');rect(ctx,520,by+24,14,14,'#1a4a8a');
+}
+function stepSliding(){if(slStep<6)slStep++;drawSliding()}
+function resetSliding(){slStep=0;drawSliding()}
+drawSliding();
+
+// ─── PARITY 2D ───
+(function(){
+  const c=document.getElementById('parityCanvas');if(!c)return;
+  const ctx=c.getContext('2d');
+  const data=[
+    [1,0,1,0,1,0,1,0],
+    [1,1,0,0,1,1,0,1],
+    [0,1,1,0,0,1,1,0],
+    [1,0,0,1,1,0,0,1],
+  ];
+  // add row parity
+  const withRP=data.map(row=>{const p=row.reduce((a,b)=>a^b,0);return[...row,p]});
+  // add col parity
+  const colP=withRP[0].map((_,ci)=>withRP.reduce((a,row)=>a^row[ci],0));
+  const full=[...withRP,[colP]];
+  const cs=28,sx=40,sy=20;
+  full.forEach((row,ri)=>{
+    row.forEach((bit,ci)=>{
+      const x=sx+ci*cs,y=sy+ri*cs;
+      const isP=ci===8||ri===4;
+      rect(ctx,x,y,cs-2,cs-2,isP?'#1a4a8a':'#f2f0eb',isP?'#1a4a8a':'#c8c4bb');
+      text(ctx,bit+'',x+cs/2-1,y+cs/2+5,13,isP?'#fff':'#0d0d0d','center','DM Mono');
+    });
+  });
+  text(ctx,'← Data bits (4×8) →',sx+4*cs,sy-8,10,'#6b675e','center');
+  text(ctx,'Row parity →',sx+8*cs+14,sy+2*cs+5,10,'#1a4a8a','left');
+  text(ctx,'Column parity ↓',sx+4*cs,sy+5*cs+14,10,'#1a4a8a','center');
+})();
+
+// ─── HAMMING CODE VIZ ───
+(function(){
+  const c=document.getElementById('hammingCanvas');if(!c)return;
+  const ctx=c.getContext('2d');const w=c.width;
+  const positions=Array.from({length:7},(_,i)=>i+1);
+  const isP=p=>[1,2,4].includes(p);
+  const bw=76,sx=20,by=20,bh=44;
+  positions.forEach((p,i)=>{
+    const x=sx+i*bw;
+    rect(ctx,x,by,bw-4,bh,isP(p)?'#c0392b':'#1a4a8a','rgba(0,0,0,.1)');
+    text(ctx,'Pos '+p,x+bw/2-2,by+16,10,'#fff','center','DM Mono');
+    text(ctx,isP(p)?'P'+p:'D'+(p-Math.floor(Math.log2(p))),x+bw/2-2,by+30,12,'#fff','center','DM Mono');
+  });
+  // Coverage arcs
+  const arcs=[
+    {parity:1,covers:[1,3,5,7],color:'#c0392b'},
+    {parity:2,covers:[2,3,6,7],color:'#5b2c8a'},
+    {parity:4,covers:[4,5,6,7],color:'#b8620a'},
+  ];
+  arcs.forEach((a,ai)=>{
+    a.covers.forEach(pos=>{
+      const x=sx+(pos-1)*bw+bw/2-2;
+      const y=by+bh+10+ai*28;
+      line(ctx,x,by+bh,x,y,a.color+'90',1.5);
+      ctx.fillStyle=a.color;ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();
+    });
+    // horizontal connect
+    const minX=sx+(Math.min(...a.covers)-1)*bw+bw/2-2;
+    const maxX=sx+(Math.max(...a.covers)-1)*bw+bw/2-2;
+    const y=by+bh+10+ai*28;
+    line(ctx,minX,y,maxX,y,a.color+'60',1);
+    text(ctx,'P'+a.parity+' covers: '+a.covers.join(','),maxX+8,y+4,10,a.color,'left','DM Mono');
+  });
+})();
+
+// ─── GO-BACK-N ANIMATION ───
+let gbnT=0;
+function drawGBN(){
+  const c=document.getElementById('gbnCanvas');if(!c)return;
+  const ctx=c.getContext('2d');const w=c.width,h=c.height;
+  ctx.clearRect(0,0,w,h);
+  rect(ctx,10,10,80,200,'#1a1917');text(ctx,'SENDER',50,30,10,'#f5c842','center','DM Mono');
+  rect(ctx,550,10,80,200,'#1a1917');text(ctx,'RECEIVER',590,30,10,'#f5c842','center','DM Mono');
+  line(ctx,50,35,50,210,'#333');line(ctx,590,35,590,210,'#333');
+
+  // Frames: 0 ok, 1 ok, 2 LOST, then 2,3,4,5 retransmitted
+  const evts=[
+    {f:'Frame 0',y1:50,y2:75,dir:1,ok:true,color:'#1a4a8a'},
+    {f:'Frame 1',y1:65,y2:100,dir:1,ok:true,color:'#1a4a8a'},
+    {f:'Frame 2',y1:80,y2:115,dir:1,ok:false,color:'#c0392b'},
+    {f:'Frame 3',y1:95,y2:120,dir:1,ok:true,color:'#c0392b'},
+    {f:'Frame 4',y1:110,y2:125,dir:1,ok:true,color:'#c0392b'},
+    {f:'ACK 0',y1:75,y2:90,dir:-1,ok:true,color:'#1a6b3c'},
+    {f:'ACK 1',y1:100,y2:115,dir:-1,ok:true,color:'#1a6b3c'},
+    {f:'NAK 2',y1:115,y2:130,dir:-1,ok:true,color:'#c0392b'},
+    {f:'RE:Frame 2',y1:145,y2:165,dir:1,ok:true,color:'#5b2c8a'},
+    {f:'RE:Frame 3',y1:158,y2:178,dir:1,ok:true,color:'#5b2c8a'},
+    {f:'RE:Frame 4',y1:171,y2:191,dir:1,ok:true,color:'#5b2c8a'},
+  ];
+  evts.forEach(ev=>{
+    const sx=ev.dir===1?50:590,ex=ev.dir===1?590:50;
+    line(ctx,sx,ev.y1,ex,ev.y2,ev.color+(ev.ok?'':'70'),ev.ok?1.5:1);
+    if(!ev.ok){
+      // X mark for lost
+      const mx=(sx+ex)/2,my=(ev.y1+ev.y2)/2;
+      line(ctx,mx-6,my-6,mx+6,my+6,'#c0392b',2.5);
+      line(ctx,mx+6,my-6,mx-6,my+6,'#c0392b',2.5);
+    }
+    // Label
+    const lx=ev.dir===1?220:380,ly=(ev.y1+ev.y2)/2;
+    text(ctx,ev.f,lx,ly+4,9,ev.color,'center','DM Mono');
+  });
+  text(ctx,'✗ Frame 2 Lost',305,95,10,'#c0392b','center','DM Mono');
+  text(ctx,'Frames 2,3,4 retransmitted',305,140,10,'#5b2c8a','center','DM Mono');
+}
+drawGBN();
+
+// ─── SELECTIVE REPEAT ───
+function drawSR(){
+  const c=document.getElementById('srCanvas');if(!c)return;
+  const ctx=c.getContext('2d');const w=c.width,h=c.height;
+  ctx.clearRect(0,0,w,h);
+  rect(ctx,10,10,80,200,'#1a1917');text(ctx,'SENDER',50,30,10,'#f5c842','center','DM Mono');
+  rect(ctx,550,10,80,200,'#1a1917');text(ctx,'RECEIVER',590,30,10,'#f5c842','center','DM Mono');
+  line(ctx,50,35,50,210,'#333');line(ctx,590,35,590,210,'#333');
+
+  const evts=[
+    {f:'Frame 0',y1:50,y2:75,dir:1,type:'ok',color:'#1a4a8a'},
+    {f:'Frame 1',y1:65,y2:90,dir:1,type:'ok',color:'#1a4a8a'},
+    {f:'Frame 2',y1:80,y2:105,dir:1,type:'lost',color:'#c0392b'},
+    {f:'Frame 3',y1:95,y2:120,dir:1,type:'buffered',color:'#b8620a'},
+    {f:'Frame 4',y1:110,y2:135,dir:1,type:'buffered',color:'#b8620a'},
+    {f:'ACK 0',y1:75,y2:95,dir:-1,type:'ok',color:'#1a6b3c'},
+    {f:'ACK 1',y1:90,y2:110,dir:-1,type:'ok',color:'#1a6b3c'},
+    {f:'NAK 2',y1:105,y2:125,dir:-1,type:'ok',color:'#c0392b'},
+    {f:'ACK 3',y1:120,y2:135,dir:-1,type:'ok',color:'#b8620a'},
+    {f:'ACK 4',y1:135,y2:148,dir:-1,type:'ok',color:'#b8620a'},
+    {f:'RE:Frame 2',y1:150,y2:170,dir:1,type:'ok',color:'#5b2c8a'},
+  ];
+  evts.forEach(ev=>{
+    const sx=ev.dir===1?50:590,ex=ev.dir===1?590:50;
+    line(ctx,sx,ev.y1,ex,ev.y2,ev.color+(ev.type==='lost'?'70':''),ev.type==='lost'?1:1.5);
+    if(ev.type==='lost'){const mx=(sx+ex)/2,my=(ev.y1+ev.y2)/2;line(ctx,mx-6,my-6,mx+6,my+6,'#c0392b',2.5);line(ctx,mx+6,my-6,mx-6,my+6,'#c0392b',2.5);}
+    const lx=ev.dir===1?220:380,ly=(ev.y1+ev.y2)/2;
+    text(ctx,ev.f,lx,ly+4,9,ev.color,'center','DM Mono');
+  });
+  text(ctx,'✗ Frame 2 Lost',305,85,10,'#c0392b','center','DM Mono');
+  text(ctx,'3,4 BUFFERED at receiver',305,112,10,'#b8620a','center','DM Mono');
+  text(ctx,'Only frame 2 retransmitted',305,158,10,'#5b2c8a','center','DM Mono');
+}
+drawSR();
+
+// ─── ALOHA ANIMATION ───
+(function(){
+  const c=document.getElementById('alohaCanvas');if(!c)return;
+  const ctx=c.getContext('2d');const w=c.width,h=c.height;
+  // Pure ALOHA
+  text(ctx,'Pure ALOHA (any time)',w/4,20,11,'#1a4a8a','center','DM Mono');
+  const pSlots=[
+    {s:20,e:120,row:0,col:'#1a4a8a',ok:true},
+    {s:60,e:160,row:1,col:'#1a6b3c',ok:true},
+    {s:90,e:190,row:2,col:'#c0392b',ok:true},
+  ];
+  // Collision zone
+  rect(ctx,60,35,100,20,'rgba(192,57,43,.2)');
+  text(ctx,'COLLISION',110,48,9,'#c0392b','center','DM Mono');
+  pSlots.forEach((s,i)=>{
+    rect(ctx,s.s,30+i*22,s.e-s.s,18,s.col+'30',s.col);
+    text(ctx,'Station '+(i+1),s.s-2,30+i*22+12,8,s.col,'right','DM Mono');
+  });
+
+  // Slotted ALOHA
+  text(ctx,'Slotted ALOHA (only at slot boundaries)',3*w/4,20,11,'#1a6b3c','center','DM Mono');
+  const slotW=50,slots=6;
+  for(let i=0;i<slots;i++){
+    const x=w/2+10+i*slotW;
+    rect(ctx,x,28,slotW-2,80,'rgba(255,255,255,.3)','#c8c4bb');
+    text(ctx,i,x+slotW/2,120,9,'#6b675e','center','DM Mono');
+  }
+  const sData=[
+    {slot:0,row:0,col:'#1a4a8a',ok:true},{slot:1,row:0,col:'#1a6b3c',ok:true},
+    {slot:1,row:1,col:'#c0392b',ok:false},{slot:3,row:0,col:'#b8620a',ok:true},
+    {slot:4,row:1,col:'#5b2c8a',ok:true},{slot:5,row:0,col:'#0e6b7a',ok:true},
+  ];
+  sData.forEach(s=>{
+    const x=w/2+10+s.slot*slotW+1;
+    const y=30+s.row*20;
+    rect(ctx,x,y,slotW-4,18,s.ok?s.col:s.col+'60',s.col);
+    if(!s.ok){line(ctx,x,y,x+slotW-4,y+18,'#c0392b',2);line(ctx,x+slotW-4,y,x,y+18,'#c0392b',2);}
+  });
+  text(ctx,'↑ Slots',w/2+10,128,9,'#6b675e','left','DM Mono');
+  text(ctx,'No collision since only 1 tx per slot possible',3*w/4,140,9,'#1a6b3c','center','DM Mono');
+  text(ctx,'Max 18.4%',w/4,148,10,'#c0392b','center','DM Mono');
+  text(ctx,'Max 36.8%',3*w/4,148,10,'#1a6b3c','center','DM Mono');
+
+  // Divider
+  line(ctx,w/2,15,w/2,155,'#c8c4bb',1);
+})();
+
+// ─── HDLC FRAME ───
+(function(){
+  const c=document.getElementById('hdlcCanvas');if(!c)return;
+  const ctx=c.getContext('2d');
+  const fields=[
+    {l:'Flag\n01111110',w:.12,bg:'#1a1917',tc:'#f5c842'},
+    {l:'Address\n8 bits',w:.13,bg:'#1a4a8a',tc:'#fff'},
+    {l:'Control\n8/16 bits',w:.15,bg:'#5b2c8a',tc:'#fff'},
+    {l:'Data\nvariable',w:.28,bg:'#f2f0eb',tc:'#0d0d0d'},
+    {l:'FCS\n16/32 bits',w:.15,bg:'#c0392b',tc:'#fff'},
+    {l:'Flag\n01111110',w:.12,bg:'#1a1917',tc:'#f5c842'},
+  ];
+  let px=5;const h=c.height;
+  fields.forEach(f=>{
+    const fw=(c.width-10)*f.w;
+    rect(ctx,px,5,fw-2,h-10,f.bg);
+    const lines=f.l.split('\n');
+    lines.forEach((l,i)=>{
+      ctx.fillStyle=f.tc;ctx.font='bold '+(i===0?10:9)+'px "DM Mono", monospace';
+      ctx.textAlign='center';ctx.fillText(l,px+fw/2-1,h/2+(i===0?-4:8));
+    });
+    px+=fw;
+  });
+})();
+
+// ─── ETHERNET FRAME ───
+(function(){
+  const c=document.getElementById('etherCanvas');if(!c)return;
+  const ctx=c.getContext('2d');
+  const fields=[
+    {l:'Preamble\n7B',w:.1,bg:'#6b675e',tc:'#fff'},
+    {l:'SFD\n1B',w:.07,bg:'#1a1917',tc:'#f5c842'},
+    {l:'Dest MAC\n6B',w:.13,bg:'#1a4a8a',tc:'#fff'},
+    {l:'Src MAC\n6B',w:.13,bg:'#5b2c8a',tc:'#fff'},
+    {l:'Type\n2B',w:.08,bg:'#b8620a',tc:'#fff'},
+    {l:'Data\n46-1500B',w:.31,bg:'#f2f0eb',tc:'#0d0d0d'},
+    {l:'FCS\n4B',w:.1,bg:'#c0392b',tc:'#fff'},
+  ];
+  let px=3;const h=c.height;
+  fields.forEach(f=>{
+    const fw=(c.width-6)*f.w;
+    rect(ctx,px,4,fw-2,h-8,f.bg);
+    const lines=f.l.split('\n');
+    lines.forEach((l,i)=>{
+      ctx.fillStyle=f.tc;ctx.font=(i===0?'bold 9px':'8px')+' "DM Mono", monospace';
+      ctx.textAlign='center';ctx.fillText(l,px+fw/2-1,h/2+(i===0?-4:8));
+    });
+    px+=fw;
+  });
+})();
+
+// ─── IEEE ARCHITECTURE ───
+(function(){
+  const c=document.getElementById('ieeeCanvas');if(!c)return;
+  const ctx=c.getContext('2d');const w=c.width,h=c.height;
+  // OSI side
+  text(ctx,'OSI Model',100,18,11,'#6b675e','center','DM Mono');
+  [{l:'Application ... Transport',y:30,bg:'#e8e4db'},{l:'Network Layer',y:52,bg:'#e8e4db'}].forEach(f=>{
+    rect(ctx,10,f.y,180,20,f.bg,'#c8c4bb');text(ctx,f.l,100,f.y+14,10,'#6b675e','center','DM Mono');
+  });
+  rect(ctx,10,74,180,20,'#1a4a8a','#1a4a8a');text(ctx,'Data Link Layer',100,88,10,'#fff','center','DM Mono');
+  rect(ctx,10,96,180,20,'#1a6b3c','#1a6b3c');text(ctx,'Physical Layer',100,110,10,'#fff','center','DM Mono');
+
+  // Arrow
+  text(ctx,'↔',205,82,20,'#c0392b','center');
+
+  // IEEE 802 side
+  text(ctx,'IEEE 802 Reference Model',380,18,11,'#0d0d0d','center','DM Mono');
+  rect(ctx,220,30,320,40,'#e8e4db','#c8c4bb');text(ctx,'Higher Layers (Network, Transport...)',380,54,10,'#6b675e','center','DM Mono');
+  rect(ctx,220,72,320,20,'#5b2c8a');text(ctx,'LLC — Logical Link Control (802.2)',380,86,10,'#fff','center','DM Mono');
+  rect(ctx,220,94,320,20,'#1a4a8a');text(ctx,'MAC — Medium Access Control (802.3 / 802.4 / 802.5)',380,108,10,'#fff','center','DM Mono');
+  rect(ctx,220,116,320,20,'#1a6b3c');text(ctx,'Physical Layer (cables, signals)',380,130,10,'#fff','center','DM Mono');
+})();
+</script>
+</body>
+</html>

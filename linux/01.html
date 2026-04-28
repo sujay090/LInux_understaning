@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unix & Linux — Complete Notes</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300;1,8..60,400&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+  --ink: #1a1208;
+  --paper: #faf6ee;
+  --paper2: #f4edd8;
+  --paper3: #ede3c8;
+  --cream: #f7f0e0;
+  --rust: #b84a1a;
+  --rust-light: #d4602a;
+  --teal: #1a6b5a;
+  --teal-light: #2a8a74;
+  --navy: #1c2e4a;
+  --gold: #c8831a;
+  --gold-light: #e8a030;
+  --red-accent: #9b2020;
+  --muted: #6b5e4a;
+  --border: #d4c4a0;
+  --border-dark: #b8a880;
+  --highlight: #fff3c4;
+  --highlight2: #d4ede6;
+  --highlight3: #fde8d8;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: 16px;
+  line-height: 1.8;
+  min-height: 100vh;
+}
+
+/* Textured paper background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 31px, rgba(180,160,110,0.12) 31px, rgba(180,160,110,0.12) 32px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─── COVER PAGE ─── */
+.cover {
+  background: var(--navy);
+  color: var(--paper);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3rem 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(200,131,26,0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(26,107,90,0.15) 0%, transparent 50%);
+}
+
+.cover-ornament {
+  font-size: 4rem;
+  margin-bottom: 1.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.cover-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  border: 1px solid rgba(200,131,26,0.4);
+  display: inline-block;
+  padding: 4px 16px;
+  border-radius: 2px;
+  margin-bottom: 2rem;
+  position: relative;
+  z-index: 1;
+}
+
+.cover h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 900;
+  line-height: 1.1;
+  position: relative;
+  z-index: 1;
+  margin-bottom: 0.5rem;
+}
+
+.cover h1 em {
+  color: var(--gold-light);
+  font-style: italic;
+}
+
+.cover-sub {
+  font-size: 1.1rem;
+  color: rgba(250,246,238,0.7);
+  margin-top: 1rem;
+  font-style: italic;
+  position: relative;
+  z-index: 1;
+  font-weight: 300;
+}
+
+.cover-divider {
+  width: 80px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 2rem auto;
+  position: relative;
+  z-index: 1;
+}
+
+.cover-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  max-width: 600px;
+  position: relative;
+  z-index: 1;
+  margin-top: 1rem;
+}
+
+.cover-toc-item {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-size: 12px;
+  color: rgba(250,246,238,0.8);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ─── NAV ─── */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--navy);
+  border-bottom: 3px solid var(--gold);
+  padding: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.nav-inner {
+  display: flex;
+  padding: 0 1rem;
+}
+
+nav a {
+  display: inline-block;
+  padding: 0.7rem 1.1rem;
+  color: rgba(250,246,238,0.75);
+  text-decoration: none;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  transition: all 0.2s;
+  border-bottom: 2px solid transparent;
+}
+
+nav a:hover {
+  color: var(--gold-light);
+  border-bottom-color: var(--gold-light);
+}
+
+/* ─── LAYOUT ─── */
+.content {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 3rem 2rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── CHAPTER ─── */
+.chapter {
+  margin-bottom: 4rem;
+  scroll-margin-top: 80px;
+}
+
+.chapter-number {
+  font-family: 'Playfair Display', serif;
+  font-size: 72px;
+  font-weight: 900;
+  color: var(--border);
+  line-height: 1;
+  margin-bottom: -0.3rem;
+  user-select: none;
+}
+
+.chapter-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+  font-weight: 700;
+  color: var(--navy);
+  border-bottom: 3px solid var(--rust);
+  padding-bottom: 0.5rem;
+  margin-bottom: 1.5rem;
+  line-height: 1.2;
+}
+
+/* ─── SECTION HEADING ─── */
+h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--teal);
+  margin: 2rem 0 0.8rem;
+  padding-left: 0.8rem;
+  border-left: 4px solid var(--teal);
+}
+
+h4 {
+  font-family: 'Source Serif 4', serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--rust);
+  margin: 1.2rem 0 0.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+p {
+  margin-bottom: 1rem;
+  color: var(--ink);
+  font-weight: 300;
+}
+
+strong { font-weight: 600; color: var(--navy); }
+em { color: var(--rust); font-style: italic; }
+
+/* ─── DEFINITION BOX ─── */
+.def-box {
+  background: var(--highlight);
+  border: 1px solid var(--gold);
+  border-left: 5px solid var(--gold);
+  border-radius: 0 6px 6px 0;
+  padding: 1.1rem 1.4rem;
+  margin: 1.2rem 0;
+  position: relative;
+}
+
+.def-box::before {
+  content: 'DEFINITION';
+  position: absolute;
+  top: -10px;
+  left: 12px;
+  background: var(--gold);
+  color: white;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  padding: 1px 8px;
+  border-radius: 3px;
+}
+
+.def-box p { margin-bottom: 0; }
+
+/* ─── NOTE BOX ─── */
+.note-box {
+  background: var(--highlight2);
+  border: 1px solid var(--teal);
+  border-left: 5px solid var(--teal);
+  border-radius: 0 6px 6px 0;
+  padding: 1.1rem 1.4rem;
+  margin: 1.2rem 0;
+  position: relative;
+}
+
+.note-box::before {
+  content: '📌 NOTE';
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--teal);
+  margin-bottom: 0.4rem;
+}
+
+.note-box p { margin-bottom: 0; }
+
+/* ─── IMPORTANT BOX ─── */
+.imp-box {
+  background: var(--highlight3);
+  border: 1px solid var(--rust);
+  border-left: 5px solid var(--rust);
+  border-radius: 0 6px 6px 0;
+  padding: 1.1rem 1.4rem;
+  margin: 1.2rem 0;
+  position: relative;
+}
+
+.imp-box::before {
+  content: '⚡ IMPORTANT';
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--rust);
+  margin-bottom: 0.4rem;
+}
+
+.imp-box p { margin-bottom: 0; }
+
+/* ─── DIAGRAM ─── */
+.diagram {
+  background: var(--navy);
+  color: #c8e6d4;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.9;
+  padding: 1.5rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 1.2rem 0;
+  white-space: pre;
+  border: 1px solid rgba(200,131,26,0.3);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+.diagram .d-title { color: #e8a030; font-weight: 600; }
+.diagram .d-green { color: #6be89a; }
+.diagram .d-cyan { color: #80d4f0; }
+.diagram .d-orange { color: #f0a060; }
+.diagram .d-pink { color: #f080b0; }
+.diagram .d-yellow { color: #f0d060; }
+.diagram .d-muted { color: #708090; }
+.diagram .d-red { color: #f08080; }
+
+/* ─── TABLE ─── */
+.styled-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.2rem 0;
+  font-size: 14px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.styled-table thead tr {
+  background: var(--navy);
+  color: var(--paper);
+}
+
+.styled-table th {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.styled-table td {
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  line-height: 1.6;
+}
+
+.styled-table tr:last-child td { border-bottom: none; }
+.styled-table tr:nth-child(even) td { background: rgba(0,0,0,0.02); }
+.styled-table tr:hover td { background: rgba(200,131,26,0.06); }
+
+.styled-table .mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--teal);
+}
+
+/* ─── TIMELINE ─── */
+.timeline {
+  position: relative;
+  padding-left: 2rem;
+  margin: 1.5rem 0;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 0; bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, var(--gold), var(--teal));
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 1.2rem;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -1.65rem;
+  top: 0.55rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--rust);
+  border: 2px solid var(--paper);
+  box-shadow: 0 0 0 2px var(--rust);
+}
+
+.timeline-year {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gold);
+  letter-spacing: 1px;
+  margin-bottom: 0.1rem;
+}
+
+.timeline-text {
+  font-size: 14px;
+  color: var(--ink);
+  font-weight: 300;
+  line-height: 1.6;
+}
+
+/* ─── DISTRO GRID ─── */
+.distro-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+  margin: 1.2rem 0;
+}
+
+.distro-card {
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  transition: all 0.2s;
+  border-top: 3px solid var(--rust);
+}
+
+.distro-card:nth-child(2) { border-top-color: var(--teal); }
+.distro-card:nth-child(3) { border-top-color: var(--gold); }
+.distro-card:nth-child(4) { border-top-color: var(--navy); }
+.distro-card:nth-child(5) { border-top-color: var(--red-accent); }
+.distro-card:nth-child(6) { border-top-color: var(--teal-light); }
+
+.distro-card:hover {
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+  transform: translateY(-2px);
+}
+
+.distro-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 0.3rem;
+}
+
+.distro-icon { font-size: 1.5rem; margin-bottom: 0.4rem; display: block; }
+
+.distro-badge {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: var(--navy);
+  color: var(--gold-light);
+  margin-bottom: 0.5rem;
+}
+
+.distro-desc {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+  font-weight: 300;
+}
+
+/* ─── ARCH DIAGRAM ─── */
+.arch-layer {
+  border: 2px solid;
+  border-radius: 6px;
+  padding: 0.6rem 1.2rem;
+  text-align: center;
+  margin: 3px 0;
+  font-weight: 600;
+  position: relative;
+}
+
+.arch-arrow {
+  text-align: center;
+  font-size: 1.2rem;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.arch-wrap {
+  max-width: 500px;
+  margin: 1.5rem auto;
+}
+
+.layer-hw { background: #f5ebe0; border-color: var(--rust); color: var(--rust); }
+.layer-kernel { background: #e0f0ea; border-color: var(--teal); color: var(--teal); }
+.layer-syscall { background: #fef9e7; border-color: var(--gold); color: #8b5e0a; }
+.layer-shell { background: #e8edf5; border-color: var(--navy); color: var(--navy); }
+.layer-apps { background: #fdecea; border-color: var(--red-accent); color: var(--red-accent); }
+
+.layer-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  opacity: 0.7;
+  display: block;
+  font-weight: 400;
+}
+
+/* ─── DIR TREE ─── */
+.dir-tree-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin: 1.2rem 0;
+}
+
+.dir-entry {
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.7rem 1rem;
+  font-size: 13.5px;
+}
+
+.dir-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  color: var(--teal);
+  font-size: 14px;
+  margin-bottom: 0.2rem;
+}
+
+.dir-desc {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+  font-weight: 300;
+}
+
+/* ─── COMPARE TABLE ─── */
+.compare-wrap {
+  overflow-x: auto;
+  margin: 1.2rem 0;
+}
+
+/* ─── KEYWORD ─── */
+.kw {
+  background: var(--highlight);
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.88em;
+  color: var(--navy);
+  border: 1px solid var(--border);
+}
+
+/* ─── POSIX GRID ─── */
+.posix-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.posix-item {
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.8rem 1rem;
+  text-align: center;
+}
+
+.posix-item-icon { font-size: 1.6rem; display: block; margin-bottom: 0.3rem; }
+.posix-item-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--navy);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 0.3rem;
+}
+.posix-item-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+/* ─── FOOTER ─── */
+footer {
+  text-align: center;
+  padding: 2rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 13px;
+  font-style: italic;
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: var(--border-dark); border-radius: 3px; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 640px) {
+  .dir-tree-grid { grid-template-columns: 1fr; }
+  .chapter-number { font-size: 48px; }
+  .chapter-title { font-size: 1.4rem; }
+}
+
+/* Print-style page break hint */
+.page-break { border: none; border-top: 2px dashed var(--border); margin: 3rem 0; opacity: 0.5; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     COVER
+     ═══════════════════════════════════════ -->
+<div class="cover">
+  <div class="cover-ornament">🐧</div>
+  <div class="cover-tag">Complete Study Notes</div>
+  <h1>Introduction to<br><em>Unix & Linux</em></h1>
+  <p class="cover-sub">Architecture · POSIX · Distributions · Kernel · System Calls · Directory Structure</p>
+  <div class="cover-divider"></div>
+  <div class="cover-toc">
+    <span class="cover-toc-item">01 · Unix History</span>
+    <span class="cover-toc-item">02 · POSIX Standard</span>
+    <span class="cover-toc-item">03 · Linux & Distros</span>
+    <span class="cover-toc-item">04 · Unix vs Linux</span>
+    <span class="cover-toc-item">05 · Architecture</span>
+    <span class="cover-toc-item">06 · Kernel & Syscalls</span>
+    <span class="cover-toc-item">07 · Directory Structure</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     NAV
+     ═══════════════════════════════════════ -->
+<nav>
+  <div class="nav-inner">
+    <a href="#unix">01 · Unix</a>
+    <a href="#posix">02 · POSIX</a>
+    <a href="#linux">03 · Linux</a>
+    <a href="#compare">04 · Compare</a>
+    <a href="#arch">05 · Architecture</a>
+    <a href="#kernel">06 · Kernel</a>
+    <a href="#dirs">07 · Directories</a>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════
+     CONTENT
+     ═══════════════════════════════════════ -->
+<div class="content">
+
+<!-- ══════════════════════════════
+     CHAPTER 1: INTRODUCTION TO UNIX
+     ══════════════════════════════ -->
+<div class="chapter" id="unix">
+  <div class="chapter-number">01</div>
+  <h2 class="chapter-title">Introduction to Unix</h2>
+
+  <div class="def-box">
+    <p><strong>Unix</strong> is a powerful, multiuser, multitasking operating system originally developed in the late 1960s at AT&T Bell Laboratories. It was designed to be simple, portable, and elegant — a system where every component does one thing and does it well. Today, Unix's philosophy underpins virtually every modern operating system including macOS, Linux, Android, and iOS.</p>
+  </div>
+
+  <h3>1.1 The Birth of Unix — Historical Background</h3>
+  <p>To understand Unix, you must understand the world it was born into. In the 1960s, computers were enormous room-sized machines. Time-sharing (multiple users sharing one computer) was a revolutionary idea. IBM's batch processing systems were dominant — you submitted a job and waited hours for results. Interaction was minimal.</p>
+
+  <p>Bell Labs (AT&T) had participated in a project called <strong>Multics</strong> (Multiplexed Information and Computing Service) alongside MIT and General Electric. Multics was ambitious — too ambitious. It became bloated and complicated. Bell Labs pulled out in 1969.</p>
+
+  <p>But two Bell Labs researchers — <strong>Ken Thompson</strong> and <strong>Dennis Ritchie</strong> — had tasted the vision of interactive computing and couldn't let it go. Thompson, frustrated, secretly wrote a simpler operating system on an abandoned PDP-7 minicomputer. He called it <em>Unics</em> (a pun on "Multics"), later spelled <strong>Unix</strong>.</p>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-year">1969</div>
+      <div class="timeline-text">Ken Thompson writes the first version of Unix on a PDP-7 at Bell Labs. Initially written in assembly language.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">1971</div>
+      <div class="timeline-text">Unix Version 1 released, primarily used for text processing inside Bell Labs. First Unix Programmer's Manual published.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">1972–73</div>
+      <div class="timeline-text">Dennis Ritchie creates the <strong>C programming language</strong>. Unix is rewritten in C — a revolutionary act. This made Unix portable to different hardware.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">1975</div>
+      <div class="timeline-text">Unix Version 6 distributed to universities. BSD (Berkeley Software Distribution) work begins at UC Berkeley by Bill Joy and others.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">1983</div>
+      <div class="timeline-text">AT&T releases Unix System V (commercial). BSD 4.2 released with TCP/IP networking built in — the foundation of the internet.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">1983</div>
+      <div class="timeline-text">Richard Stallman launches the <strong>GNU Project</strong> — aim: create a free Unix-like OS. Writes the GPL (General Public License).</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">1991</div>
+      <div class="timeline-text">Linus Torvalds releases the <strong>Linux kernel</strong> — combined with GNU tools, becomes a complete free Unix-like OS.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">Today</div>
+      <div class="timeline-text">Unix philosophy lives in Linux, macOS (Darwin/BSD), Android, iOS, and nearly every server on the internet.</div>
+    </div>
+  </div>
+
+  <h3>1.2 The Unix Philosophy</h3>
+  <p>Doug McIlroy (who invented the Unix pipe) summarized Unix philosophy in three rules. These rules are just as relevant today as they were in 1969:</p>
+
+  <div class="note-box">
+    <p><strong>Rule 1:</strong> Write programs that do <em>one thing</em> and do it well.<br>
+    <strong>Rule 2:</strong> Write programs that work <em>together</em> (via pipes and files).<br>
+    <strong>Rule 3:</strong> Write programs that handle <em>text streams</em>, because that is a universal interface.</p>
+  </div>
+
+  <p>This is why Unix commands like <span class="kw">grep</span>, <span class="kw">sort</span>, <span class="kw">wc</span>, and <span class="kw">awk</span> are small and focused. You combine them with pipes (<span class="kw">|</span>) to accomplish complex tasks. This composability is the genius of Unix.</p>
+
+  <h3>1.3 Key Characteristics of Unix</h3>
+  <table class="styled-table">
+    <thead><tr><th>Feature</th><th>Explanation</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Multiuser</strong></td><td>Multiple users can use the system simultaneously, each with their own environment and permissions.</td></tr>
+      <tr><td><strong>Multitasking</strong></td><td>Multiple processes can run at the same time through time-sharing (preemptive scheduling).</td></tr>
+      <tr><td><strong>Portability</strong></td><td>Written in C, Unix can be compiled and run on many different hardware architectures.</td></tr>
+      <tr><td><strong>Everything is a File</strong></td><td>Devices, sockets, pipes — all are represented as files. Uniform interface simplifies programming.</td></tr>
+      <tr><td><strong>Hierarchical Filesystem</strong></td><td>Single-rooted tree starting at <span class="mono">/</span>. All files and devices hang off this single root.</td></tr>
+      <tr><td><strong>Shell as User Interface</strong></td><td>A programmable command interpreter (shell) serves as the primary interface.</td></tr>
+      <tr><td><strong>Piping &amp; Redirection</strong></td><td>Programs can be chained together. Output of one becomes input of another.</td></tr>
+      <tr><td><strong>Security Model</strong></td><td>User/Group/Others permission model with a privileged root user.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>1.4 Unix Variants (Flavors)</h3>
+  <p>Because Unix's source code was shared with universities in the 1970s, many variants emerged. The two main lineages are:</p>
+
+  <div class="diagram"><span class="d-title">Unix Family Tree (simplified)</span>
+
+<span class="d-yellow">AT&amp;T Unix (1969)</span>
+        │
+        ├──► <span class="d-orange">System V</span> (1983, AT&amp;T commercial)
+        │         │
+        │         ├──► <span class="d-cyan">Solaris</span>        (Sun/Oracle)
+        │         ├──► <span class="d-cyan">HP-UX</span>          (Hewlett-Packard)
+        │         └──► <span class="d-cyan">AIX</span>            (IBM)
+        │
+        └──► <span class="d-green">BSD</span> (1977, UC Berkeley)
+                  │
+                  ├──► <span class="d-cyan">FreeBSD</span>        (free, open-source)
+                  ├──► <span class="d-cyan">OpenBSD</span>        (security-focused)
+                  ├──► <span class="d-cyan">NetBSD</span>         (portability-focused)
+                  └──► <span class="d-cyan">macOS / iOS</span>    (Apple — based on Darwin/BSD)
+
+<span class="d-yellow">GNU + Linux Kernel (1991)</span>
+        │
+        └──► <span class="d-green">Linux Distributions</span>  (Unix-like, not certified Unix)
+                  (Ubuntu, Fedora, Debian, Arch, etc.)</div>
+</div>
+
+<hr class="page-break">
+
+<!-- ══════════════════════════════
+     CHAPTER 2: POSIX
+     ══════════════════════════════ -->
+<div class="chapter" id="posix">
+  <div class="chapter-number">02</div>
+  <h2 class="chapter-title">POSIX — The Portable Operating System Interface</h2>
+
+  <div class="def-box">
+    <p><strong>POSIX</strong> (Portable Operating System Interface) is a family of standards defined by the <strong>IEEE</strong> (Institute of Electrical and Electronics Engineers) that specify how operating systems should behave, so programs written for one POSIX-compliant system can run on another with minimal or no changes. The 'X' at the end was suggested by Richard Stallman to indicate Unix compatibility.</p>
+  </div>
+
+  <h3>2.1 Why Was POSIX Needed?</h3>
+  <p>By the 1980s, there were dozens of Unix variants — System V, BSD, SunOS, AIX, HP-UX. Each had slight differences. A program written for System V might not compile on BSD. Software portability was a serious problem for businesses and developers.</p>
+
+  <p>The U.S. government was the biggest driver. They purchased software for many different Unix systems and needed programs to be interoperable. In <strong>1988</strong>, IEEE published the first POSIX standard (IEEE Std 1003.1). The goal: define a common interface that any Unix-like system must provide.</p>
+
+  <div class="imp-box">
+    <p><strong>Key insight:</strong> POSIX does not standardize the internals of the operating system. It standardizes the <em>interface</em> — the API (Application Programming Interface) that programs use to interact with the OS. As long as an OS provides this interface correctly, programs don't care how it's implemented internally.</p>
+  </div>
+
+  <h3>2.2 What Does POSIX Define?</h3>
+
+  <div class="posix-grid">
+    <div class="posix-item">
+      <span class="posix-item-icon">📂</span>
+      <div class="posix-item-title">File System API</div>
+      <div class="posix-item-desc">open(), read(), write(), close(), seek(), stat() — standard file operations</div>
+    </div>
+    <div class="posix-item">
+      <span class="posix-item-icon">⚙️</span>
+      <div class="posix-item-title">Process Control</div>
+      <div class="posix-item-desc">fork(), exec(), wait(), exit(), getpid() — creating and managing processes</div>
+    </div>
+    <div class="posix-item">
+      <span class="posix-item-icon">🔔</span>
+      <div class="posix-item-title">Signals</div>
+      <div class="posix-item-desc">SIGKILL, SIGTERM, SIGINT, signal() — inter-process communication</div>
+    </div>
+    <div class="posix-item">
+      <span class="posix-item-icon">🔗</span>
+      <div class="posix-item-title">Pipes & I/O</div>
+      <div class="posix-item-desc">pipe(), dup(), stdin/stdout/stderr — standard I/O streams</div>
+    </div>
+    <div class="posix-item">
+      <span class="posix-item-icon">👥</span>
+      <div class="posix-item-title">Users & Groups</div>
+      <div class="posix-item-desc">getuid(), getgid(), chmod(), chown() — security and permissions model</div>
+    </div>
+    <div class="posix-item">
+      <span class="posix-item-icon">🧵</span>
+      <div class="posix-item-title">Threads (Pthreads)</div>
+      <div class="posix-item-desc">pthread_create(), pthread_join(), mutexes — standard threading interface</div>
+    </div>
+    <div class="posix-item">
+      <span class="posix-item-icon">🛠️</span>
+      <div class="posix-item-title">Shell & Utilities</div>
+      <div class="posix-item-desc">Behavior of sh, awk, grep, sed, find, sort — portable scripting tools</div>
+    </div>
+    <div class="posix-item">
+      <span class="posix-item-icon">🌐</span>
+      <div class="posix-item-title">Networking (XSI)</div>
+      <div class="posix-item-desc">Socket API, getaddrinfo() — network programming interface</div>
+    </div>
+  </div>
+
+  <h3>2.3 POSIX Certification</h3>
+  <p>A system can claim to be <strong>POSIX-certified</strong> by The Open Group (which now owns the "Single Unix Specification" — the modern form of POSIX). This is an expensive, formal process. Examples of fully certified systems: <strong>macOS</strong>, <strong>Solaris</strong>, <strong>AIX</strong>, <strong>HP-UX</strong>.</p>
+
+  <p><strong>Linux</strong> is <em>mostly POSIX-compliant</em> but not officially certified (the certification costs money and Linux is a moving target). In practice, Linux is more compatible with POSIX than many certified systems.</p>
+
+  <div class="note-box">
+    <p><strong>POSIX compliance levels:</strong><br>
+    A system can be <em>POSIX.1 compliant</em> (core API), <em>POSIX.2 compliant</em> (shell/utilities), or <em>POSIX.1b compliant</em> (real-time extensions). Full compliance requires meeting all these. Linux satisfies most but not all requirements without the formal certification.</p>
+  </div>
+
+  <h3>2.4 Practical Impact of POSIX Today</h3>
+  <p>POSIX is why a shell script written on Linux runs on macOS with minimal changes. It's why C programs using standard file I/O compile on both systems. It's the reason <span class="kw">grep</span>, <span class="kw">awk</span>, and <span class="kw">sed</span> behave consistently. POSIX is the invisible glue that makes the Unix ecosystem interoperable across decades and hardware platforms.</p>
+</div>
+
+<hr class="page-break">
+
+<!-- ══════════════════════════════
+     CHAPTER 3: LINUX
+     ══════════════════════════════ -->
+<div class="chapter" id="linux">
+  <div class="chapter-number">03</div>
+  <h2 class="chapter-title">Linux & Its Distributions</h2>
+
+  <div class="def-box">
+    <p><strong>Linux</strong> is a free, open-source, Unix-like operating system kernel created by <strong>Linus Torvalds</strong> in 1991. Combined with the <strong>GNU</strong> tools (compilers, shells, utilities) from Richard Stallman's project, it forms a complete operating system known as <strong>GNU/Linux</strong>. Today, Linux runs on smartphones (Android), servers, supercomputers, embedded devices, smart TVs, and even space missions.</p>
+  </div>
+
+  <h3>3.1 The Birth of Linux</h3>
+  <p>In 1991, <strong>Linus Torvalds</strong>, a 21-year-old Finnish computer science student at the University of Helsinki, was using MINIX (a small Unix-like system for education). He was frustrated by its limitations and licensing restrictions.</p>
+
+  <p>On August 25, 1991, he posted a famous message to a MINIX newsgroup:</p>
+
+  <div class="note-box">
+    <p><em>"I'm doing a (free) operating system (just a hobby, won't be big and professional like gnu) for 386(486) AT clones."</em> — Linus Torvalds, 1991</p>
+  </div>
+
+  <p>He was wrong. Combined with the GNU userland tools (which Stallman's project had been building since 1983), the Linux kernel became the backbone of the free software world. Released under the <strong>GPL license</strong>, anyone could use, study, modify, and distribute it freely.</p>
+
+  <h3>3.2 What is a Linux Distribution?</h3>
+  <p>The Linux <em>kernel</em> alone is not a complete usable system — it's the engine without a car body. A <strong>Linux distribution (distro)</strong> bundles the kernel together with:</p>
+
+  <div class="diagram"><span class="d-title">What makes a Linux Distribution</span>
+
+<span class="d-yellow">Linux Kernel</span>          ← The engine (Linus Torvalds maintains)
+     +
+<span class="d-green">GNU Utilities</span>         ← bash, gcc, ls, grep, awk, sed ...
+     +
+<span class="d-cyan">Package Manager</span>       ← apt (Debian), dnf (Fedora), pacman (Arch)
+     +
+<span class="d-orange">Init System</span>           ← systemd, OpenRC, SysVinit
+     +
+<span class="d-pink">Desktop Environment</span>  ← GNOME, KDE, XFCE (optional)
+     +
+<span class="d-yellow">Configuration &amp; Scripts</span> ← distro-specific defaults &amp; tools
+     =
+<span class="d-green">Complete Linux Distro</span> ← Ubuntu, Fedora, Arch, Debian ...</div>
+
+  <h3>3.3 Most Popular Linux Distributions</h3>
+
+  <div class="distro-grid">
+    <div class="distro-card">
+      <span class="distro-icon">🟠</span>
+      <div class="distro-name">Ubuntu</div>
+      <span class="distro-badge">Beginner Friendly</span>
+      <p class="distro-desc">Based on Debian. Most popular desktop Linux. Backed by Canonical Ltd. Known for huge community support, LTS (Long Term Support) releases every 2 years, and ease of use. Ideal for new users and servers (Ubuntu Server).</p>
+    </div>
+
+    <div class="distro-card">
+      <span class="distro-icon">🎑</span>
+      <div class="distro-name">Debian</div>
+      <span class="distro-badge">Rock Stable</span>
+      <p class="distro-desc">One of the oldest and most stable distros (1993). The parent of Ubuntu. Known for extreme stability and the <span class="kw">apt</span> package manager. Preferred for servers where stability matters most. Only free software in the default install.</p>
+    </div>
+
+    <div class="distro-card">
+      <span class="distro-icon">🎩</span>
+      <div class="distro-name">Fedora</div>
+      <span class="distro-badge">Cutting Edge</span>
+      <p class="distro-desc">Sponsored by Red Hat. Features the newest technologies first (often becoming RHEL features later). Uses <span class="kw">dnf</span> package manager and RPM packages. Popular among developers who want latest tools.</p>
+    </div>
+
+    <div class="distro-card">
+      <span class="distro-icon">🏢</span>
+      <div class="distro-name">RHEL / CentOS / AlmaLinux</div>
+      <span class="distro-badge">Enterprise</span>
+      <p class="distro-desc">Red Hat Enterprise Linux — the gold standard for enterprise servers. Paid, with commercial support. CentOS was the free version (now shifted). AlmaLinux and Rocky Linux are free RHEL-compatible replacements.</p>
+    </div>
+
+    <div class="distro-card">
+      <span class="distro-icon">🏹</span>
+      <div class="distro-name">Arch Linux</div>
+      <span class="distro-badge">DIY / Advanced</span>
+      <p class="distro-desc">Minimalist, rolling-release distro. You build your system from scratch — only what you choose is installed. Uses <span class="kw">pacman</span>. Rolling releases mean always latest software. Home of the legendary AUR (Arch User Repository).</p>
+    </div>
+
+    <div class="distro-card">
+      <span class="distro-icon">🦎</span>
+      <div class="distro-name">openSUSE</div>
+      <span class="distro-badge">Professional</span>
+      <p class="distro-desc">German-developed, backed by SUSE. Comes in Leap (stable) and Tumbleweed (rolling). Known for the powerful <strong>YaST</strong> configuration tool and <span class="kw">zypper</span> package manager. Popular in Europe and enterprise environments.</p>
+    </div>
+
+    <div class="distro-card">
+      <span class="distro-icon">🔒</span>
+      <div class="distro-name">Kali Linux</div>
+      <span class="distro-badge">Security / Hacking</span>
+      <p class="distro-desc">Debian-based, maintained by Offensive Security. Pre-loaded with 600+ penetration testing and security tools (Nmap, Metasploit, Wireshark, etc.). Used by security professionals and ethical hackers.</p>
+    </div>
+
+    <div class="distro-card">
+      <span class="distro-icon">🦁</span>
+      <div class="distro-name">Linux Mint</div>
+      <span class="distro-badge">Windows-like UX</span>
+      <p class="distro-desc">Based on Ubuntu/Debian. Famous for the Cinnamon desktop — closest feel to Windows for switchers. Extremely beginner-friendly, comes with media codecs pre-installed. One of the most recommended for Windows migrants.</p>
+    </div>
+  </div>
+
+  <h3>3.4 Linux Distribution Family Tree</h3>
+  <div class="diagram"><span class="d-title">Major Distro Families</span>
+
+<span class="d-yellow">Debian (1993)</span>
+  ├── <span class="d-green">Ubuntu</span> (2004) ── Kubuntu, Xubuntu, Lubuntu
+  │       ├── <span class="d-cyan">Linux Mint</span> (2006)
+  │       ├── <span class="d-cyan">Pop!_OS</span>
+  │       └── <span class="d-cyan">elementary OS</span>
+  └── <span class="d-cyan">Kali Linux, MX Linux, Raspbian (Raspberry Pi OS)</span>
+
+<span class="d-yellow">Red Hat (1993)</span>
+  ├── <span class="d-green">RHEL</span> (enterprise)
+  ├── <span class="d-green">Fedora</span> (community, upstream)
+  └── <span class="d-cyan">AlmaLinux, Rocky Linux, CentOS Stream</span>
+
+<span class="d-yellow">Slackware (1993)</span>  ← oldest still-maintained distro
+  └── <span class="d-cyan">openSUSE, SUSE Linux Enterprise</span>
+
+<span class="d-yellow">Arch (2002)</span>
+  └── <span class="d-cyan">Manjaro, EndeavourOS, Garuda Linux</span>
+
+<span class="d-yellow">Gentoo (2000)</span>      ← compile from source
+  └── <span class="d-cyan">ChromeOS (Chromium OS)</span>
+
+<span class="d-yellow">Independent</span>
+  └── <span class="d-cyan">Void Linux, NixOS, Alpine Linux</span></div>
+</div>
+
+<hr class="page-break">
+
+<!-- ══════════════════════════════
+     CHAPTER 4: UNIX vs LINUX
+     ══════════════════════════════ -->
+<div class="chapter" id="compare">
+  <div class="chapter-number">04</div>
+  <h2 class="chapter-title">Unix vs Linux — A Deep Comparison</h2>
+
+  <p>Students often confuse Unix and Linux, or use them interchangeably. While Linux is inspired by Unix and follows Unix philosophy, they differ in significant ways. Here is an exhaustive comparison:</p>
+
+  <div class="compare-wrap">
+    <table class="styled-table">
+      <thead>
+        <tr>
+          <th>Aspect</th>
+          <th>🏛️ Unix</th>
+          <th>🐧 Linux</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Origin</strong></td>
+          <td>AT&T Bell Labs, 1969 by Ken Thompson &amp; Dennis Ritchie</td>
+          <td>Created by Linus Torvalds in 1991, built on GNU project</td>
+        </tr>
+        <tr>
+          <td><strong>Source Code</strong></td>
+          <td>Closed source (proprietary). Original code owned by AT&T / The Open Group</td>
+          <td>Open source (GPL). Source code freely available to everyone</td>
+        </tr>
+        <tr>
+          <td><strong>Cost</strong></td>
+          <td>Commercial — expensive licenses (Solaris, HP-UX, AIX cost thousands)</td>
+          <td>Mostly free. Some enterprise versions (RHEL) have paid support</td>
+        </tr>
+        <tr>
+          <td><strong>POSIX Certification</strong></td>
+          <td>Officially certified Unix (macOS, AIX, HP-UX, Solaris are "Unix")</td>
+          <td>Not officially certified, but largely POSIX-compliant in practice</td>
+        </tr>
+        <tr>
+          <td><strong>Hardware Support</strong></td>
+          <td>Runs on specific hardware (vendor-specific). Less portable across hardware</td>
+          <td>Runs on almost any hardware: x86, ARM, RISC-V, MIPS, PowerPC, etc.</td>
+        </tr>
+        <tr>
+          <td><strong>Kernel Type</strong></td>
+          <td>Monolithic or proprietary hybrid kernels</td>
+          <td>Monolithic kernel with loadable kernel modules (LKMs)</td>
+        </tr>
+        <tr>
+          <td><strong>Development</strong></td>
+          <td>Controlled by vendor (Sun, IBM, HP, Apple). Slow, corporate-driven</td>
+          <td>Community-driven, thousands of contributors worldwide, rapid development</td>
+        </tr>
+        <tr>
+          <td><strong>Filesystems</strong></td>
+          <td>UFS (BSD), ZFS (Solaris), JFS (AIX), HFS+ (macOS)</td>
+          <td>ext4, XFS, Btrfs, ZFS (via DKMS), F2FS, NTFS (via FUSE)</td>
+        </tr>
+        <tr>
+          <td><strong>Default Shell</strong></td>
+          <td>Bourne Shell (sh) or Korn Shell (ksh) on most systems</td>
+          <td>Bash (GNU Bourne Again Shell) — feature-rich replacement for sh</td>
+        </tr>
+        <tr>
+          <td><strong>GUI</strong></td>
+          <td>Varies by vendor. macOS has Aqua. Others use CDE or proprietary</td>
+          <td>X.Org / Wayland. Multiple desktops: GNOME, KDE, XFCE, i3, etc.</td>
+        </tr>
+        <tr>
+          <td><strong>Usage</strong></td>
+          <td>Enterprise servers, mainframes, Apple devices (macOS/iOS)</td>
+          <td>Servers (dominant), Android, supercomputers, embedded systems, cloud</td>
+        </tr>
+        <tr>
+          <td><strong>Market Share (servers)</strong></td>
+          <td>Declining (proprietary Unix) — mainly AIX, Solaris legacy systems</td>
+          <td>Dominant: ~96% of top 1 million web servers run Linux</td>
+        </tr>
+        <tr>
+          <td><strong>Security Updates</strong></td>
+          <td>Dependent on vendor release schedule</td>
+          <td>Rapid community patches, often within hours of vulnerability discovery</td>
+        </tr>
+        <tr>
+          <td><strong>Trademark</strong></td>
+          <td>"Unix" is a registered trademark of The Open Group</td>
+          <td>"Linux" is trademarked by Linus Torvalds but freely usable</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note-box">
+    <p><strong>Teaching Analogy:</strong> Think of Unix as the original recipe for a dish, developed in a professional kitchen and kept proprietary. Linux is a reverse-engineered, improved, freely shared version of that recipe that anyone can cook, modify, and redistribute. Both taste similar, but Linux has become far more widespread because of its openness.</p>
+  </div>
+</div>
+
+<hr class="page-break">
+
+<!-- ══════════════════════════════
+     CHAPTER 5: UNIX ARCHITECTURE
+     ══════════════════════════════ -->
+<div class="chapter" id="arch">
+  <div class="chapter-number">05</div>
+  <h2 class="chapter-title">Unix System Architecture</h2>
+
+  <div class="def-box">
+    <p>The Unix architecture is a layered design — each layer provides services to the layer above it and uses services from the layer below. This clean separation of concerns is one of Unix's most elegant design decisions. The layers from bottom to top are: <strong>Hardware → Kernel → System Call Interface → Shell/Libraries → Applications</strong>.</p>
+  </div>
+
+  <h3>5.1 The Layered Architecture</h3>
+
+  <div class="arch-wrap">
+    <div class="arch-layer layer-apps">
+      <span class="layer-label">Layer 5 — User Space</span>
+      Applications & User Programs
+      <small style="display:block;font-size:12px;font-weight:300;margin-top:2px">vi, gcc, python, browsers, databases...</small>
+    </div>
+    <div class="arch-arrow">⬆ ⬇</div>
+    <div class="arch-layer layer-shell">
+      <span class="layer-label">Layer 4 — User Space</span>
+      Shell & Standard Libraries
+      <small style="display:block;font-size:12px;font-weight:300;margin-top:2px">bash, zsh, libc (glibc), libm, libpthread</small>
+    </div>
+    <div class="arch-arrow">⬆ ⬇</div>
+    <div class="arch-layer layer-syscall">
+      <span class="layer-label">Layer 3 — Boundary</span>
+      System Call Interface (SCI)
+      <small style="display:block;font-size:12px;font-weight:300;margin-top:2px">read(), write(), fork(), open(), socket()...</small>
+    </div>
+    <div class="arch-arrow">⬆ ⬇</div>
+    <div class="arch-layer layer-kernel">
+      <span class="layer-label">Layer 2 — Kernel Space</span>
+      Unix Kernel
+      <small style="display:block;font-size:12px;font-weight:300;margin-top:2px">Process mgmt · Memory mgmt · VFS · Networking · Device drivers</small>
+    </div>
+    <div class="arch-arrow">⬆ ⬇</div>
+    <div class="arch-layer layer-hw">
+      <span class="layer-label">Layer 1 — Physical</span>
+      Hardware
+      <small style="display:block;font-size:12px;font-weight:300;margin-top:2px">CPU · RAM · Disk · Network Card · GPU · I/O devices</small>
+    </div>
+  </div>
+
+  <h3>5.2 Layer-by-Layer Explanation</h3>
+
+  <h4>Layer 1: Hardware</h4>
+  <p>The physical foundation — CPU, RAM, hard drives, network interface cards, graphics cards, and all peripheral devices. The hardware knows nothing about operating systems. It executes machine instructions and responds to electrical signals. The kernel talks to hardware through <strong>device drivers</strong>.</p>
+
+  <h4>Layer 2: The Kernel</h4>
+  <p>The heart of Unix. The kernel runs in <strong>privileged mode</strong> (also called kernel mode or ring 0 in x86 terms). It has unrestricted access to all hardware. The kernel manages four critical resources:</p>
+  <p>• <strong>Process Management</strong> — creating, scheduling, and terminating processes<br>
+  • <strong>Memory Management</strong> — virtual memory, page allocation, swap<br>
+  • <strong>File System</strong> — organizing data on storage devices<br>
+  • <strong>Device Drivers</strong> — abstractions for all hardware devices</p>
+
+  <h4>Layer 3: System Call Interface</h4>
+  <p>This is the <em>controlled gateway</em> between user programs and the kernel. Programs cannot directly access kernel functions — they must go through system calls. This boundary enforces security and stability. If a user program crashes, it cannot take down the kernel.</p>
+
+  <h4>Layer 4: Shell and Libraries</h4>
+  <p>The <strong>shell</strong> (bash, zsh, sh) is a command interpreter — it reads user commands and translates them into program executions. The <strong>C standard library</strong> (glibc on Linux) provides wrapper functions around system calls, making programming easier. <span class="kw">printf()</span> in C, for example, calls the <span class="kw">write()</span> system call internally.</p>
+
+  <h4>Layer 5: User Applications</h4>
+  <p>Everything the user interacts with — text editors, web servers, databases, games. These programs run in <strong>user mode</strong> (ring 3) with restricted privileges. They can only access hardware and OS services through the system call interface.</p>
+
+  <h3>5.3 User Mode vs Kernel Mode</h3>
+
+  <div class="diagram"><span class="d-title">Mode Switch — How a System Call Works</span>
+
+<span class="d-green">USER MODE</span> (ring 3 — restricted)
+┌──────────────────────────────────────────┐
+│  Your C program: printf("Hello\n");      │
+│         │                                │
+│         ▼                                │
+│  glibc wrapper: write(1, "Hello\n", 6)  │
+│         │                                │
+│         ▼  ← software interrupt (int 0x80 / syscall instruction)
+└─────────┼────────────────────────────────┘
+          │  ← MODE SWITCH (CPU privilege level changes)
+┌─────────┼────────────────────────────────┐
+│         ▼                                │
+│  Kernel: sys_write() validates args      │
+│         │                                │
+│         ▼                                │
+│  Device driver writes to terminal        │
+│         │                                │
+│         ▼  ← return from syscall        │
+<span class="d-kernel">KERNEL MODE</span> (ring 0 — full access)
+└──────────────────────────────────────────┘
+          │
+          ▼
+<span class="d-green">USER MODE resumed</span> — result returned to program</div>
+</div>
+
+<hr class="page-break">
+
+<!-- ══════════════════════════════
+     CHAPTER 6: KERNEL & SYSTEM CALLS
+     ══════════════════════════════ -->
+<div class="chapter" id="kernel">
+  <div class="chapter-number">06</div>
+  <h2 class="chapter-title">Unix Kernel & System Call Interface</h2>
+
+  <h3>6.1 The Unix Kernel in Depth</h3>
+  <p>The kernel is a program — a very special one that is loaded at boot time and stays in memory permanently. It runs in privileged mode and orchestrates every resource on the machine. All other programs are its "clients."</p>
+
+  <div class="diagram"><span class="d-title">Internal Structure of the Unix Kernel</span>
+
+                    <span class="d-yellow">System Call Interface</span>
+                           │
+    ┌──────────────────────┼───────────────────────┐
+    │                      │                       │
+    ▼                      ▼                       ▼
+<span class="d-green">Process Manager</span>    <span class="d-cyan">Memory Manager</span>      <span class="d-orange">VFS Layer</span>
+  ├ Scheduler        ├ Virtual Memory       ├ ext4
+  ├ fork/exec        ├ Page Tables          ├ XFS
+  ├ Signals          ├ Demand Paging        ├ tmpfs
+  ├ IPC              ├ mmap()               ├ procfs
+  └ Threads          └ Swap mgmt            └ sysfs
+                                                 │
+                                           <span class="d-pink">Block Layer</span>
+                                           (disk I/O scheduling)
+    ┌──────────────────────────────────────────┐
+    │         <span class="d-orange">Network Stack</span>                    │
+    │  TCP/IP · UDP · ICMP · sockets           │
+    └──────────────────────────────────────────┘
+                      │
+              <span class="d-muted">Device Drivers</span>
+    ├── NIC drivers (eth0, wlan0)
+    ├── Disk drivers (SCSI, NVMe, SATA)
+    ├── GPU drivers
+    └── USB, Serial, etc.
+                      │
+              <span class="d-red">Hardware Abstraction</span>
+                 (interrupts, DMA, PCI)</div>
+
+  <h3>6.2 Key Kernel Subsystems</h3>
+
+  <h4>Process Management</h4>
+  <p>The kernel maintains a table of all running processes called the <strong>process table</strong>. Each entry is a <strong>Process Control Block (PCB)</strong> containing the process ID (PID), state, CPU registers, memory map, file descriptors, and more. The kernel's <strong>scheduler</strong> decides which process runs on the CPU and for how long (time slicing).</p>
+
+  <h4>Memory Management</h4>
+  <p>The kernel implements <strong>virtual memory</strong> — each process believes it has the entire address space to itself. The kernel uses <strong>page tables</strong> to map virtual addresses to physical RAM. If RAM is full, pages are swapped to disk. This enables running programs larger than physical RAM and provides memory isolation between processes.</p>
+
+  <h4>Virtual File System (VFS)</h4>
+  <p>The VFS is an abstraction layer that lets the kernel support multiple filesystem types (ext4, XFS, FAT, NFS) through one common interface. When you call <span class="kw">open()</span>, the VFS figures out which actual filesystem driver to call. This is why <span class="kw">cp</span> works the same whether copying from ext4 to NFS over the network.</p>
+
+  <h4>Network Stack</h4>
+  <p>The kernel implements the full TCP/IP protocol stack. When your browser sends an HTTP request, the kernel handles breaking it into packets (TCP), adding addressing (IP), and sending via the network driver. All transparently.</p>
+
+  <h3>6.3 System Call Interface — Deep Dive</h3>
+
+  <div class="def-box">
+    <p>A <strong>system call</strong> (syscall) is the mechanism by which a user-space program requests a service from the kernel. It is the only legitimate way for programs to access hardware and kernel resources. Think of it as a formally defined "contract" between user programs and the OS.</p>
+  </div>
+
+  <h4>Categories of System Calls</h4>
+  <table class="styled-table">
+    <thead><tr><th>Category</th><th>System Calls</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Process Control</strong></td>
+        <td class="mono">fork(), exec(), exit(), wait(), getpid(), kill()</td>
+        <td>Create, manage, terminate processes</td>
+      </tr>
+      <tr>
+        <td><strong>File Management</strong></td>
+        <td class="mono">open(), close(), read(), write(), lseek(), stat()</td>
+        <td>Work with files on disk</td>
+      </tr>
+      <tr>
+        <td><strong>Directory/FS</strong></td>
+        <td class="mono">mkdir(), rmdir(), link(), unlink(), rename(), mount()</td>
+        <td>Manage filesystem structure</td>
+      </tr>
+      <tr>
+        <td><strong>Device Management</strong></td>
+        <td class="mono">ioctl(), read(), write() on device files</td>
+        <td>Interact with hardware devices</td>
+      </tr>
+      <tr>
+        <td><strong>Memory Management</strong></td>
+        <td class="mono">mmap(), munmap(), brk(), mprotect()</td>
+        <td>Allocate and manage memory</td>
+      </tr>
+      <tr>
+        <td><strong>IPC</strong></td>
+        <td class="mono">pipe(), socket(), shmget(), msgget(), semget()</td>
+        <td>Communication between processes</td>
+      </tr>
+      <tr>
+        <td><strong>Information</strong></td>
+        <td class="mono">gettimeofday(), getpid(), getuid(), uname()</td>
+        <td>Get system/process information</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h4>How fork() and exec() Work — The Process Creation Model</h4>
+  <div class="diagram"><span class="d-title">fork() + exec() — Unix Process Creation</span>
+
+<span class="d-yellow">Parent Process (bash, PID 100)</span>
+         │
+         │  calls fork()
+         │
+    ┌────┴────┐
+    │         │   ← kernel duplicates process
+    ▼         ▼
+<span class="d-green">Parent</span>     <span class="d-cyan">Child (exact copy, PID 101)</span>
+(PID 100)       │
+                │  calls exec("/usr/bin/ls", ...)
+                │
+                ▼
+         <span class="d-orange">Child is replaced by 'ls' program</span>
+         (same PID 101, new code and memory)
+                │
+                ▼
+         ls runs, prints output
+                │
+                ▼
+         exit(0) ← child terminates
+                │
+                ▼
+<span class="d-green">Parent's wait() returns</span>
+(bash displays prompt again)</div>
+
+  <div class="note-box">
+    <p><strong>Teacher's Note:</strong> The <span class="kw">fork()</span> + <span class="kw">exec()</span> pattern is the fundamental way Unix creates new processes. <span class="kw">fork()</span> creates an identical copy of the calling process. <span class="kw">exec()</span> replaces the current process image with a new program. Together, they're called the "fork-exec model" — one of Unix's most elegant and powerful design patterns.</p>
+  </div>
+
+  <h3>6.4 Kernel Types</h3>
+  <table class="styled-table">
+    <thead><tr><th>Type</th><th>Description</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Monolithic</strong></td>
+        <td>Entire OS in kernel space. Fast IPC between components. Large single binary.</td>
+        <td>Linux, traditional Unix kernels</td>
+      </tr>
+      <tr>
+        <td><strong>Microkernel</strong></td>
+        <td>Minimal kernel; most services in user space. More stable, safer, slightly slower.</td>
+        <td>MINIX, QNX, GNU Hurd</td>
+      </tr>
+      <tr>
+        <td><strong>Hybrid</strong></td>
+        <td>Monolithic base with some microkernel principles. Best of both.</td>
+        <td>Windows NT, macOS XNU, DragonFly BSD</td>
+      </tr>
+      <tr>
+        <td><strong>Exokernel</strong></td>
+        <td>Minimal abstraction, gives applications direct hardware control. Research only.</td>
+        <td>MIT Exokernel (research)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="note-box">
+    <p><strong>Linux is Monolithic with modules:</strong> The Linux kernel is a single large binary (monolithic), but it supports <strong>Loadable Kernel Modules (LKMs)</strong> — drivers and extensions that can be loaded/unloaded at runtime without rebooting. This gives it the flexibility of a microkernel while retaining the performance of a monolithic design. Commands: <span class="kw">lsmod</span>, <span class="kw">insmod</span>, <span class="kw">rmmod</span>, <span class="kw">modprobe</span>.</p>
+  </div>
+</div>
+
+<hr class="page-break">
+
+<!-- ══════════════════════════════
+     CHAPTER 7: DIRECTORY STRUCTURE
+     ══════════════════════════════ -->
+<div class="chapter" id="dirs">
+  <div class="chapter-number">07</div>
+  <h2 class="chapter-title">Unix Directory Structure</h2>
+
+  <div class="def-box">
+    <p>Unix uses a single-rooted, hierarchical directory tree. <strong>Everything starts at <span class="kw">/</span> (root)</strong>. There are no drive letters (no C:, D:). Even network drives, USB sticks, and virtual filesystems are mounted somewhere inside this one tree. This is called the <strong>Filesystem Hierarchy Standard (FHS)</strong> on Linux.</p>
+  </div>
+
+  <h3>7.1 The Full Directory Tree</h3>
+
+  <div class="diagram"><span class="d-title">Unix / Linux Directory Hierarchy</span>
+
+<span class="d-yellow">/</span>  ← ROOT (the top, start of everything)
+│
+├── <span class="d-green">bin/</span>        ← Essential user binaries (ls, cp, mv, cat, grep...)
+├── <span class="d-green">sbin/</span>       ← System binaries for root (fdisk, ifconfig, reboot...)
+├── <span class="d-cyan">etc/</span>        ← System configuration files (passwd, hosts, fstab...)
+├── <span class="d-cyan">home/</span>       ← User home directories
+│   ├── alice/     ← /home/alice  (alice's personal space)
+│   └── bob/       ← /home/bob
+├── <span class="d-orange">root/</span>       ← Home directory of root (superuser) — NOT /home/root
+├── <span class="d-green">lib/</span>        ← Shared libraries (.so files — like Windows DLLs)
+├── <span class="d-green">lib64/</span>      ← 64-bit shared libraries
+├── <span class="d-pink">dev/</span>        ← Device files (sda, tty, null, random, zero...)
+├── <span class="d-pink">proc/</span>       ← Virtual: running process info (PID dirs, cpuinfo...)
+├── <span class="d-pink">sys/</span>        ← Virtual: kernel/hardware info exposed as files
+├── <span class="d-yellow">tmp/</span>        ← Temporary files (cleared on reboot)
+├── <span class="d-cyan">usr/</span>        ← User programs and data (second hierarchy)
+│   ├── bin/       ← Most user commands (python, gcc, vim...)
+│   ├── sbin/      ← Non-essential system admin commands
+│   ├── lib/       ← Libraries for /usr/bin programs
+│   ├── include/   ← C header files (stdio.h, string.h...)
+│   ├── share/     ← Architecture-independent data (man pages, icons)
+│   └── local/     ← Locally compiled/installed software
+├── <span class="d-cyan">var/</span>        ← Variable data (logs, mail, databases, spools)
+│   ├── log/       ← System logs (syslog, auth.log, kern.log)
+│   ├── www/       ← Web server files
+│   └── spool/     ← Print queues, mail queues
+├── <span class="d-orange">boot/</span>       ← Bootloader files (GRUB, kernel image vmlinuz, initrd)
+├── <span class="d-muted">mnt/</span>        ← Temporary mount point for external filesystems
+├── <span class="d-muted">media/</span>      ← Auto-mount: USB drives, CDs, DVDs
+└── <span class="d-muted">opt/</span>        ← Optional/third-party software (VMware, Chrome...)</div>
+
+  <h3>7.2 Important Directories — Detailed Explanation</h3>
+
+  <div class="dir-tree-grid">
+    <div class="dir-entry">
+      <div class="dir-name">/  (Root)</div>
+      <div class="dir-desc">The top of the entire filesystem. Everything lives inside it. Only root user can write here. Analogous to C:\ in Windows but there is only one for everything.</div>
+    </div>
+    <div class="dir-entry">
+      <div class="dir-name">/bin</div>
+      <div class="dir-desc">Essential command binaries needed in single-user mode and for all users: <span class="kw">ls</span>, <span class="kw">cp</span>, <span class="kw">mv</span>, <span class="kw">rm</span>, <span class="kw">cat</span>, <span class="kw">grep</span>, <span class="kw">bash</span>, <span class="kw">chmod</span>. Must be available even when /usr is not mounted.</div>
+    </div>
+    <div class="dir-entry">
+      <div class="dir-name">/sbin</div>
+      <div class="dir-desc">System binaries for administration, typically only run by root: <span class="kw">fdisk</span>, <span class="kw">fsck</span>, <span class="kw">ifconfig</span>, <span class="kw">iptables</span>, <span class="kw">reboot</span>, <span class="kw">shutdown</span>.</div>
+    </div>
+    <div class="dir-entry">
+      <div class="dir-name">/etc</div>
+      <div class="dir-desc">All system-wide configuration files. <span class="kw">/etc/passwd</span> (users), <span class="kw">/etc/fstab</span> (filesystems), <span class="kw">/etc/hosts</span> (hostname mapping), <span class="kw">/etc/ssh/</span>, <span class="kw">/etc/cron.d/</span>. "et cetera" — everything that doesn't fit elsewhere.</div>
+    </div>
+    <div class="dir-entry">
+      <div class="dir-name">/home</div>
+      <div class="dir-desc">Personal directories for regular users. Each user gets <span class="kw">/home/username</span>. Stores personal files, settings (<span class="kw">.bashrc</span>, <span class="kw">.ssh/</span>), and user data. Root's home is separate (<span class="kw">/root</span>).</div>
+    </div>
+    <div class="dir-entry">
+      <div class="dir-name">/dev</div>
+      <div class="dir-desc">Device files — "everything is a file." <span class="kw">/dev/sda</span> is your hard disk. <span class="kw">/dev/null</span> discards data. <span class="kw">/dev/random</span> generates random bytes. <span class="kw">/dev/tty</span> is the terminal. These are not real files — they're kernel interfaces.</div>
+    </div>
+    <div class="dir-entry">
+      <div class="dir-name">/proc</div>
+      <div class="dir-desc">A virtual filesystem (exists only in RAM). Contains a directory for each running process (PID). <span class="kw">/proc/cpuinfo</span>, <span class="kw">/proc/meminfo</span>, <span class="kw">/proc/uptime</span> — reading these files gives live kernel data. Nothing on disk.</div>
+    </div>
+    <div class="dir-entry">
+      <div class="dir-name">/sys</div>
+      <div class="dir-desc">Another virtual filesystem. Exports hardware/driver info to userspace. Used by tools like <span class="kw">udev</span> to manage device events. Can read/write hardware settings through files here.</div>
+    </div>
+    <div class="dir-entry">
+      <div class="dir-name">/usr</div>
+      <div class="dir-desc">The "user programs" hierarchy — the largest directory. Contains most installed programs (<span class="kw">/usr/bin</span>), libraries (<span class="kw">/usr/lib</span>), documentation (<span class="kw">/usr/share/man</span>), header files (<span class="kw">/usr/include</span>). Not user data — user programs.</div>
+    </div>
+    <div class="dir-entry">
+      <div class="dir-name">/var</div>
+      <div class="dir-desc">Variable data that changes during system operation. <span class="kw">/var/log</span> (log files), <span class="kw">/var/www</span> (web files), <span class="kw">/var/spool</span> (print/mail queues), <span class="kw">/var/lib</span> (database files). Grows over time.</div>
+    </div>
+    <div class="dir-entry">
+      <div class="dir-name">/tmp</div>
+      <div class="dir-desc">Temporary files. Any program can write here. Typically cleared on reboot (or by a timer). World-writable with sticky bit set (<span class="kw">drwxrwxrwt</span>) — users can only delete their own files.</div>
+    </div>
+    <div class="dir-entry">
+      <div class="dir-name">/boot</div>
+      <div class="dir-desc">Files needed for booting: the kernel image (<span class="kw">vmlinuz</span>), initial RAM disk (<span class="kw">initrd</span>), and bootloader files (GRUB config). Touching this carelessly can make the system unbootable.</div>
+    </div>
+    <div class="dir-entry">
+      <div class="dir-name">/opt</div>
+      <div class="dir-desc">Optional/add-on software packages installed outside the normal package manager. Commercial software (VMware, Oracle) often installs here. Each package gets its own subdirectory: <span class="kw">/opt/packagename/</span>.</div>
+    </div>
+    <div class="dir-entry">
+      <div class="dir-name">/usr/local</div>
+      <div class="dir-desc">Software compiled and installed locally by the system admin (not via package manager). Mirrors <span class="kw">/usr</span> structure: <span class="kw">/usr/local/bin</span>, <span class="kw">/usr/local/lib</span>. Won't be overwritten by system updates.</div>
+    </div>
+  </div>
+
+  <h3>7.3 Special Files in /etc</h3>
+  <table class="styled-table">
+    <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">/etc/passwd</td><td>User account information (username, UID, GID, home dir, shell). NOT passwords (historical name).</td></tr>
+      <tr><td class="mono">/etc/shadow</td><td>Hashed passwords. Readable only by root. Stores encrypted passwords and aging info.</td></tr>
+      <tr><td class="mono">/etc/group</td><td>Group definitions — maps group names to GIDs and member lists.</td></tr>
+      <tr><td class="mono">/etc/fstab</td><td>Filesystem table — tells the kernel which filesystems to mount at boot and where.</td></tr>
+      <tr><td class="mono">/etc/hosts</td><td>Static hostname to IP mapping. Checked before DNS queries.</td></tr>
+      <tr><td class="mono">/etc/hostname</td><td>The machine's hostname.</td></tr>
+      <tr><td class="mono">/etc/resolv.conf</td><td>DNS server configuration (nameservers to query).</td></tr>
+      <tr><td class="mono">/etc/crontab</td><td>System-wide cron job schedule.</td></tr>
+      <tr><td class="mono">/etc/profile</td><td>System-wide shell environment settings (run for all users at login).</td></tr>
+      <tr><td class="mono">/etc/sudoers</td><td>Controls who can run commands as root via <span class="kw">sudo</span>.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>7.4 Key Concept — Mounting</h3>
+  <p>In Unix, a storage device (USB drive, hard partition, network share) must be <strong>mounted</strong> at a directory — this directory is called the <strong>mount point</strong>. After mounting, the filesystem's contents appear inside that directory as if they always belonged there.</p>
+
+  <div class="diagram"><span class="d-title">Mounting Example</span>
+
+<span class="d-muted">Before mounting USB drive:</span>
+  /mnt/usb/  ← empty directory
+
+<span class="d-muted">After:  mount /dev/sdb1 /mnt/usb</span>
+  /mnt/usb/
+    ├── photos/
+    ├── documents/
+    └── backup.tar.gz
+  ← USB drive contents now appear here!
+
+<span class="d-muted">Unmount:  umount /mnt/usb</span>
+  /mnt/usb/  ← empty again, USB safe to remove
+
+<span class="d-muted">The disk partition /dev/sdb1 is just a file in /dev
+The mount point /mnt/usb is just a directory
+Together they form a seamless unified tree</span></div>
+
+  <div class="imp-box">
+    <p><strong>The Big Picture:</strong> The Unix directory structure reflects the system's philosophy — everything organized, everything a file, everything accessible through one unified tree. Understanding where things live (<span class="kw">/etc</span> for config, <span class="kw">/var/log</span> for logs, <span class="kw">/usr/bin</span> for programs) is essential for any Unix/Linux system administrator or developer.</p>
+  </div>
+</div>
+
+</div><!-- end content -->
+
+<footer>
+  <p>📚 Unix &amp; Linux — Complete Study Notes | Based on POSIX standards, Unix traditions, and Linux Kernel documentation</p>
+  <p style="margin-top:0.3rem;font-size:11px;">Covers: Unix History · POSIX · Linux Distributions · Architecture · Kernel · System Calls · Directory Structure</p>
+</footer>
+
+<script>
+// Smooth scroll
+document.querySelectorAll('nav a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const id = a.getAttribute('href').slice(1);
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}); 
+
+// Active nav
+const chapters = document.querySelectorAll('.chapter');
+const navLinks = document.querySelectorAll('nav a');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      navLinks.forEach(a => a.style.color = '');
+      const link = document.querySelector(`nav a[href="#${entry.target.id}"]`);
+      if (link) link.style.color = 'var(--gold-light)';
+    }
+  });
+}, { rootMargin: '-40% 0px -50% 0px' });
+chapters.forEach(c => obs.observe(c));
+</script>
+</body>
+</html>
